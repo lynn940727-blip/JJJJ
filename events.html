@@ -3335,6 +3335,46 @@
   };
 })();
 </script>
+<button class="menu-toggle" id="menuToggle" aria-label="選單">
+  <span></span><span></span><span></span>
+</button>
+
+<div class="menu-backdrop" id="menuBackdrop"></div>
+
+<aside class="menu-panel" id="menuPanel">
+  <ul class="menu-list">
+    <div class="menu-eyebrow">導覽</div>
+
+    <li class="menu-item available" data-target="5">
+      <span class="num">01</span>
+      <span class="label">總名冊</span>
+    </li>
+    <li class="menu-item available" data-target="2">
+      <span class="num">02</span>
+      <span class="label">實驗體名冊</span>
+    </li>
+    <li class="menu-item available" data-target="3">
+      <span class="num">03</span>
+      <span class="label">醫療隊名冊</span>
+    </li>
+    <li class="menu-item available" data-target="4">
+      <span class="num">04</span>
+      <span class="label">資助者名冊</span>
+    </li>
+    <li class="menu-item available" data-target="6">
+      <span class="num">05</span>
+      <span class="label">行動紀錄</span>
+    </li>
+    <li class="menu-item available" data-target="7">
+      <span class="num">06</span>
+      <span class="label">排行榜</span>
+    </li>
+    <li class="menu-item available" data-target="8">
+      <span class="num">07</span>
+      <span class="label">機構活動</span>
+    </li>
+  </ul>
+</aside>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -5929,10 +5969,23 @@ function withTransitionLock(fn){ fn(); }
 function jumpToIndex(i,instant){
   var id=__SEC[i];
   if(i===0){ window.scrollTo({top:0,behavior:instant?"instant":"smooth"}); return; }
-  if(!id){ location.href="index.html"+(i===2?"#roster":""); return; }
+  if(!id){ location.href="index.html#go"+i; return; }
   var el=document.getElementById(id); if(!el) return;
   window.scrollTo({top:el.offsetTop,behavior:instant?"instant":"smooth"});
 }
+(function(){
+  var mt=document.getElementById("menuToggle"),mb=document.getElementById("menuBackdrop"),mp=document.getElementById("menuPanel");
+  function closeMenu(){ mt.classList.remove("open"); mb.classList.remove("open"); mp.classList.remove("open"); }
+  mt.addEventListener("click",function(){ var o=mp.classList.toggle("open"); mt.classList.toggle("open",o); mb.classList.toggle("open",o); });
+  mb.addEventListener("click",closeMenu);
+  document.querySelectorAll(".menu-item.available").forEach(function(item){
+    item.addEventListener("click",function(){
+      var idx=parseInt(item.dataset.target,10);
+      try{ if(window.__whForceClose) window.__whForceClose(); if(window.__csForceClose) window.__csForceClose(); if(window.__drawForceClose) window.__drawForceClose(); }catch(e){}
+      closeMenu(); jumpToIndex(idx);
+    });
+  });
+})();
 document.getElementById("homeBtn").addEventListener("click",function(){ location.href="index.html"; });
 document.getElementById("emoEnterBtn").addEventListener("click",function(){ jumpToIndex(9); });
 document.getElementById("welcomeEnterBtn").addEventListener("click",function(){ jumpToIndex(10,true); });
