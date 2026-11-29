@@ -10215,6 +10215,6 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 })();
 </script>
 
-<script>window.addEventListener("load",function(){if(location.hash==="#roster"&&typeof jumpToIndex==="function"){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}setTimeout(function(){jumpToIndex(2,true);},60);}});</script>
+<script>window.addEventListener("load",function(){var m=/^#go(\d+)$/.exec(location.hash);if(m&&typeof jumpToIndex==="function"){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}setTimeout(function(){jumpToIndex(parseInt(m[1],10),true);},60);}});</script>
 </body>
 </html>
