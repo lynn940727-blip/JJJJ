@@ -6065,10 +6065,6 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-row.solo .pc:nth-child(1) img{filter:drop-shadow(0 6px 18px rgba(0,0,0,.75))}
 #drawOv .dr-names.solo{grid-template-columns:1fr}
 #drawOv .dr-row.m1 .pc:nth-child(2) img{filter:drop-shadow(0 0 18px rgba(214,16,30,.45)) drop-shadow(0 6px 18px rgba(0,0,0,.75))}
-#drawOv .dr-album{position:absolute;left:14px;bottom:10px;z-index:6;display:flex;align-items:center;gap:7px;padding:6px 11px 6px 9px;border:1px solid rgba(255,255,255,.22);background:rgba(10,7,6,.62);color:var(--bone,#e6ddcf);font:700 12px var(--serif,serif);letter-spacing:.2em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#drawOv .dr-album svg{width:15px;height:15px}
-#drawOv .dr-album small{font:500 8px var(--mono,monospace);letter-spacing:.2em;opacity:.55}
-#drawOv .dr-album:active{background:rgba(176,20,31,.35)}
 #drawOv .dr-dots{position:absolute;right:14px;bottom:12px;z-index:6;display:flex;align-items:center;gap:10px;font:500 9px var(--mono,monospace);letter-spacing:.3em;color:var(--bone-dim,#a89f92)}
 #drawOv .dr-dots div{display:flex;gap:5px}
 #drawOv .dr-dots button{width:24px;height:18px;padding:0;border:0;background:none;cursor:pointer;position:relative}
@@ -6097,6 +6093,12 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-info .r-b{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--line,#2b201d);background:none;color:var(--bone,#e6ddcf);font:500 11px var(--mono,monospace);letter-spacing:.2em;text-align:left;cursor:pointer}
 #drawOv .dr-info .r-b span{color:var(--bone-dim,#a89f92)}
 #drawOv .dr-info .r-b em{font-style:normal;color:var(--c-crit,#b5020f)}
+#drawOv .dr-tools{display:grid;grid-template-columns:1fr 1fr}
+#drawOv .dr-tools .r-b{border-top:0;padding:14px 16px}
+#drawOv .dr-tools .r-b.al{border-left:1px solid var(--line,#2b201d);justify-content:flex-start;gap:9px;background:rgba(176,20,31,.14);-webkit-tap-highlight-color:transparent}
+#drawOv .dr-tools .r-b.al svg{flex:none;width:17px;height:17px;color:var(--c-crit,#b5020f)}
+#drawOv .dr-tools .r-b.al span{flex:1;color:var(--bone,#e6ddcf);font-weight:700}
+#drawOv .dr-tools .r-b.al:active{background:rgba(176,20,31,.32)}
 #drawOv .dr-det{padding:10px 14px 12px;border-top:1px solid var(--line,#2b201d);font-size:12px;line-height:1.7;color:var(--bone-dim,#a89f92)}
 #drawOv .dr-lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 18px}
 #drawOv .dr-lg span{display:flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--line,#2b201d);background:rgba(0,0,0,.3);font:500 10px var(--mono,monospace);letter-spacing:.1em;color:var(--bone-dim,#a89f92)}
@@ -6317,18 +6319,17 @@ body.dr-open .menu-panel{z-index:100015}
       <div class="dr-vt">CARD ⁄ DRAW ⁄ 05</div>
       <div class="dr-row" id="drSix"></div>
       <div class="dr-head"><div class="dr-tag"><small id="drEn"></small><b id="drName"></b></div><div class="dr-uptag" id="drUpTag">機率提升</div></div>
-      <button type="button" class="dr-album" id="drAlbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 8.5h5"/></svg>卡冊<small>ALBUM</small></button>
       <div class="dr-dots"><div id="drDots"><button type="button" class="on" data-g="0" aria-label="第一組"></button><button type="button" data-g="1" aria-label="第二組"></button><button type="button" data-g="2" aria-label="第三組"></button></div><span>SWIPE</span></div>
     </div>
     <div class="dr-bnd" id="drBnd"></div>
     <div class="dr-names" id="drNames"></div>
   </div>
   <div class="dr-info">
-    <div class="dr-act"><div class="dr-bar"><div class="dr-cnt">累計覓跡:<b id="drCnt">0</b>/—</div><div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div></div></div>
-    <button type="button" class="r-b" id="drMore"><span>卡池詳情</span><em id="drMoreA">▸</em></button>
+    <div class="dr-tools"><button type="button" class="r-b" id="drMore"><span>卡池詳情</span><em id="drMoreA">▸</em></button><button type="button" class="r-b al" id="drAlbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 8.5h5"/></svg><span>卡冊</span><em>▸</em></button></div>
     <div class="dr-det" id="drDet" hidden></div>
   </div>
   <div class="dr-lg"><span class="r1"><b>R</b>實驗體</span><span class="r2"><b>SR</b>醫療</span><span class="r3"><b>SSR</b>資助者</span><span class="r4"><b>UR</b>NPC／隱藏</span></div>
+    <div class="dr-act"><div class="dr-bar"><div class="dr-cnt">累計覓跡:<b id="drCnt">0</b>/—</div><div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div></div></div>
   <div id="drRes" aria-hidden="true">
     <div class="rs-pre" id="drPad">
       <div class="rs-grid"></div>
@@ -6364,7 +6365,7 @@ body.dr-open .menu-panel{z-index:100015}
   function close(){if(!ov.classList.contains("on")||ov.classList.contains("out"))return;resClose();ov.classList.add("out");document.body.classList.remove("dr-open");document.documentElement.style.overflow="";document.body.style.overflow="";t=setTimeout(function(){ov.classList.remove("on","out");ov.setAttribute("aria-hidden","true");},320);}
   var DIR="\u200bnpccards/";var ALT={};
   var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標","060"].map(function(n){return DIR+n+".png";});
-  var CH=[{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:0,x:22,t:41},{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:50,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:78,t:34},{n:"信標",w:"BEACON",i:5,g:1,x:22,t:38},{n:"乜藍",w:"BLUE",i:2,g:1,x:50,t:38},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:78,t:36},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38}];
+  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",w:"BLUE",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38}];
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放，不限定實驗體。保底與自選規則待公布。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
