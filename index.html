@@ -4467,7 +4467,7 @@ const SharedStore = (function(){
       const LOG_SHOW_MAX = 1000;
       // 取得最近 LOG_SHOW_MAX 筆：5 分鐘內有本機快取就直接用（換頁／重新整理不重新下載），沒有才單次 get()。
       // 之後只監聽「比目前最新一筆更新」的紀錄，不再每次重新下載整份。
-      const LOG_CACHE_KEY = LOG_PATH + "#recent", LOG_CACHE_TTL = 5 * 60 * 1000;
+      const LOG_CACHE_KEY = LOG_PATH + "#evt1000", LOG_CACHE_TTL = 5 * 60 * 1000;
       const failUI = err => {
         started = false;
         list.innerHTML = '<div class="log-empty">讀取失敗（' + esc((err && err.code) || "未知原因") + '），請檢查 Firebase 規則是否允許讀取 ' + LOG_PATH + '。</div>';
@@ -4488,7 +4488,8 @@ const SharedStore = (function(){
         });
         lref.on("child_added", snap => {
           if(rows.some(x => x._k === snap.key)) return;
-          const v = snap.val(); v._k = snap.key;
+          const v = snap.val() || {}; v._k = snap.key;
+          if(v.k !== "evt") return;   // 錯誤回報等不是行動紀錄，不放進清單
           rows.unshift(v); rows.sort((x, y) => (y.ts || 0) - (x.ts || 0));
           if(rows.length > LOG_SHOW_MAX) rows.length = LOG_SHOW_MAX;
           later();
@@ -4496,7 +4497,7 @@ const SharedStore = (function(){
       };
       (window.__bpCache ? window.__bpCache.get(LOG_CACHE_KEY, LOG_CACHE_TTL) : Promise.resolve(null)).then(cached => {
         if(Array.isArray(cached) && cached.length){ rows = cached; draw(); tail(); return; }
-        d.ref(LOG_PATH).orderByChild("ts").limitToLast(LOG_SHOW_MAX).get().then(snap => {
+        d.ref(LOG_PATH).orderByChild("k").equalTo("evt").limitToLast(LOG_SHOW_MAX).get().then(snap => {
           const arr = [];
           snap.forEach(ch => { const v = ch.val() || {}; v._k = ch.key; arr.push(v); });
           arr.sort((x, y) => (y.ts || 0) - (x.ts || 0));
