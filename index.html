@@ -3852,6 +3852,7 @@ window.__bpCache=(function(){
   function open(){ if(dbp) return dbp; dbp=new Promise(function(res){ try{ var r=indexedDB.open("bp_cache",1); r.onupgradeneeded=function(){ r.result.createObjectStore("kv"); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ res(null); }; }catch(e){ res(null); } }); return dbp; }
   function put(k,v){ open().then(function(db){ if(!db) return; try{ db.transaction("kv","readwrite").objectStore("kv").put({t:Date.now(),v:v},k); }catch(e){} }); }
   return {
+    put:put,
     putLater:function(k,v){ clearTimeout(timers[k]); timers[k]=setTimeout(function(){ put(k,v); },4000); },
     get:function(k,maxAge){ return open().then(function(db){ return new Promise(function(res){ if(!db) return res(null); try{ var q=db.transaction("kv").objectStore("kv").get(k); q.onsuccess=function(){ var r=q.result; res(r&&(Date.now()-r.t)<maxAge?r.v:null); }; q.onerror=function(){ res(null); }; }catch(e){ res(null); } }); }); }
   };
@@ -3916,6 +3917,7 @@ const SharedStore = (function(){
   function record(s){
     const o = {};
     Object.keys(s).forEach(k => {
+      if(k === "avatarUrl") return;   // 頭像不放在名冊記錄裡，改存獨立節點（見下方「頭像獨立節點」）
       const v = s[k];
       if(v === null || v === undefined) return;
       if(Array.isArray(v) && v.length === 0) return;
@@ -3928,6 +3930,241 @@ const SharedStore = (function(){
     const o = {};
     Object.keys(rec).sort().forEach(k => { o[k] = rec[k]; });
     return JSON.stringify(o);
+  }
+
+  /* ---------- 頭像獨立節點（省流量） ----------
+     名冊記錄裡不再放頭像圖片，改放兩個獨立節點：
+       bloodpool_avatar_ver_v1/<名冊>/<key> = 版本號（一個數字，很小，即時監聽）
+       bloodpool_avatar_img_v1/<名冊>/<key> = 頭像圖片（data URL；只有版本跟本機快取不同時才下載一次）
+     本機快取在 IndexedDB（bp_cache 的 "avs:<名冊>"），以版本號比對、保留 400 天；沒換頭像就不會再下載。
+     舊資料（頭像還在名冊記錄裡）照樣顯示；管理員登入後會自動搬到新節點。 */
+  const AV_VER = "bloodpool_avatar_ver_v1", AV_IMG = "bloodpool_avatar_img_v1", AV_AGE = 400 * 86400000;
+  const AVS = {}, roStores = {};
+  function avGrp(path){ return /medic/.test(path) ? "medic" : /sponsor/.test(path) ? "sponsor" : "subjects"; }
+  function avState(grp){
+    return AVS[grp] || (AVS[grp] = {ver: {}, mem: {}, pend: {}, verReady: false, started: false, busy: {}, subs: [], tm: null, pt: null, cacheP: Promise.resolve()});
+  }
+  function avStrip(list){ return list.map(r => { const c = Object.assign({}, r); delete c.avatarUrl; return c; }); }
+  // 畫面上要顯示哪一張：新節點（或本機快取）優先，沒有才用名冊裡的舊頭像
+  function avShow(grp, k, legacy){
+    const a = avState(grp), m = a.mem[k];
+    if(a.verReady){
+      if(a.ver[k] === undefined) return legacy || null;
+      return (m && m.v === a.ver[k]) ? m.d : (legacy || null);
+    }
+    return m ? m.d : (legacy || null);
+  }
+  // 目前「已確定」的頭像；undefined = 還不確定（還在下載／還沒套用），這時絕不寫入，避免蓋掉別人的頭像
+  function avCur(grp, k, legacy){
+    const a = avState(grp);
+    if(!a.verReady || a.pend[k]) return undefined;
+    if(a.ver[k] === undefined) return legacy || null;
+    const m = a.mem[k];
+    return (m && m.v === a.ver[k]) ? m.d : undefined;
+  }
+  function avInject(grp, list, legacy){
+    list.forEach(r => {
+      if(!r || r.deleted || r.id === undefined) return;
+      const k = keyOf(r.id);
+      r.avatarUrl = avShow(grp, k, legacy[k]);
+    });
+  }
+  function avSubscribe(grp, fn){ avState(grp).subs.push(fn); }
+  function avNotify(grp){
+    const a = avState(grp);
+    clearTimeout(a.tm);
+    a.tm = setTimeout(() => {
+      a.pend = {};
+      a.subs.slice().forEach(f => { try{ f(); }catch(e){ console.error(e); } });
+      try{ window.dispatchEvent(new CustomEvent("bp-avatars", {detail: {grp: grp}})); }catch(e){}
+    }, 60);
+  }
+  function avPersist(grp){
+    const a = avState(grp);
+    clearTimeout(a.pt);
+    a.pt = setTimeout(() => { try{ if(window.__bpCache) window.__bpCache.put("avs:" + grp, a.mem); }catch(e){} }, 1500);
+  }
+  // 版本號跟本機快取對不上的，才去下載那一張
+  function avReconcile(grp){
+    const a = avState(grp), d = init();
+    if(!d) return;
+    let dirty = false;
+    Object.keys(a.mem).forEach(k => { if(a.ver[k] === undefined){ delete a.mem[k]; a.pend[k] = true; dirty = true; } });
+    Object.keys(a.ver).forEach(k => {
+      const want = a.ver[k], m = a.mem[k];
+      if(m && m.v === want) return;
+      if(a.busy[k] === want) return;
+      a.busy[k] = want;
+      d.ref(AV_IMG + "/" + grp + "/" + k).get().then(snap => {
+        const val = snap.val();
+        if(a.ver[k] !== want) return;   // 下載期間又換過版本，這份作廢
+        if(typeof val === "string" && val){ a.mem[k] = {v: want, d: val}; a.pend[k] = true; avPersist(grp); avNotify(grp); }
+      }).catch(e => { console.warn("avatar read failed", k, e); }).then(() => { if(a.busy[k] === want) delete a.busy[k]; });
+    });
+    if(dirty) avPersist(grp);
+  }
+  function avStart(grp, live){
+    const a = avState(grp);
+    if(a.started) return;
+    a.started = true;
+    a.cacheP = new Promise(res => {
+      try{
+        if(!window.__bpCache) return res();
+        window.__bpCache.get("avs:" + grp, AV_AGE).then(m => {
+          if(m && typeof m === "object"){
+            let any = false;
+            Object.keys(m).forEach(k => { if(!a.mem[k] && m[k] && typeof m[k].d === "string"){ a.mem[k] = m[k]; a.pend[k] = true; any = true; } });
+            if(any) avNotify(grp);
+          }
+          res();
+        }, () => res());
+      }catch(e){ res(); }
+    });
+    const d = init();
+    if(!d) return;
+    const ref = d.ref(AV_VER + "/" + grp);
+    const onVal = snap => {
+      const nv = snap.val() || {};
+      a.cacheP.then(() => {
+        const ks = {};
+        Object.keys(a.ver).forEach(k => { if(a.ver[k] !== nv[k]) ks[k] = 1; });
+        Object.keys(nv).forEach(k => { if(a.ver[k] !== nv[k]) ks[k] = 1; });
+        if(!a.verReady){ Object.keys(nv).forEach(k => { ks[k] = 1; }); Object.keys(a.mem).forEach(k => { ks[k] = 1; }); }
+        Object.keys(ks).forEach(k => { a.pend[k] = true; });
+        a.ver = nv;
+        a.verReady = true;
+        avReconcile(grp);
+        avNotify(grp);
+      });
+    };
+    const onErr = err => {
+      console.warn("avatar version read failed", err);
+      setBanner("資料庫拒絕讀取頭像節點「" + AV_VER + "」（請檢查 Firebase 規則）。");
+    };
+    if(live) ref.on("value", onVal, onErr);
+    else ref.get().then(onVal, onErr);
+  }
+  // 名冊清單到手時呼叫：記下舊頭像、塞進新節點的頭像、訂閱「頭像有更新」
+  function avAdopt(path, st, list, onRemote){
+    const grp = avGrp(path);
+    st.list = list;
+    st.onRemote = onRemote;
+    st.legacy = {};
+    list.forEach(r => { if(r && !r.deleted && r.id !== undefined && typeof r.avatarUrl === "string" && r.avatarUrl) st.legacy[keyOf(r.id)] = r.avatarUrl; });
+    avInject(grp, list, st.legacy);
+    if(!st.avSub){
+      st.avSub = true;
+      avSubscribe(grp, () => {
+        if(!st.list) return;
+        avInject(grp, st.list, st.legacy);
+        try{ st.onRemote(st.list); }catch(e){ console.error(e); }
+      });
+      avStart(grp, !!st.ref);
+    }
+    if(st.ref && !st.migQueued){ st.migQueued = true; avMigrateLater(path, st); }
+  }
+  // 唯讀頁面用：拿到名冊清單（例如本機快取）後交給 onRemote，頭像另外載入
+  function useList(path, list, onRemote){
+    const holder = roStores[path] || (roStores[path] = {});
+    avAdopt(path, holder, list, onRemote);
+    try{ onRemote(list); }catch(e){ console.error(e); }
+  }
+  // 儲存時：名冊裡的頭像跟「已確定的目前頭像」不一樣，就寫到新節點（圖片＋版本號同一次寫入）
+  function avDiff(path, st, list, toRecord){
+    const grp = avGrp(path), out = [];
+    list.forEach(s => {
+      if(!s || s.deleted || s.id === undefined) return;
+      const full = toRecord(s);
+      if(!full || full.deleted) return;
+      const k = keyOf(s.id);
+      const want = (typeof full.avatarUrl === "string" && full.avatarUrl) ? full.avatarUrl : null;
+      const have = avCur(grp, k, st.legacy && st.legacy[k]);
+      if(have === undefined || want === have) return;
+      out.push(avWrite(grp, path, st, k, want, s.id));
+    });
+    return out;
+  }
+  function avWrite(grp, path, st, k, want, id){
+    const d = init(), a = avState(grp);
+    if(!d) return Promise.resolve(false);
+    const v = Date.now(), had = !!(st.legacy && st.legacy[k]);
+    const prevVer = a.ver[k], prevMem = a.mem[k];
+    const upd = {};
+    upd[AV_IMG + "/" + grp + "/" + k] = want;
+    upd[AV_VER + "/" + grp + "/" + k] = want ? v : null;
+    if(want){ a.ver[k] = v; a.mem[k] = {v: v, d: want}; } else { delete a.ver[k]; delete a.mem[k]; }
+    avPersist(grp);
+    return d.ref().update(upd).then(() => {
+      if(had){
+        delete st.legacy[k];
+        d.ref(path + "/" + k + "/avatarUrl").remove().catch(e => console.warn("legacy avatar remove failed", k, e));
+      }
+      return true;
+    }, e => {
+      console.warn("avatar save failed", k, e);
+      lastErr = (e && e.code) || "unknown";
+      if(prevVer === undefined) delete a.ver[k]; else a.ver[k] = prevVer;
+      if(prevMem === undefined) delete a.mem[k]; else a.mem[k] = prevMem;
+      reportFail("頭像", {id: id}, {avatarUrl: "(圖片)"}, e);
+      setBanner("頭像儲存失敗（" + ((e && e.code) || "未知原因") + "）：角色 " + id + "。請確認 Firebase 規則已加入頭像節點並發布。");
+      return false;
+    });
+  }
+  // 管理員登入後：把名冊記錄裡的舊頭像搬到新節點（圖片＋版本號＋刪掉舊欄位，同一次原子寫入；失敗就整批不動）
+  function avMigrateLater(path, st){
+    let n = 0;
+    const tick = () => {
+      if(!st.legacy || !Object.keys(st.legacy).length) return;
+      const a = avState(avGrp(path));
+      if(window.Auth && Auth.uid && Auth.uid() && Auth.isAdmin && a.verReady){ avMigrate(path, st); return; }
+      if(++n < 40) setTimeout(tick, 2000);
+    };
+    setTimeout(tick, 2000);
+  }
+  function avMigrate(path, st){
+    const grp = avGrp(path), a = avState(grp), d = init();
+    if(!d || st.migrating) return;
+    const keys = Object.keys(st.legacy || {});
+    if(!keys.length) return;
+    st.migrating = true;
+    const chunks = [];
+    for(let i = 0; i < keys.length; i += 8) chunks.push(keys.slice(i, i + 8));
+    let done = 0, bad = 0;
+    const finish = () => {
+      st.migrating = false;
+      if(done || bad){
+        console.info("[avatar] 搬到獨立節點：成功 " + done + "、失敗 " + bad + "（" + path + "）");
+        setBanner("頭像已搬到獨立節點：" + done + " 張" + (bad ? "，失敗 " + bad + " 張（請確認 Firebase 規則）" : "") + "。");
+        setTimeout(() => setBanner(null), 8000);
+      }
+    };
+    const run = i => {
+      if(i >= chunks.length) return finish();
+      const upd = {}, mine = {};
+      chunks[i].forEach(k => {
+        const lg = st.legacy[k];
+        if(typeof lg !== "string" || !lg) return;
+        if(a.ver[k] === undefined){
+          const v = Date.now();
+          mine[k] = {v: v, d: lg};
+          upd[AV_IMG + "/" + grp + "/" + k] = lg;
+          upd[AV_VER + "/" + grp + "/" + k] = v;
+        }
+        upd[path + "/" + k + "/avatarUrl"] = null;
+      });
+      Object.keys(mine).forEach(k => { if(!a.mem[k]) a.mem[k] = mine[k]; });
+      d.ref().update(upd).then(() => {
+        chunks[i].forEach(k => { delete st.legacy[k]; });
+        done += chunks[i].length;
+        avPersist(grp);
+      }, e => {
+        bad += chunks[i].length;
+        Object.keys(mine).forEach(k => { if(a.mem[k] === mine[k]) delete a.mem[k]; });
+        console.warn("avatar migrate failed", e);
+        reportFail("頭像遷移", {id: chunks[i].join(",")}, {avatarUrl: "(圖片)"}, e);
+      }).then(() => run(i + 1));
+    };
+    run(0);
   }
 
   // 連上某個節點，並在資料變動時呼叫 onRemote(list)。
@@ -3962,7 +4199,8 @@ const SharedStore = (function(){
           st.ids[k] = r.id;
         });
         st.ready = true;
-        try{ window.__bpCache&&window.__bpCache.putLater(path,list); }catch(e){}
+        try{ window.__bpCache&&window.__bpCache.putLater(path,avStrip(list)); }catch(e){}
+        avAdopt(path, st, list, onRemote);   // 頭像另外載入：先塞進本機快取／舊資料，新的下載好再補上
         try{ onRemote(list); }catch(e){ console.error(e); }
         finish(true);
       }, err => {
@@ -4020,7 +4258,8 @@ const SharedStore = (function(){
         jobs.push({k: k, del: true, id: st.ids[k], old: st.rec[k] || null, oldC: st.known[k], oldId: st.ids[k]});
       }
     });
-    if(!jobs.length){ lastSave = Promise.resolve(true); return true; }
+    const avProms = avDiff(path, st, list, toRecord);   // 頭像有變動才寫（寫到獨立節點）
+    if(!jobs.length){ lastSave = avProms.length ? Promise.all(avProms).then(a => a.every(Boolean)) : Promise.resolve(true); return true; }
     jobs.forEach(j => {
       let fields = null;
       if(!j.del){
@@ -4070,7 +4309,7 @@ const SharedStore = (function(){
         else proms.push(Promise.resolve(true));
       }catch(e){ fail(e); proms.push(Promise.resolve(false)); }
     });
-    lastSave = Promise.all(proms).then(a => a.every(Boolean));
+    lastSave = Promise.all(proms.concat(avProms)).then(a => a.every(Boolean));
     return true;
   }
 
@@ -4217,6 +4456,8 @@ const SharedStore = (function(){
       adminSubs.forEach(fn => { try{ fn(); }catch(e){} });
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(draw, 120); };
+    // 刪除紀錄：成功後也從本機清單移除（舊紀錄不在即時監聽範圍內，不會自己收到 child_removed）
+    const rmLog = (dbx, k) => dbx.ref(LOG_PATH + "/" + k).remove().then(r => { rows = rows.filter(x => x._k !== k); if(editKey === k){ editKey = null; delArmed = false; } later(); return r; });
     function start(){
       if(started) return;
       const d = init();
@@ -4224,25 +4465,45 @@ const SharedStore = (function(){
       started = true;
       // 顯示最近 1000 筆紀錄（依時間排序、新的在前）；超過 1000 筆時，最舊的會自動被擠出清單
       const LOG_SHOW_MAX = 1000;
-      const lref = d.ref(LOG_PATH).orderByChild("ts").limitToLast(LOG_SHOW_MAX);
-      lref.once("value", () => draw());   // 第一批資料讀完（就算是空的）也要結束讀取動畫
-      lref.on("child_removed", snap => {
-        rows = rows.filter(x => x._k !== snap.key);
-        if(editKey === snap.key){ editKey = null; delArmed = false; }
-        later();
-      });
-      lref.on("child_changed", snap => {
-        const v = snap.val(); v._k = snap.key;
-        rows = rows.map(x => x._k === snap.key ? v : x);
-        if(editKey !== snap.key) later();
-      });
-      lref.on("child_added", snap => {
-        if(rows.some(x => x._k === snap.key)) return;
-        const v = snap.val(); v._k = snap.key;
-        rows.unshift(v); rows.sort((x, y) => (y.ts || 0) - (x.ts || 0)); later();
-      }, err => {
+      // 取得最近 LOG_SHOW_MAX 筆：5 分鐘內有本機快取就直接用（換頁／重新整理不重新下載），沒有才單次 get()。
+      // 之後只監聽「比目前最新一筆更新」的紀錄，不再每次重新下載整份。
+      const LOG_CACHE_KEY = LOG_PATH + "#recent", LOG_CACHE_TTL = 5 * 60 * 1000;
+      const failUI = err => {
         started = false;
         list.innerHTML = '<div class="log-empty">讀取失敗（' + esc((err && err.code) || "未知原因") + '），請檢查 Firebase 規則是否允許讀取 ' + LOG_PATH + '。</div>';
+      };
+      const tail = () => {
+        let maxTs = 0;
+        rows.forEach(x => { if(typeof x.ts === "number" && x.ts > maxTs) maxTs = x.ts; });
+        const lref = d.ref(LOG_PATH).orderByChild("ts").startAt(maxTs);
+        lref.on("child_removed", snap => {
+          rows = rows.filter(x => x._k !== snap.key);
+          if(editKey === snap.key){ editKey = null; delArmed = false; }
+          later();
+        });
+        lref.on("child_changed", snap => {
+          const v = snap.val(); v._k = snap.key;
+          rows = rows.map(x => x._k === snap.key ? v : x);
+          if(editKey !== snap.key) later();
+        });
+        lref.on("child_added", snap => {
+          if(rows.some(x => x._k === snap.key)) return;
+          const v = snap.val(); v._k = snap.key;
+          rows.unshift(v); rows.sort((x, y) => (y.ts || 0) - (x.ts || 0));
+          if(rows.length > LOG_SHOW_MAX) rows.length = LOG_SHOW_MAX;
+          later();
+        }, failUI);
+      };
+      (window.__bpCache ? window.__bpCache.get(LOG_CACHE_KEY, LOG_CACHE_TTL) : Promise.resolve(null)).then(cached => {
+        if(Array.isArray(cached) && cached.length){ rows = cached; draw(); tail(); return; }
+        d.ref(LOG_PATH).orderByChild("ts").limitToLast(LOG_SHOW_MAX).get().then(snap => {
+          const arr = [];
+          snap.forEach(ch => { const v = ch.val() || {}; v._k = ch.key; arr.push(v); });
+          arr.sort((x, y) => (y.ts || 0) - (x.ts || 0));
+          rows = arr;
+          try{ if(window.__bpCache) window.__bpCache.put(LOG_CACHE_KEY, arr); }catch(e){}
+          draw(); tail();
+        }).catch(failUI);
       });
     }
     qEl.addEventListener("input", draw);
@@ -4275,7 +4536,7 @@ const SharedStore = (function(){
           if(r && r.ok){
             const dd = init();
             const done = () => { undoBusy = false; editKey = null; delArmed = false; draw(); };
-            if(dd) dd.ref(LOG_PATH + "/" + k).remove().then(done, err => { done(); alert("數值已還原，但紀錄刪除失敗（" + ((err && err.code) || "未知原因") + "），請再按一次「刪除」。"); });
+            if(dd) rmLog(dd, k).then(done, err => { done(); alert("數值已還原，但紀錄刪除失敗（" + ((err && err.code) || "未知原因") + "），請再按一次「刪除」。"); });
             else done();
           } else {
             undoBusy = false; draw();
@@ -4289,7 +4550,7 @@ const SharedStore = (function(){
         const dcur = rows.find(x => x._k === k);
         if(!dcur || !canAct(dcur.u)){ alert(NO_PERM); return; }
         if(!confirm("確定要刪除這筆紀錄嗎？\n\n只會刪除紀錄本身，不會改變任何數值或狀態。")) return;
-        if(d) d.ref(LOG_PATH + "/" + k).remove().catch(err => alert("刪除失敗（" + ((err && err.code) || "未知原因") + "），請檢查 Firebase 規則是否允許刪除紀錄。"));
+        if(d) rmLog(d, k).catch(err => alert("刪除失敗（" + ((err && err.code) || "未知原因") + "），請檢查 Firebase 規則是否允許刪除紀錄。"));
         editKey = null; delArmed = false;
       }
     });
@@ -4301,7 +4562,7 @@ const SharedStore = (function(){
         if(!isAdm()) return Promise.reject({code: "admin-only"});
         const d = init();
         if(!d) return Promise.reject({code: "no-db"});
-        return Promise.all(keys.map(k => d.ref(LOG_PATH + "/" + k).remove()));
+        return Promise.all(keys.map(k => rmLog(d, k)));
       },
       // 批量撤銷：一筆一筆做（新的先撤），成功就連紀錄一起刪除；沒有還原資料的舊紀錄會略過
       undoMany: async keys => {
@@ -4316,7 +4577,7 @@ const SharedStore = (function(){
           let r;
           try{ r = await window.__undoLogAction(cur.ud); }catch(e){ r = {ok: false, msg: (e && (e.code || e.message)) || "未知原因"}; }
           if(!r || !r.ok){ res.failed.push((r && r.msg) || "未知原因"); continue; }
-          try{ await d.ref(LOG_PATH + "/" + cur._k).remove(); }
+          try{ await rmLog(d, cur._k); }
           catch(e){ res.failed.push("數值已還原，但紀錄刪除失敗（" + ((e && e.code) || "未知原因") + "）"); continue; }
           res.ok++;
         }
@@ -4334,7 +4595,7 @@ const SharedStore = (function(){
     setInterval(() => { const sg = (isAdm() ? "A" : "") + myUid(); if(sg !== permSig){ permSig = sg; draw(); } }, 1500);
   }
 
-  return {attach, save, downloadJSON, setCtx, logEvent, logEdit, mountLog, notify, banner: setBanner, lastSave: () => lastSave, lastError: () => lastErr};
+  return {attach, useList, save, downloadJSON, setCtx, logEvent, logEdit, mountLog, notify, banner: setBanner, lastSave: () => lastSave, lastError: () => lastErr};
 })();
 window.SharedStore = SharedStore;
 
