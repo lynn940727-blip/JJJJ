@@ -6400,6 +6400,26 @@ body.dr-open .menu-panel{z-index:100015}
 #drawOv .dr-vt{top:calc(var(--st) + 130px)}
 #drawOv .dr-row{top:calc(var(--st) + 78px)}
 #drawOv .dr-uptag,#drawOv .dr-bookbtn{top:calc(var(--st) + 84px)}
+/* 版面修正：角色放大、名牌移到腳下、底部精簡 */
+#drawOv{--st:max(24px,env(safe-area-inset-top))}
+#drawOv .dr-ttl h2{color:#ff3b47}
+#drawOv .dr-row{bottom:calc(var(--dk) + 104px)}
+#drawOv .dr-stage::after{height:calc(var(--dk) + 110px)}
+#drawOv .dr-names{bottom:calc(var(--dk) + 32px)}
+#drawOv .dr-dots{bottom:calc(var(--dk) + 8px)}
+#drawOv .dr-dots span{display:none}
+#drawOv .dr-dots button::after{background:rgba(255,255,255,.3)}
+#drawOv .dr-dots button.on::after{background:#ff2230}
+#drawOv .dr-row.n2 .pc:nth-child(1){left:-16%;width:88%;height:100%}
+#drawOv .dr-row.n2 .pc:nth-child(2){left:auto;right:-16%;width:88%;height:100%}
+#drawOv .dr-row.n1 .pc:nth-child(1){left:4%;width:92%;height:100%}
+#drawOv .dr-names.n2 div:nth-child(1){left:28%}
+#drawOv .dr-names.n2 div:nth-child(2){left:72%}
+#drawOv .dr-dock{padding-left:16px;padding-right:16px}
+#drawOv .dr-pool,#drawOv .dr-pity .bar{display:none}
+#drawOv .dr-pity{justify-content:flex-start;gap:8px;margin-bottom:10px}
+#drawOv .dr-pity .dr-util{display:flex;align-items:center;gap:7px;margin:0;padding:8px 13px 8px 11px;border:1px solid rgba(181,2,15,.55);background:rgba(255,255,255,.04);color:var(--bone,#e6ddcf);font:700 13px var(--serif,serif);letter-spacing:.1em;cursor:pointer;touch-action:manipulation}
+#drawOv .dr-pity .dr-util .ic{width:17px;height:17px}
 @media (max-height:560px){#drawOv{overflow-y:auto}}
 @media (prefers-reduced-motion:reduce){#drawOv .dr-btns button.pri,#drawOv .dr-row.fade .pc{animation:none}}
 </style>
@@ -6416,13 +6436,12 @@ body.dr-open .menu-panel{z-index:100015}
   </div>
   <div class="dr-top"><div class="dr-ttl"><h2>抽卡啟動</h2><small>EVENT ⁄ 05 ⁄ CARD DRAW</small></div><div class="dr-cur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><span>檢索許可</span><b>0</b></div></div>
   <div class="dr-tabs" id="drTabs"><button type="button" class="on" data-i="0">常規檢索<small>REGULAR</small></button><button type="button" data-i="1">定向檢索<small>TARGETED</small></button></div>
-  <button type="button" class="dr-bookbtn" id="drBookBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h10.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h10.5"/></svg>卡冊</button>
   <div class="dr-sheet" id="drSheet" hidden><div class="dr-det" id="drDet"></div><div class="dr-lg"><span class="r1"><b>R</b>實驗體</span><span class="r2"><b>SR</b>醫療</span><span class="r3"><b>SSR</b>資助者</span><span class="r4"><b>UR</b>NPC／隱藏</span></div></div>
   <div class="dr-dock" id="drDock">
     <div class="dr-bnd" id="drBnd"></div>
     <div class="dr-pool"><div class="dr-tag"><small id="drEn"></small><b id="drName"></b></div></div>
     <b id="drTitle" hidden></b>
-    <div class="dr-pity"><div class="dr-cnt">累計覓跡 <b id="drCnt">0</b> / —</div><div class="bar"><i></i></div><button type="button" class="dr-more" id="drMore">卡池詳情 <em id="drMoreA">▸</em></button></div>
+    <div class="dr-pity"><button type="button" class="dr-util" id="drBookBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h10.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h10.5"/></svg>卡冊</button><button type="button" class="dr-util dr-more" id="drMore">卡池詳情 <em id="drMoreA">▸</em></button><div class="dr-cnt" hidden>累計覓跡 <b id="drCnt">0</b> / —</div></div>
     <div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div>
   </div>
   <div class="dr-book" id="drBook" aria-hidden="true">
