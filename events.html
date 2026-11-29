@@ -6174,9 +6174,18 @@ body.dr-open .menu-panel{z-index:100015}
   var CH=[{n:"利維坦",i:0,g:0,x:22,t:43},{n:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",i:2,g:0,x:78,t:38},{n:"安布菈",i:3,g:1,x:22,t:41},{n:"白瓷",i:4,g:1,x:50,t:36},{n:"信標",i:5,g:1,x:78,t:38}];
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放，不限定實驗體。保底與自選規則待公布。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
+  var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
+  function U(p){return encodeURI(p);}
+  function B(p){return p.replace(/\.png$/i,"");}
+  ov.addEventListener("error",function(e){
+    var im=e.target;if(!im||im.tagName!=="IMG"||!im.dataset.b)return;
+    var t=+(im.dataset.t||0)+1;im.dataset.t=t;
+    if(t<EXT.length)im.src=U(im.dataset.b+EXT[t]);
+    else console.warn("[抽卡] 找不到圖片：",im.dataset.b,"（頁面位置：",location.href,"）");
+  },true);
   function show(i,keep){
     if(!keep)grp=0;cur=(i+P.length)%P.length;var p=P[cur],h="";
-    var list=CH.filter(function(c){return c.g===grp;});for(var k=0;k<list.length;k++){var c=list[k];h+=p.mode?'<div class="dr-ch" style="left:'+c.x+'cqw"><img alt="" src="'+IMG[c.i]+'"></div><div class="dr-nt" style="left:'+(c.x-10)+'cqw;top:'+c.t+'cqw"><b>UR</b>'+c.n+'</div>':'<div class="dr-pn" style="left:'+(k*33.5)+'cqw;'+(k%2?'top:4cqw;height:calc(100% - 4cqw)':'')+'"><div class="dr-pi"><img alt="" src="'+IMG[c.i]+'"></div><b>UR</b><span>'+c.n+'</span></div>';}
+    var list=CH.filter(function(c){return c.g===grp;});for(var k=0;k<list.length;k++){var c=list[k];h+=p.mode?'<div class="dr-ch" style="left:'+c.x+'cqw"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div><div class="dr-nt" style="left:'+(c.x-10)+'cqw;top:'+c.t+'cqw"><b>UR</b>'+c.n+'</div>':'<div class="dr-pn" style="left:'+(k*33.5)+'cqw;'+(k%2?'top:4cqw;height:calc(100% - 4cqw)':'')+'"><div class="dr-pi"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div><b>UR</b><span>'+c.n+'</span></div>';}
     if(p.mode)h+='<div class="dr-bnd">以上角色獲得機率提升！</div>';
     $("drSix").className="dr-row fade "+(p.mode?"m1":"m0");
     $("drSix").innerHTML=h;$("drUp").style.display=p.up?"flex":"none";
@@ -6193,13 +6202,13 @@ body.dr-open .menu-panel{z-index:100015}
   function draw(){
     var c=CH[0],r=$("drRes");
     resClose();
-    $("drResImg").src=IMG[c.i];$("drResNm").textContent=c.n;
+    var ri=$("drResImg");ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.src=U(IMG[c.i]);$("drResNm").textContent=c.n;
     $("drResNo").textContent="NO."+("00"+(c.i+1)).slice(-3);
     $("drResSt").textContent="檢索中……";
     r.classList.add("on");r.setAttribute("aria-hidden","false");
     rt=setTimeout(function(){r.classList.add("flash","rev");$("drResSt").textContent="UR ⁄ 檢索成功";},1600);
   }
-  $("drResImg").addEventListener("error",function(){this.style.display="none";});
+  $("drResImg").addEventListener("error",function(){if(+(this.dataset.t||0)>=EXT.length-1)this.style.display="none";});
   $("drResImg").addEventListener("load",function(){this.style.display="";});
   $("drResOk").addEventListener("click",resClose);
   $("drResAgain").addEventListener("click",draw);
