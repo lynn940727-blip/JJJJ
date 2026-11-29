@@ -6386,6 +6386,20 @@ body.dr-open .menu-panel{z-index:100015}
 #drawOv .dr-bk-grid{flex:1;overflow:auto}
 #drawOv .dr-bk-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 15px var(--serif,serif);letter-spacing:.14em;color:var(--bone-dim,#a89f92)}
 #drawOv .dr-bk-empty small{font:500 11px var(--mono,monospace);letter-spacing:.1em;opacity:.8}
+/* 頂部瘦身 */
+#drawOv .dr-top{min-height:36px}
+#drawOv .dr-ttl small{display:none}
+#drawOv .dr-ttl h2{font-size:17px;letter-spacing:.2em}
+#drawOv .dr-cur{padding:5px 10px;font-size:11px}
+#drawOv .dr-cur b{font-size:13px}
+#drawOv .dr-tabs{top:calc(var(--st) + 40px)}
+#drawOv .dr-tabs button{padding:7px 0 8px;font-size:14px}
+#drawOv .dr-tabs button small{display:none}
+#drawOv .dr-stage::before{height:calc(var(--st) + 96px)}
+#drawOv .dr-wm{top:calc(var(--st) + 96px)}
+#drawOv .dr-vt{top:calc(var(--st) + 130px)}
+#drawOv .dr-row{top:calc(var(--st) + 78px)}
+#drawOv .dr-uptag,#drawOv .dr-bookbtn{top:calc(var(--st) + 84px)}
 @media (max-height:560px){#drawOv{overflow-y:auto}}
 @media (prefers-reduced-motion:reduce){#drawOv .dr-btns button.pri,#drawOv .dr-row.fade .pc{animation:none}}
 </style>
