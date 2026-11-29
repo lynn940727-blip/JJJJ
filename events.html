@@ -6359,7 +6359,7 @@ body.dr-open .menu-panel{z-index:100015}
   function close(){if(!ov.classList.contains("on")||ov.classList.contains("out"))return;resClose();ov.classList.add("out");document.body.classList.remove("dr-open");document.documentElement.style.overflow="";document.body.style.overflow="";t=setTimeout(function(){ov.classList.remove("on","out");ov.setAttribute("aria-hidden","true");},320);}
   var DIR="\u200bnpccards/";var ALT={};
   var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標","060"].map(function(n){return DIR+n+".png";});
-  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",w:"BLUE",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38}];
+  var CH=[{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:0,x:22,t:41},{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:50,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:78,t:34},{n:"信標",w:"BEACON",i:5,g:1,x:22,t:38},{n:"乜藍",w:"BLUE",i:2,g:1,x:50,t:38},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:78,t:36},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38}];
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放，不限定實驗體。保底與自選規則待公布。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
@@ -6455,7 +6455,7 @@ body.dr-open .menu-panel{z-index:100015}
   $("drOne").addEventListener("click",function(){if(cur===0)draw();else toast("覓跡尚未開放");});
   $("drTen").addEventListener("click",function(){toast("覓跡尚未開放");});
   show(0);
-  ap=setInterval(function(){if(ov.classList.contains("on")&&!ov.classList.contains("out")&&Date.now()-lastAct>7000){grp=(grp+1)%3;show(cur,1);}},4000);
+  ap=setInterval(function(){if(ov.classList.contains("on")&&!ov.classList.contains("out")&&Date.now()-lastAct>10000){grp=(grp+1)%3;lastAct=Date.now();show(cur,1);}},1000);
   window.__drawForceClose=close;
   document.getElementById("drawEnterBtn").addEventListener("click",open);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("drRes").classList.contains("on"))resClose();else close();}});
