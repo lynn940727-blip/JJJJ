@@ -6240,11 +6240,38 @@ body.dr-open .menu-panel{z-index:100015}
 #drRes .rs-st s:nth-of-type(3){animation-delay:calc(var(--d) + 1.29s),0s}
 #drRes .rs-st s:nth-of-type(4){animation-delay:calc(var(--d) + 1.41s),0s}
 #drRes .rs-plate em{display:block;margin-top:9px;padding-top:8px;border-top:1px solid rgba(201,164,92,.22);font:500 12px/1.6 var(--serif,serif);font-style:normal;letter-spacing:.16em;color:rgba(230,221,207,.82)}
+#drRes .rs-st{filter:none}#drRes .rs-st u{text-decoration:none;font:700 15px var(--mono,monospace);letter-spacing:.5em;text-indent:.5em;color:#e9c97e;text-shadow:0 0 10px rgba(224,184,90,.6)}
 /* 碎片改金紅 */
 #drRes .rs-shards i{background:linear-gradient(160deg,#f6e6b4,#b5020f)}
 /* 按鈕：金邊 */
 #drRes .rs-btns button.pri{background:linear-gradient(180deg,#b00d0d,#7d0606);box-shadow:inset 0 0 0 1px rgba(201,164,92,.6)}
 @media (prefers-reduced-motion:reduce){#drRes .rs-ring svg,#drRes .rs-st s{animation-iteration-count:1}}
+
+/* ===== v3：深紅留白·高貴版 ===== */
+#drRes .rs-bg{background:radial-gradient(78% 58% at 50% 36%,rgba(160,18,18,.78) 0%,rgba(96,10,10,.6) 42%,rgba(40,5,5,.25) 66%,transparent 82%),linear-gradient(rgba(201,164,92,.02) 1px,transparent 1px) 0 0/100% 36px,linear-gradient(#0b0505,#070303 55%,#030202)}
+#drRes .rs-bg::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+/* 柔邊紅色光團 */
+#drRes .rs-disc{top:35%;width:min(96vw,56vh);background:radial-gradient(circle,rgba(214,34,34,.95) 0%,rgba(170,20,20,.88) 38%,rgba(110,12,12,.55) 60%,transparent 72%);box-shadow:none;filter:blur(1.5px)}
+#drRes .rs-disc::after{display:none}
+/* 刻度環保留並加強 */
+#drRes .rs-ring{top:35%;width:min(90vw,52vh)}
+#drRes .rs-ring svg{opacity:.95}
+#drRes .rs-ruler{opacity:.7}
+/* 移除多餘裝飾 */
+#drRes .rs-frame,#drRes .rs-vt,#drRes .rs-rv::before{display:none}
+/* 細襯線寬字距金字，往下淡出 */
+#drRes .rs-word{top:27%;font-weight:400;font-size:clamp(28px,10.6vw,76px);letter-spacing:.2em;text-indent:.2em;background:linear-gradient(180deg,#f6e6b4 0%,#c9a45c 38%,rgba(125,90,34,.12) 100%);-webkit-background-clip:text;background-clip:text;filter:none}
+/* 角色放大，下半身溶入 */
+#drRes .rs-char{bottom:calc(15vh + env(safe-area-inset-bottom));height:min(66vh,136vw)}
+#drRes .rs-rv::after{height:48%;background:linear-gradient(to top,#030202 0%,#030202 28%,rgba(3,2,2,.8) 55%,transparent 100%)}
+/* 徽記避開左上選單 */
+#drRes .rs-rar{top:calc(80px + env(safe-area-inset-top))}
+/* 去掉方框：名字直接浮在角色下方 */
+#drRes .rs-plate{width:100%;left:0;transform:none;padding:0;background:none;border:0;box-shadow:none;bottom:calc(92px + env(safe-area-inset-bottom));animation-name:rsFade}
+#drRes .rs-plate::before,#drRes .rs-plate::after{display:none}
+#drRes .rs-plate b{margin:6px 0 8px;font-size:clamp(28px,8.6vw,38px);background:linear-gradient(180deg,#ffffff 0%,#f3e6c4 70%,#d9bd7c 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8))}
+#drRes .rs-st{width:min(70vw,300px);margin:0 auto}
+#drRes .rs-st::before,#drRes .rs-st::after{max-width:none}
 </style>
 <div id="drawOv" aria-hidden="true"><div class="dr-in">
   <div class="dr-top"><span>EVENT ⁄ 05</span><div class="dr-cur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><span>檢索許可</span><b>0</b></div></div>
@@ -6290,7 +6317,7 @@ body.dr-open .menu-panel{z-index:100015}
       <div class="rs-shards" id="drResSh"></div>
       <div class="rs-rar"><small>RARITY</small><b>UR</b><i></i></div>
       <div class="rs-code">EVENT ⁄ 05<br>SPECIMEN Nº UR-001</div>
-      <div class="rs-plate"><small>NPC ⁄ 隱藏</small><b id="drResNm"></b><div class="rs-st"><s></s><s></s><s></s><s></s></div><em id="drResQ"></em></div>
+      <div class="rs-plate"><small>NPC ⁄ 隱藏</small><b id="drResNm"></b><div class="rs-st"><u>UR</u></div></div>
     </div>
     <div class="rs-flashw"></div>
     <div class="rs-btns"><button type="button" id="drResAgain"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>再次覓跡</span></button><button type="button" class="pri" id="drResOk"><span>確認</span></button></div>
@@ -6304,7 +6331,7 @@ body.dr-open .menu-panel{z-index:100015}
   function close(){if(!ov.classList.contains("on")||ov.classList.contains("out"))return;resClose();ov.classList.add("out");document.body.classList.remove("dr-open");document.documentElement.style.overflow="";document.body.style.overflow="";t=setTimeout(function(){ov.classList.remove("on","out");ov.setAttribute("aria-hidden","true");},320);}
   var DIR="\u200bnpccards/";var ALT={};
   var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標"].map(function(n){return DIR+n+".png";});
-  var CH=[{n:"利維坦",en:"LEVIATHAN",q:"「請保持安靜，審判即將開始。」",i:0,g:0,x:22,t:43},{n:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",i:2,g:0,x:78,t:38},{n:"安布菈",i:3,g:1,x:22,t:41},{n:"白瓷",i:4,g:1,x:50,t:36},{n:"信標",i:5,g:1,x:78,t:38}];
+  var CH=[{n:"利維坦",en:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",i:2,g:0,x:78,t:38},{n:"安布菈",i:3,g:1,x:22,t:41},{n:"白瓷",i:4,g:1,x:50,t:36},{n:"信標",i:5,g:1,x:78,t:38}];
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放，不限定實驗體。保底與自選規則待公布。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
@@ -6354,7 +6381,7 @@ body.dr-open .menu-panel{z-index:100015}
     resClose();
     ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.src=U(IMG[c.i]);
     $("drResNm").textContent=c.n;
-    $("drResWd").textContent=c.en||"UR";$("drResQ").textContent=c.q||"";
+    $("drResWd").textContent=c.en||"UR";
     shards();
     r.classList.add("on","pen");r.setAttribute("aria-hidden","false");
     padReset();
