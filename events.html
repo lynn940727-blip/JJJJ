@@ -6073,10 +6073,10 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-slot img{position:absolute;left:4px;top:24px;width:calc(100% - 8px);height:calc(100% - 50px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 #drawOv .dr-slot i{position:absolute;top:7px;left:0;right:0;z-index:1;text-align:center}
 #drawOv .dr-slot span{position:relative;z-index:1}
-#drawOv .dr-row{display:block;position:relative;aspect-ratio:1.5;margin:14px -18px 0;padding:0;overflow:hidden;container-type:inline-size}
-#drawOv .dr-pn{position:absolute;top:0;width:32cqw;height:100%;overflow:hidden;transform:skewX(-6deg);border:1px solid rgba(214,16,30,.55);background:linear-gradient(to top,rgba(0,0,0,.7),rgba(122,14,14,.2))}
+#drawOv .dr-row{display:block;position:relative;aspect-ratio:1.45;margin:14px -18px 0;padding:0;overflow:hidden;container-type:inline-size}
+#drawOv .dr-pn{position:absolute;top:0;width:32cqw;height:60cqw;overflow:hidden;transform:skewX(-6deg);border:1px solid rgba(214,16,30,.55);background:linear-gradient(to top,rgba(0,0,0,.7),rgba(122,14,14,.2))}
 #drawOv .dr-pi{position:absolute;inset:0;transform:skewX(6deg)}
-#drawOv .dr-pi img{position:absolute;left:50%;top:0;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
+#drawOv .dr-pi img{position:absolute;left:-4%;top:0;width:108%;height:100%;max-width:none;object-fit:cover;object-position:center 12%}
 #drawOv .dr-pn b{position:absolute;top:7px;left:14px;z-index:2;transform:skewX(6deg);font:700 11px var(--mono,monospace);letter-spacing:.15em;color:#ff2230;text-shadow:0 0 8px rgba(255,34,48,.6)}
 #drawOv .dr-pn span{position:absolute;left:0;right:0;bottom:0;padding:16px 0 8px;text-align:center;background:linear-gradient(to top,rgba(0,0,0,.9),transparent);transform:skewX(6deg);font:700 14px var(--serif,serif);letter-spacing:.12em;color:#fff}
 @keyframes drFade{from{opacity:0}to{opacity:1}}
@@ -6085,7 +6085,7 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-ch img{display:block;height:100%;width:auto;max-width:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.65))}
 #drawOv .dr-nt{position:absolute;z-index:5;width:20cqw;padding:3px 0 4px;text-align:center;background:rgba(0,0,0,.8);border-left:3px solid #d6101e;font:700 12px var(--serif,serif);letter-spacing:.1em;color:#fff}
 #drawOv .dr-nt b{display:block;font:700 10px var(--mono,monospace);letter-spacing:.2em;color:#ff2230;text-shadow:0 0 8px rgba(255,34,48,.6)}
-#drawOv .dr-bnd{position:absolute;left:0;bottom:5cqw;z-index:6;width:76cqw;padding:9px 18px;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);background:linear-gradient(90deg,#7a0e0e,#b0141f);font:700 clamp(15px,4.2cqw,20px) var(--serif,serif);letter-spacing:.1em;color:#fff}
+#drawOv .dr-bnd{position:absolute;left:0;bottom:0;z-index:6;width:76cqw;padding:6px 18px;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);background:linear-gradient(90deg,#7a0e0e,#b0141f);font:700 clamp(13px,3.6cqw,18px) var(--serif,serif);letter-spacing:.1em;color:#fff;text-align:left}
 /* ===== 抽卡演出 ===== */
 @keyframes rsBeam{0%{opacity:0;transform:translateX(-26vw)}30%{opacity:.85}100%{opacity:0;transform:translateX(26vw)}}
 @keyframes rsSpark{0%{opacity:0;transform:scale(0) rotate(0)}35%{opacity:1;transform:scale(1.1) rotate(45deg)}70%{opacity:1;transform:scale(.7) rotate(90deg)}100%{opacity:0;transform:scale(.2) rotate(120deg)}}
@@ -6102,7 +6102,7 @@ body.cs-open .menu-panel{z-index:100015}
 @keyframes rsFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes rsShard{0%{opacity:0;transform:translateY(0) rotate(var(--rot))}25%{opacity:.9}100%{opacity:0;transform:translateY(-9vh) rotate(calc(var(--rot) + 120deg))}}
 @keyframes rsPulse{0%,100%{opacity:.35}50%{opacity:1}}
-#drRes{--d:3.4s;position:fixed;inset:0;z-index:20;display:none;background:#030201;overflow:hidden;cursor:pointer}
+#drRes{--d:3.4s;position:fixed;inset:0;z-index:20;display:none;background:#030201;overflow:hidden}
 #drRes.on{display:block}
 #drRes.skip{--d:0s}
 #drRes::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.75) 100%)}
@@ -6153,7 +6153,6 @@ body.dr-open .menu-panel{z-index:100015}
     <div class="dr-wm" id="drWm"></div>
     <div class="dr-tag"><small id="drEn"></small><b id="drName"></b></div>
     <div class="dr-row" id="drSix"></div>
-    <div class="dr-up" id="drUp"><span><u>SSR</u> 機率提升</span><div class="dr-s5">?</div><div class="dr-s5">?</div><div class="dr-s5">?</div></div>
   </div>
   <div class="dr-lg"><span class="r1"><b>R</b>實驗體</span><span class="r2"><b>SR</b>醫療</span><span class="r3"><b>SSR</b>資助者</span><span class="r4"><b>UR</b>NPC／隱藏</span></div>
   <div class="dr-info">
@@ -6186,7 +6185,6 @@ body.dr-open .menu-panel{z-index:100015}
       <div class="rs-plate"><small>NPC ⁄ 隱藏</small><b id="drResNm"></b><u>✦✦✦✦✦</u></div>
     </div>
     <div class="rs-flashw"></div>
-    <div class="rs-skip">點擊跳過</div>
     <div class="rs-btns"><button type="button" id="drResAgain">再次覓跡</button><button type="button" class="pri" id="drResOk">確認</button></div>
   </div>
   <div id="drImgErr" style="display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;padding:8px 10px;border:1px solid #b0141f;border-radius:8px;background:rgba(10,7,6,.95);color:#e6ddcf;font:500 11px/1.5 monospace;word-break:break-all"></div>
@@ -6212,10 +6210,10 @@ body.dr-open .menu-panel{z-index:100015}
   },true);
   function show(i,keep){
     if(!keep)grp=0;cur=(i+P.length)%P.length;var p=P[cur],h="";
-    var list=CH.filter(function(c){return c.g===grp;});for(var k=0;k<list.length;k++){var c=list[k];h+=p.mode?'<div class="dr-ch" style="left:'+c.x+'cqw"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div><div class="dr-nt" style="left:'+(c.x-10)+'cqw;top:'+c.t+'cqw"><b>UR</b>'+c.n+'</div>':'<div class="dr-pn" style="left:'+(k*33.5)+'cqw;'+(k%2?'top:4cqw;height:calc(100% - 4cqw)':'')+'"><div class="dr-pi"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div><b>UR</b><span>'+c.n+'</span></div>';}
+    var list=CH.filter(function(c){return c.g===grp;});for(var k=0;k<list.length;k++){var c=list[k];h+='<div class="dr-pn" style="left:'+(0.5+k*33.5)+'cqw"><div class="dr-pi"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div><b>UR</b><span>'+c.n+'</span></div>';}
     if(p.mode)h+='<div class="dr-bnd">以上角色獲得機率提升！</div>';
     $("drSix").className="dr-row fade "+(p.mode?"m1":"m0");
-    $("drSix").innerHTML=h;$("drUp").style.display=p.up?"flex":"none";
+    $("drSix").innerHTML=h;
     $("drEn").textContent=p.en;$("drName").textContent=p.name;$("drWm").textContent=p.wm;$("drTitle").textContent=p.name;$("drDet").textContent=p.det;
     Array.prototype.forEach.call($("drTabs").children,function(b,j){b.classList.toggle("on",j===cur);});
   }
@@ -6240,7 +6238,6 @@ body.dr-open .menu-panel{z-index:100015}
     shards();
     r.classList.add("on");r.setAttribute("aria-hidden","false");
   }
-  $("drRes").addEventListener("click",function(e){if(e.target.closest("button"))return;this.classList.add("skip");});
   $("drResImg").addEventListener("error",function(){if(+(this.dataset.t||0)>=EXT.length-1)this.style.display="none";});
   $("drResImg").addEventListener("load",function(){this.style.display="";});
   $("drResOk").addEventListener("click",resClose);
