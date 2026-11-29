@@ -6065,6 +6065,12 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-row.solo .pc:nth-child(1) img{filter:drop-shadow(0 6px 18px rgba(0,0,0,.75))}
 #drawOv .dr-names.solo{grid-template-columns:1fr}
 #drawOv .dr-row.m1 .pc:nth-child(2) img{filter:drop-shadow(0 0 18px rgba(214,16,30,.45)) drop-shadow(0 6px 18px rgba(0,0,0,.75))}
+#drawOv .dr-arr{position:absolute;top:44%;z-index:6;display:flex;align-items:center;justify-content:center;width:32px;height:56px;padding:0;border:1px solid rgba(255,255,255,.2);background:rgba(10,7,6,.55);color:var(--bone,#e6ddcf);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:drNudge 1.8s ease-in-out infinite}
+#drawOv .dr-arr.l{left:0;border-left:0;--n:3px}
+#drawOv .dr-arr.r{right:0;border-right:0;--n:-3px}
+#drawOv .dr-arr svg{width:16px;height:16px}
+#drawOv .dr-arr:active{background:rgba(176,20,31,.4)}
+@keyframes drNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--n))}}
 #drawOv .dr-dots{position:absolute;right:14px;bottom:12px;z-index:6;display:flex;align-items:center;gap:10px;font:500 9px var(--mono,monospace);letter-spacing:.3em;color:var(--bone-dim,#a89f92)}
 #drawOv .dr-dots div{display:flex;gap:5px}
 #drawOv .dr-dots button{width:24px;height:18px;padding:0;border:0;background:none;cursor:pointer;position:relative}
@@ -6320,6 +6326,7 @@ body.dr-open .menu-panel{z-index:100015}
       <div class="dr-row" id="drSix"></div>
       <div class="dr-head"><div class="dr-tag"><small id="drEn"></small><b id="drName"></b></div><div class="dr-uptag" id="drUpTag">機率提升</div></div>
       <div class="dr-dots"><div id="drDots"><button type="button" class="on" data-g="0" aria-label="第一組"></button><button type="button" data-g="1" aria-label="第二組"></button><button type="button" data-g="2" aria-label="第三組"></button></div><span>SWIPE</span></div>
+      <button type="button" class="dr-arr l" id="drPrev" aria-label="上一組"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="dr-arr r" id="drNext" aria-label="下一組"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="dr-bnd" id="drBnd"></div>
     <div class="dr-names" id="drNames"></div>
@@ -6394,6 +6401,9 @@ body.dr-open .menu-panel{z-index:100015}
     Array.prototype.forEach.call($("drDots").children,function(b,j){b.classList.toggle("on",j===grp);});
   }
   function toast(m){var e=$("drToast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on");},1600);}
+  function step(d){grp=(grp+d+3)%3;lastAct=Date.now();show(cur,1);}
+  $("drPrev").addEventListener("click",function(){step(-1);});
+  $("drNext").addEventListener("click",function(){step(1);});
   $("drTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)show(+b.dataset.i);});
   function mOpen(){var m=$("drModal");m.classList.add("on");m.setAttribute("aria-hidden","false");}
   function mClose(){var m=$("drModal");m.classList.remove("on");m.setAttribute("aria-hidden","true");}
