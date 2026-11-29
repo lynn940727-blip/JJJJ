@@ -6316,8 +6316,6 @@ body.dr-open .menu-panel{z-index:100015}
     <div class="dr-names" id="drNames"></div>
   </div>
   <div class="dr-info">
-    <div class="dr-stat"><div><span>卡池</span><b id="drTitle"></b></div><div><span>結束於</span><em>待公布</em></div><div><span>保底進度</span><em>— / —</em></div></div>
-    <div class="bar"><i></i></div>
     <div class="dr-act"><div class="dr-bar"><div class="dr-cnt">累計覓跡:<b id="drCnt">0</b>/—</div><div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div></div></div>
     <button type="button" class="r-b" id="drMore"><span>卡池詳情</span><em id="drMoreA">▸</em></button>
     <div class="dr-det" id="drDet" hidden></div>
@@ -6381,9 +6379,9 @@ body.dr-open .menu-panel{z-index:100015}
     $("drSix").className="dr-row fade "+(p.mode?"m1":"m0");
     $("drSix").innerHTML=h;$("drNames").innerHTML=nm;
     $("drBnd").className="dr-bnd"+(p.mode?"":" n");
-    $("drBnd").textContent=p.mode?"以上角色獲得機率提升！":"長期開放　不限定實驗體";
+    $("drBnd").textContent=p.mode?"以上角色獲得機率提升！":"";$("drBnd").style.display=p.mode?"":"none";
     $("drUpTag").style.display=p.mode?"":"none";
-    $("drEn").textContent=p.en;$("drName").textContent=p.name;$("drWm").textContent=p.wm;$("drTitle").textContent=p.name;$("drDet").textContent=p.det;
+    $("drEn").textContent=p.en;$("drName").textContent=p.name;$("drWm").textContent=p.wm;$("drDet").textContent=p.det;
     Array.prototype.forEach.call($("drTabs").children,function(b,j){b.classList.toggle("on",j===cur);});
     Array.prototype.forEach.call($("drDots").children,function(b,j){b.classList.toggle("on",j===grp);});
   }
