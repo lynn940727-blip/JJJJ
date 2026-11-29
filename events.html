@@ -6335,7 +6335,7 @@ body.dr-open .menu-panel{z-index:100015}
   function close(){if(!ov.classList.contains("on")||ov.classList.contains("out"))return;resClose();ov.classList.add("out");document.body.classList.remove("dr-open");document.documentElement.style.overflow="";document.body.style.overflow="";t=setTimeout(function(){ov.classList.remove("on","out");ov.setAttribute("aria-hidden","true");},320);}
   var DIR="\u200bnpccards/";var ALT={};
   var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標"].map(function(n){return DIR+n+".png";});
-  var CH=[{n:"利維坦",en:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",i:2,g:0,x:78,t:38},{n:"安布菈",i:3,g:1,x:22,t:41},{n:"白瓷",i:4,g:1,x:50,t:36},{n:"信標",i:5,g:1,x:78,t:38}];
+  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",w:"BLUE",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38}];
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放，不限定實驗體。保底與自選規則待公布。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
@@ -6381,11 +6381,11 @@ body.dr-open .menu-panel{z-index:100015}
     $("drResSh").innerHTML=h;
   }
   function draw(){
-    var c=CH[0],r=$("drRes"),ri=$("drResImg");
+    var c=CH[Math.floor(Math.random()*CH.length)],r=$("drRes"),ri=$("drResImg");
     resClose();
     ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.src=U(IMG[c.i]);
     $("drResNm").textContent=c.n;
-    $("drResWd").textContent=c.en||"UR";
+    var wd=c.w||c.en||"UR",we=$("drResWd");we.textContent=wd;we.style.fontSize="min("+Math.min(10.6,94/(wd.length*.95)).toFixed(2)+"vw,76px)";
     shards();
     r.classList.add("on","pen");r.setAttribute("aria-hidden","false");
     padReset();
