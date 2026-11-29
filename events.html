@@ -6033,7 +6033,7 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv h2{margin:6px 0 0;font-family:var(--serif,serif);font-weight:700;font-size:clamp(28px,8vw,36px);letter-spacing:.2em;text-indent:.2em;text-shadow:0 2px 0 var(--blood-dim,#4a1010),0 8px 22px rgba(122,14,14,.4)}
 #drawOv .dr-sub{margin-top:6px;font:500 11px var(--mono,monospace);letter-spacing:.4em;text-indent:.4em;color:var(--bone-dim,#a89f92)}
 #drawOv .dr-tabs{display:flex;gap:0;margin:18px 0 0;border-bottom:1px solid var(--line,#2b201d)}
-#drawOv .dr-tabs button{position:relative;flex:1;padding:11px 0 12px;border:0;background:transparent;color:var(--bone-dim,#a89f92);font:700 15px var(--serif,serif);letter-spacing:.25em;text-indent:.25em;cursor:pointer;transition:color .25s ease;touch-action:manipulation}
+#drawOv .dr-tabs button{position:relative;flex:1;padding:11px 0 12px;border:0;background:transparent;color:var(--bone-dim,#a89f92);font:700 15px var(--serif,serif);letter-spacing:.3em;text-indent:.3em;cursor:pointer;transition:color .25s ease;touch-action:manipulation}
 #drawOv .dr-tabs button small{display:block;margin-top:3px;font:500 9px var(--mono,monospace);letter-spacing:.3em;text-indent:.3em;opacity:.6}
 #drawOv .dr-tabs button::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;background:var(--c-crit,#b5020f);box-shadow:0 0 10px rgba(214,16,30,.7);transform:scaleX(0);transition:transform .3s ease}
 #drawOv .dr-tabs button.on{color:#fff}
@@ -6048,9 +6048,9 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-vt{position:absolute;right:10px;top:54px;z-index:5;writing-mode:vertical-rl;font:500 9px var(--mono,monospace);letter-spacing:.5em;color:rgba(168,159,146,.55)}
 #drawOv .dr-vt::before{content:"";display:inline-block;width:1px;height:26px;margin-bottom:8px;background:var(--c-crit,#b5020f)}
 #drawOv .dr-head{position:absolute;left:14px;top:12px;right:14px;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-#drawOv .dr-tag small{display:block;font:500 9px var(--mono,monospace);letter-spacing:.32em;color:var(--c-crit,#b5020f)}
+#drawOv .dr-tag small{display:block;font:500 12px var(--mono,monospace);letter-spacing:.3em;color:var(--c-crit,#b5020f)}
 #drawOv .dr-tag small::before{content:"◆";margin-right:7px;font-size:7px;color:var(--blood-dim,#4a1010);vertical-align:middle}
-#drawOv .dr-tag b{display:block;margin-top:4px;font:700 clamp(20px,6vw,26px) var(--serif,serif);letter-spacing:.18em;text-shadow:0 2px 0 var(--blood-dim,#4a1010),0 6px 18px rgba(122,14,14,.5)}
+#drawOv .dr-tag b{display:block;margin-top:5px;font:700 clamp(24px,7.2vw,32px) var(--serif,serif);letter-spacing:.18em;text-shadow:0 2px 0 var(--blood-dim,#4a1010),0 6px 18px rgba(122,14,14,.5)}
 #drawOv .dr-uptag{margin-right:18px;padding:4px 9px 4px 8px;border:1px solid var(--c-crit,#b5020f);background:rgba(181,2,15,.22);font:700 10px var(--mono,monospace);letter-spacing:.2em;color:#fff;white-space:nowrap}
 #drawOv .dr-uptag::before{content:"▲";margin-right:6px;color:#ff2230;font-size:8px}
 #drawOv .dr-row{position:absolute;inset:0;z-index:3}
@@ -6061,16 +6061,27 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .pc:nth-child(1) img,#drawOv .pc:nth-child(3) img{filter:brightness(.78) drop-shadow(0 6px 18px rgba(0,0,0,.75))}
 #drawOv .pc:nth-child(2){left:21%;width:58%;height:96%;z-index:3}
 #drawOv .pc:nth-child(3){right:-8%;width:58%;height:80%;z-index:2}
-#drawOv .dr-row.solo .pc:nth-child(1){left:23%;right:auto;width:54%;height:88%;z-index:3}
+#drawOv .dr-row.solo .pc:nth-child(1){left:20%;right:auto;width:60%;height:95%;z-index:3}
 #drawOv .dr-row.solo .pc:nth-child(1) img{filter:drop-shadow(0 6px 18px rgba(0,0,0,.75))}
 #drawOv .dr-names.solo{grid-template-columns:1fr}
 #drawOv .dr-row.m1 .pc:nth-child(2) img{filter:drop-shadow(0 0 18px rgba(214,16,30,.45)) drop-shadow(0 6px 18px rgba(0,0,0,.75))}
-#drawOv .dr-arr{position:absolute;top:44%;z-index:6;display:flex;align-items:center;justify-content:center;width:32px;height:56px;padding:0;border:1px solid rgba(255,255,255,.2);background:rgba(10,7,6,.55);color:var(--bone,#e6ddcf);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:drNudge 1.8s ease-in-out infinite}
-#drawOv .dr-arr.l{left:0;border-left:0;--n:3px}
-#drawOv .dr-arr.r{right:0;border-right:0;--n:-3px}
-#drawOv .dr-arr svg{width:16px;height:16px}
-#drawOv .dr-arr:active{background:rgba(176,20,31,.4)}
+#drawOv .dr-arr{position:absolute;top:42%;z-index:6;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.32);background:rgba(10,7,6,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:var(--bone,#e6ddcf);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 0 12px rgba(214,16,30,.22);animation:drPulse 2.6s ease-out infinite;transition:transform .15s ease,background .2s ease,border-color .2s ease}
+#drawOv .dr-arr.l{left:8px;--n:-3px}
+#drawOv .dr-arr.r{right:8px;--n:3px}
+#drawOv .dr-arr svg{width:20px;height:20px;filter:drop-shadow(0 0 5px rgba(255,34,48,.7));animation:drNudge 1.6s ease-in-out infinite}
+#drawOv .dr-arr:active{transform:scale(.88);background:rgba(176,20,31,.5);border-color:#ff2230}
+@keyframes drPulse{0%{box-shadow:inset 0 0 12px rgba(214,16,30,.22),0 0 0 0 rgba(214,16,30,.5)}70%,100%{box-shadow:inset 0 0 12px rgba(214,16,30,.22),0 0 0 11px rgba(214,16,30,0)}}
 @keyframes drNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--n))}}
+@keyframes drInR{from{opacity:0;transform:translateX(64px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes drInL{from{opacity:0;transform:translateX(-64px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes drInN{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#drawOv .dr-row.sl .pc{animation:drInR .6s cubic-bezier(.2,.8,.2,1) backwards}
+#drawOv .dr-row.sr .pc{animation:drInL .6s cubic-bezier(.2,.8,.2,1) backwards}
+#drawOv .dr-row.sl .pc:nth-child(2),#drawOv .dr-row.sr .pc:nth-child(2){animation-delay:.07s}
+#drawOv .dr-row.sl .pc:nth-child(3),#drawOv .dr-row.sr .pc:nth-child(3){animation-delay:.14s}
+#drawOv .dr-names.sl div,#drawOv .dr-names.sr div{animation:drInN .45s ease backwards}
+#drawOv .dr-names.sl div:nth-child(2),#drawOv .dr-names.sr div:nth-child(2){animation-delay:.07s}
+#drawOv .dr-names.sl div:nth-child(3),#drawOv .dr-names.sr div:nth-child(3){animation-delay:.14s}
 #drawOv .dr-dots{position:absolute;right:14px;bottom:12px;z-index:6;display:flex;align-items:center;gap:10px;font:500 9px var(--mono,monospace);letter-spacing:.3em;color:var(--bone-dim,#a89f92)}
 #drawOv .dr-dots div{display:flex;gap:5px}
 #drawOv .dr-dots button{width:24px;height:18px;padding:0;border:0;background:none;cursor:pointer;position:relative}
@@ -6083,9 +6094,9 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-names{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line,#2b201d)}
 #drawOv .dr-names div{position:relative;padding:10px 6px 11px 12px;border-left:1px solid var(--line,#2b201d);min-width:0}
 #drawOv .dr-names div:first-child{border-left:0}
-#drawOv .dr-names small{display:block;font:500 9px var(--mono,monospace);letter-spacing:.22em;color:var(--c-crit,#b5020f)}
-#drawOv .dr-names b{display:block;margin-top:3px;font:700 clamp(13px,3.9vw,16px) var(--serif,serif);letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#drawOv .dr-names em{display:block;margin-top:2px;min-height:12px;font:500 8px var(--mono,monospace);font-style:normal;letter-spacing:.14em;color:var(--bone-dim,#a89f92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#drawOv .dr-names small{display:block;font:500 11px var(--mono,monospace);letter-spacing:.2em;color:var(--c-crit,#b5020f)}
+#drawOv .dr-names b{display:block;margin-top:3px;font:700 clamp(15px,4.4vw,19px) var(--serif,serif);letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#drawOv .dr-names em{display:block;margin-top:3px;min-height:14px;font:500 10px var(--mono,monospace);font-style:normal;letter-spacing:.14em;color:var(--bone-dim,#a89f92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #drawOv .dr-names i{position:absolute;right:6px;top:9px;padding:0 4px;background:#b0141f;font:700 8px var(--mono,monospace);font-style:normal;letter-spacing:.12em;color:#fff}
 #drawOv .dr-stat{display:grid;grid-template-columns:1.2fr 1fr 1fr}
 #drawOv .dr-stat div{padding:11px 12px 12px;border-left:1px solid var(--line,#2b201d);min-width:0}
@@ -6318,7 +6329,7 @@ body.dr-open .menu-panel{z-index:100015}
   <div class="dr-top"><span>EVENT ⁄ 05</span><div class="dr-cur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><span>檢索許可</span><b>0</b></div></div>
   <h2>抽卡啟動</h2>
   <div class="dr-sub">CARD DRAW</div>
-  <div class="dr-tabs" id="drTabs"><button type="button" class="on" data-i="0">常規檢索<small>REGULAR</small></button><button type="button" data-i="1">定向檢索<small>TARGETED</small></button></div>
+  <div class="dr-tabs" id="drTabs"><button type="button" class="on" data-i="0">REGULAR</button><button type="button" data-i="1">TARGETED</button></div>
   <div class="dr-banner" id="drBanner">
     <div class="dr-stage">
       <div class="dr-wm" id="drWm"></div>
@@ -6384,14 +6395,14 @@ body.dr-open .menu-panel{z-index:100015}
     else if(ALT[im.dataset.b]){var nb=ALT[im.dataset.b];im.dataset.b=nb;im.dataset.t=0;im.src=U(nb+EXT[0]);}
     else{var u="";try{u=new URL(U(im.dataset.b+EXT[0]),location.href).href;}catch(_){u=im.dataset.b;}console.warn("[抽卡] 找不到圖片：",u);var d=$("drImgErr");d.textContent="找不到圖片，瀏覽器正在讀取： "+u;d.style.display="block";}
   },true);
-  var lastAct=0;
+  var lastAct=0,dir=0;
   function show(i,keep){
     if(!keep)grp=0;cur=(i+P.length)%P.length;var p=P[cur],h="",k,c;
     var list=CH.filter(function(c){return c.g===grp;});
     var nm="";
     for(k=0;k<list.length;k++){c=list[k];h+='<div class="pc"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div>';
       nm+='<div><small>NO.'+(c.no||("00"+(c.i+1)).slice(-3))+'</small><b>'+c.n+'</b><em>'+(c.en||"UR")+'</em>'+(p.mode?'<i>UP</i>':'')+'</div>';}
-    $("drSix").className="dr-row fade "+(p.mode?"m1":"m0")+(list.length===1?" solo":"");$("drNames").className="dr-names"+(list.length===1?" solo":"");
+    var an=dir>0?" sl":dir<0?" sr":" fade";dir=0;$("drSix").className="dr-row"+an+" "+(p.mode?"m1":"m0")+(list.length===1?" solo":"");$("drNames").className="dr-names"+(an===" fade"?"":an)+(list.length===1?" solo":"");
     $("drSix").innerHTML=h;$("drNames").innerHTML=nm;
     $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     $("drBnd").textContent=p.mode?"以上角色獲得機率提升！":"";$("drBnd").style.display=p.mode?"":"none";
@@ -6401,7 +6412,7 @@ body.dr-open .menu-panel{z-index:100015}
     Array.prototype.forEach.call($("drDots").children,function(b,j){b.classList.toggle("on",j===grp);});
   }
   function toast(m){var e=$("drToast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on");},1600);}
-  function step(d){grp=(grp+d+3)%3;lastAct=Date.now();show(cur,1);}
+  function step(d){dir=d;grp=(grp+d+3)%3;lastAct=Date.now();show(cur,1);}
   $("drPrev").addEventListener("click",function(){step(-1);});
   $("drNext").addEventListener("click",function(){step(1);});
   $("drTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)show(+b.dataset.i);});
@@ -6410,11 +6421,11 @@ body.dr-open .menu-panel{z-index:100015}
   $("drMore").addEventListener("click",mOpen);
   $("drMClose").addEventListener("click",mClose);
   $("drModal").addEventListener("click",function(e){if(e.target===this)mClose();});
-  $("drDots").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;grp=+b.dataset.g;lastAct=Date.now();show(cur,1);});
+  $("drDots").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var ng=+b.dataset.g;if(ng===grp)return;dir=ng>grp?1:-1;grp=ng;lastAct=Date.now();show(cur,1);});
   (function(){var x0=0,y0=0,bn=$("drBanner");
     bn.addEventListener("touchstart",function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;},{passive:true});
     bn.addEventListener("touchend",function(e){var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){grp=(grp+(dx<0?1:2))%3;lastAct=Date.now();show(cur,1);}},{passive:true});
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){dir=dx<0?1:-1;grp=(grp+(dx<0?1:2))%3;lastAct=Date.now();show(cur,1);}},{passive:true});
   })();
   var rt=0;
   function resClose(){clearTimeout(rt);var r=$("drRes");r.classList.remove("on","pen","go","drawn","clean","rdy");r.setAttribute("aria-hidden","true");void r.offsetWidth;}
@@ -6475,9 +6486,24 @@ body.dr-open .menu-panel{z-index:100015}
   $("drAlbum").addEventListener("click",function(){toast("卡冊尚未開放");});
   $("drTen").addEventListener("click",function(){toast("覓跡尚未開放");});
   show(0);
-  ap=setInterval(function(){if(ov.classList.contains("on")&&!ov.classList.contains("out")&&Date.now()-lastAct>10000){grp=(grp+1)%3;lastAct=Date.now();show(cur,1);}},1000);
+  ap=setInterval(function(){if(ov.classList.contains("on")&&!ov.classList.contains("out")&&Date.now()-lastAct>10000){dir=1;grp=(grp+1)%3;lastAct=Date.now();show(cur,1);}},1000);
   window.__drawForceClose=close;
-  document.getElementById("drawEnterBtn").addEventListener("click",open);
+  var wipT=0;
+  function isAdm(){try{return !!(window.Auth&&Auth.isAdmin);}catch(e){return false;}}
+  function wip(){
+    var w=document.getElementById("drWip");
+    if(!w){
+      var st=document.createElement("style");
+      st.textContent="#drWip{position:fixed;inset:0;z-index:100010;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.72)}#drWip.on{display:flex}#drWip .w{width:100%;max-width:300px;padding:26px 20px 22px;text-align:center;border:1px solid var(--line,#2b201d);border-top:2px solid var(--c-crit,#b5020f);background:#0d0908;color:var(--bone,#e6ddcf)}#drWip small{display:block;font:500 9px var(--mono,monospace);letter-spacing:.3em;color:var(--c-crit,#b5020f)}#drWip b{display:block;margin:10px 0 8px;font:700 22px var(--serif,serif);letter-spacing:.3em;text-indent:.3em}#drWip p{margin:0;font-size:13px;letter-spacing:.2em;text-indent:.2em;color:var(--bone-dim,#a89f92)}";
+      document.head.appendChild(st);
+      w=document.createElement("div");w.id="drWip";
+      w.innerHTML='<div class="w"><small>UNDER CONSTRUCTION</small><b>施工中</b><p>敬請期待</p></div>';
+      w.addEventListener("click",function(){w.classList.remove("on");clearTimeout(wipT);});
+      document.body.appendChild(w);
+    }
+    w.classList.add("on");clearTimeout(wipT);wipT=setTimeout(function(){w.classList.remove("on");},2400);
+  }
+  document.getElementById("drawEnterBtn").addEventListener("click",function(){if(isAdm())open();else wip();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("drModal").classList.contains("on"))mClose();else if($("drRes").classList.contains("on"))resClose();else close();}});
 })();</script>
 <footer>
