@@ -4217,6 +4217,18 @@ const SharedStore = (function(){
   function reportFail(ctx, j, fields, e){
     try{
       const d = init(); if(!d) return;
+      // 同一帳號、同一動作、同一角色、同一錯誤代碼，24 小時內只回報一次（避免舊版頁面重複失敗灌爆資料庫）
+      try{
+        const me = (window.Auth && Auth.uid()) || "", code = (e && e.code) || "unknown";
+        const key = me + "|" + (ctx || "未知") + "|" + j.id + (j.del ? "D" : "") + "|" + code;
+        const now = Date.now(), DAY = 24 * 3600 * 1000;
+        let seen = {};
+        try{ seen = JSON.parse(localStorage.getItem("bp_errseen") || "{}") || {}; }catch(_){ seen = {}; }
+        Object.keys(seen).forEach(k => { if(now - seen[k] > DAY) delete seen[k]; });
+        if(seen[key] && now - seen[key] < DAY) return;
+        seen[key] = now;
+        try{ localStorage.setItem("bp_errseen", JSON.stringify(seen)); }catch(_){}
+      }catch(_){}
       const sum = {};
       Object.keys(fields || {}).forEach(f => { sum[f] = (f === "avatarUrl") ? "(圖片)" : fields[f]; });
       const msg = ("寫入失敗 " + ((e && e.code) || "unknown") +
@@ -4465,9 +4477,9 @@ const SharedStore = (function(){
       started = true;
       // 顯示最近 1000 筆紀錄（依時間排序、新的在前）；超過 1000 筆時，最舊的會自動被擠出清單
       const LOG_SHOW_MAX = 1000;
-      // 取得最近 LOG_SHOW_MAX 筆：5 分鐘內有本機快取就直接用（換頁／重新整理不重新下載），沒有才單次 get()。
+      // 取得最近 LOG_SHOW_MAX 筆：30 分鐘內有本機快取就直接用（換頁／重新整理不重新下載），沒有才單次 get()。
       // 之後只監聽「比目前最新一筆更新」的紀錄，不再每次重新下載整份。
-      const LOG_CACHE_KEY = LOG_PATH + "#evt1000", LOG_CACHE_TTL = 5 * 60 * 1000;
+      const LOG_CACHE_KEY = LOG_PATH + "#evt1000", LOG_CACHE_TTL = 30 * 60 * 1000;
       const failUI = err => {
         started = false;
         list.innerHTML = '<div class="log-empty">讀取失敗（' + esc((err && err.code) || "未知原因") + '），請檢查 Firebase 規則是否允許讀取 ' + LOG_PATH + '。</div>';
@@ -4588,7 +4600,7 @@ const SharedStore = (function(){
     draw();
     { const lr = document.getElementById("logRoster");
       if("IntersectionObserver" in window && lr){
-        const io = new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)){ io.disconnect(); start(); } }, {rootMargin: "1500px 0px"});
+        const io = new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)){ io.disconnect(); start(); } }, {rootMargin: "0px"});
         io.observe(lr);
       } else { start(); } }
     // 登入狀態／管理員身分變了就重畫一次，讓撤銷按鈕跟著出現或消失
@@ -6193,31 +6205,31 @@ function canBack(idx, distFromTop){
 }
 
 document.getElementById("observeBtn").addEventListener("click", () => {
-  withTransitionLock(() => jumpToIndex(1));
+  withTransitionLock(() => jumpToIndex(1, true));
 });
 
 document.getElementById("rosterBtn").addEventListener("click", () => {
-  withTransitionLock(() => jumpToIndex(2));
+  withTransitionLock(() => jumpToIndex(2, true));
 });
 
 document.getElementById("medicBtn").addEventListener("click", () => {
-  withTransitionLock(() => jumpToIndex(3));
+  withTransitionLock(() => jumpToIndex(3, true));
 });
 
 document.getElementById("sponsorBtn").addEventListener("click", () => {
-  withTransitionLock(() => jumpToIndex(4));
+  withTransitionLock(() => jumpToIndex(4, true));
 });
 
 document.getElementById("masterBtn").addEventListener("click", () => {
-  withTransitionLock(() => jumpToIndex(5));
+  withTransitionLock(() => jumpToIndex(5, true));
 });
 
 document.getElementById("logBtn").addEventListener("click", () => {
-  withTransitionLock(() => jumpToIndex(6));
+  withTransitionLock(() => jumpToIndex(6, true));
 });
 
 document.getElementById("lbBtn").addEventListener("click", () => {
-  withTransitionLock(() => jumpToIndex(7));
+  withTransitionLock(() => jumpToIndex(7, true));
 });
 
 document.getElementById("emoBtn").addEventListener("click", () => {
@@ -6324,7 +6336,7 @@ document.querySelectorAll(".menu-item.available").forEach((item) => {
     const idx = parseInt(item.dataset.target, 10);
     try{ if(window.__whForceClose) window.__whForceClose(); if(window.__csForceClose) window.__csForceClose(); if(window.__drawForceClose) window.__drawForceClose(); }catch(e){}
     closeMenu();
-    withTransitionLock(() => jumpToIndex(idx));
+    withTransitionLock(() => jumpToIndex(idx, true));
   });
 });
 
@@ -7721,13 +7733,13 @@ async function kpiLoad(){
   try{ const sn = await d.ref("kpi_hits_v1").once("value"); kpiState.hits = sn.val() || {}; }
   catch(e){ kpiState.err = "讀取達標紀錄失敗：" + ((e && (e.code || e.message)) || e) + "（請確認資料庫規則已加入 kpi_hits_v1 並發布）"; }
   try{
-    const sn = await d.ref("bloodpool_log_v1").orderByChild("ts").startAt(KPI_BASE).once("value");   // 第一期開始後的所有紀錄，不設筆數上限
+    const sn = await d.ref("bloodpool_log_v1").orderByChild("k").equalTo("evt").once("value");   // 只抓行動紀錄(不含 err)，第一期之前的在下面用時間濾掉
     const subs = kpiSubjects(), byId = {}, byName = {};
     subs.forEach(x => { byId[x.id] = x; [x.name].concat(Array.isArray(x.prevNames) ? x.prevNames : (x.prevNames ? Object.values(x.prevNames) : [])).forEach(n => { if(n){ const a = (byName[n] = byName[n] || []); if(a.indexOf(x) === -1) a.push(x); } }); });
     kpiState.unmatched = {};
     const mark = (id, i, ts) => { (kpiState.log[id] = kpiState.log[id] || {})[i] = ts; };
     sn.forEach(function(ch){
-      const e = ch.val() || {}, ts = Number(e.ts) || 0, i = kpiIntervalAt(ts);
+      const e = ch.val() || {}, ts = Number(e.ts) || 0, i = ts >= KPI_BASE ? kpiIntervalAt(ts) : 0;
       if(!i || !e.msg) return;
       const m = String(e.msg);
       if(m.indexOf("「實驗體") !== 0) return;   // 行動者必須是實驗體（醫療隊、資助者不算）

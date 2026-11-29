@@ -3753,6 +3753,18 @@ const SharedStore = (function(){
   function reportFail(ctx, j, fields, e){
     try{
       const d = init(); if(!d) return;
+      // 同一帳號、同一動作、同一角色、同一錯誤代碼，24 小時內只回報一次（避免舊版頁面重複失敗灌爆資料庫）
+      try{
+        const me = (window.Auth && Auth.uid()) || "", code = (e && e.code) || "unknown";
+        const key = me + "|" + (ctx || "未知") + "|" + j.id + (j.del ? "D" : "") + "|" + code;
+        const now = Date.now(), DAY = 24 * 3600 * 1000;
+        let seen = {};
+        try{ seen = JSON.parse(localStorage.getItem("bp_errseen") || "{}") || {}; }catch(_){ seen = {}; }
+        Object.keys(seen).forEach(k => { if(now - seen[k] > DAY) delete seen[k]; });
+        if(seen[key] && now - seen[key] < DAY) return;
+        seen[key] = now;
+        try{ localStorage.setItem("bp_errseen", JSON.stringify(seen)); }catch(_){}
+      }catch(_){}
       const sum = {};
       Object.keys(fields || {}).forEach(f => { sum[f] = (f === "avatarUrl") ? "(圖片)" : fields[f]; });
       const msg = ("寫入失敗 " + ((e && e.code) || "unknown") +
@@ -6958,7 +6970,20 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
   })();
   setInterval(()=>{ const u=uidNow(); if(u!==cMineUid) watchCMine(u); updateCards(); },1500);
   setInterval(syncAdmin,1500);
-  window.addEventListener("load",()=>setTimeout(subscribe,300));
+  // 省流量：不再一開頁面就下載貼文／按讚／留言；等到「匿名情感收容室」真的捲進畫面才開始（只做一次）
+  let _emoStarted=false;
+  const startEmo=()=>{
+    if(_emoStarted) return; _emoStarted=true;
+    try{ if(!list.length) grid.innerHTML='<div class="emo-empty">讀取中…</div>'; }catch(_){}
+    subscribe();
+  };
+  window.addEventListener("load",()=>{
+    const r=document.getElementById("emoRoom");
+    if(r && "IntersectionObserver" in window){
+      const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); startEmo(); } },{rootMargin:"0px"});
+      io.observe(r);
+    }else{ setTimeout(startEmo,300); }
+  });
 })();
 </script>
 <script>
