@@ -2984,14 +2984,14 @@
 #eventRoom .event-card{border-radius:20px}
 #eventRoom .event-card-poster{border:1px solid rgba(214,16,30,.35);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset;transition:transform .35s ease,box-shadow .35s ease,border-color .3s ease}
 /* 機構活動：整體上移，兩張活動卡（匿名情感收容室／參企偏好表）不被手機底部列遮住 */
-#eventRoom{padding-top:72px;padding-bottom:72px}
-#eventRoom .roster-eyebrow{margin-bottom:16px}
-#eventRoom .roster-head{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
-#eventRoom .roster-head h2{margin-bottom:0}
-#eventRoom .roster-head-right{width:auto;align-items:flex-end}
-#eventRoom .roster-head .meta{text-align:right}
-#eventRoom .roster-divider{margin:10px auto 0}
-#eventRoom .event-list{padding-top:14px;gap:14px}
+
+
+
+
+
+
+
+
 #eventRoom button.event-card-poster::before{display:none}
 #eventRoom button.event-card-poster:hover,#eventRoom button.event-card-poster:focus-visible{transform:translateY(-4px);border-color:var(--c-crit);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 40px rgba(214,16,30,.28)}
 #eventRoom .event-card-poster::after{background:linear-gradient(to right,rgba(0,0,0,.55),transparent 55%),linear-gradient(to top,rgba(0,0,0,.6),transparent 40%),radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
@@ -3382,6 +3382,16 @@
 /* ---------- Firebase 共用資料庫（所有玩家共用同一份資料） ----------
    程式(這個 HTML)和資料(Firebase)分開存放：
    之後重新上傳 HTML、改版面，都不會動到大家在網頁上更新的資料。 */
+/* ---- 本機快取（IndexedDB）：主頁讀到的名冊存一份，活動頁短時間內直接用，不用再向資料庫重複下載 ---- */
+window.__bpCache=(function(){
+  var dbp=null,timers={};
+  function open(){ if(dbp) return dbp; dbp=new Promise(function(res){ try{ var r=indexedDB.open("bp_cache",1); r.onupgradeneeded=function(){ r.result.createObjectStore("kv"); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ res(null); }; }catch(e){ res(null); } }); return dbp; }
+  function put(k,v){ open().then(function(db){ if(!db) return; try{ db.transaction("kv","readwrite").objectStore("kv").put({t:Date.now(),v:v},k); }catch(e){} }); }
+  return {
+    putLater:function(k,v){ clearTimeout(timers[k]); timers[k]=setTimeout(function(){ put(k,v); },4000); },
+    get:function(k,maxAge){ return open().then(function(db){ return new Promise(function(res){ if(!db) return res(null); try{ var q=db.transaction("kv").objectStore("kv").get(k); q.onsuccess=function(){ var r=q.result; res(r&&(Date.now()-r.t)<maxAge?r.v:null); }; q.onerror=function(){ res(null); }; }catch(e){ res(null); } }); }); }
+  };
+})();
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyD8qdaHBxcf2Tl7eYmW8L-OFZGixq4VmDQ",
   authDomain: "jjjj-e171b.firebaseapp.com",
@@ -3488,6 +3498,7 @@ const SharedStore = (function(){
           st.ids[k] = r.id;
         });
         st.ready = true;
+        try{ window.__bpCache&&window.__bpCache.putLater(path,list); }catch(e){}
         try{ onRemote(list); }catch(e){ console.error(e); }
         finish(true);
       }, err => {
@@ -3737,7 +3748,7 @@ const SharedStore = (function(){
             '<div class="log-confirm"><button class="log-save" data-act="undo"' + (undoBusy ? ' disabled' : '') + '>' + (undoBusy ? '撤銷中…' : '撤銷') + '</button>' +
             '<button class="log-del" data-act="del"' + (undoBusy ? ' disabled' : '') + '>刪除</button>' +
             '<button class="log-cancel" data-act="cancel">取消</button></div></div>' : '') + '</div>';
-      }).join("") : '<div class="log-empty">目前沒有符合的紀錄。</div>';
+      }).join("") : '<div class="log-empty">' + ((started || rows.length) ? '目前沒有符合的紀錄。' : '讀取中…') + '</div>';
       meta.textContent = "紀錄數量 " + String(out.length).padStart(3, "0");
       adminSubs.forEach(fn => { try{ fn(); }catch(e){} });
     };
@@ -3747,8 +3758,8 @@ const SharedStore = (function(){
       const d = init();
       if(!d){ list.innerHTML = '<div class="log-empty">無法連上資料庫，暫時看不到紀錄。</div>'; return; }
       started = true;
-      // 顯示最近 800 筆紀錄（依時間排序、新的在前）；超過 800 筆時，最舊的會自動被擠出清單
-      const LOG_SHOW_MAX = 800;
+      // 顯示最近 1000 筆紀錄（依時間排序、新的在前）；超過 1000 筆時，最舊的會自動被擠出清單
+      const LOG_SHOW_MAX = 1000;
       const lref = d.ref(LOG_PATH).orderByChild("ts").limitToLast(LOG_SHOW_MAX);
       lref.once("value", () => draw());   // 第一批資料讀完（就算是空的）也要結束讀取動畫
       lref.on("child_removed", snap => {
@@ -3848,8 +3859,12 @@ const SharedStore = (function(){
         return res;
       }
     };
-    draw(); start();
-    if(!started) setTimeout(start, 2500);
+    draw();
+    { const lr = document.getElementById("logRoster");
+      if("IntersectionObserver" in window && lr){
+        const io = new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)){ io.disconnect(); start(); } }, {rootMargin: "1500px 0px"});
+        io.observe(lr);
+      } else { start(); } }
     // 登入狀態／管理員身分變了就重畫一次，讓撤銷按鈕跟著出現或消失
     let permSig = "";
     setInterval(() => { const sg = (isAdm() ? "A" : "") + myUid(); if(sg !== permSig){ permSig = sg; draw(); } }, 1500);
@@ -4628,6 +4643,7 @@ window.addEventListener("load",function(){Auth.init();});
 })();
 </script>
 <script>
+const SS_CACHE={attach:function(path,cb){ return window.__bpCache.get(path,300000).then(function(list){ if(list&&list.length){ try{ cb(list); }catch(e){ console.error(e); } return true; } return SharedStore.attach(path,cb); }); }};
 /* ---- 名冊資料（唯讀）：與 index.html 內三個名冊相同的資料層，活動頁只讀取名字／頭像／數值 ---- */
 (function(){
 function hereGo(){ location.href="index.html"; }
@@ -4772,7 +4788,7 @@ function mergeRemote(list){
   return changed;
 }
 async function loadState(){
-  const ok = await SharedStore.attach(STORAGE_KEY, list => {
+  const ok = await SS_CACHE.attach(STORAGE_KEY, list => {
     mergeRemote(list);
   });
   if(ok) return;
@@ -4926,7 +4942,7 @@ function mergeRemote(list){
   return changed;
 }
 async function loadState(){
-  const ok = await SharedStore.attach(STORAGE_KEY, list => {
+  const ok = await SS_CACHE.attach(STORAGE_KEY, list => {
     if(!list.length){ return; }
     mergeRemote(list);
   });
@@ -5043,7 +5059,7 @@ function mergeRemote(list){
   return changed;
 }
 async function loadState(){
-  const ok=await SharedStore.attach(KEY,list=>{
+  const ok=await SS_CACHE.attach(KEY,list=>{
     if(!list.length){return}
     mergeRemote(list);
   });

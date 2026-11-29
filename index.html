@@ -3846,6 +3846,16 @@
 /* ---------- Firebase 共用資料庫（所有玩家共用同一份資料） ----------
    程式(這個 HTML)和資料(Firebase)分開存放：
    之後重新上傳 HTML、改版面，都不會動到大家在網頁上更新的資料。 */
+/* ---- 本機快取（IndexedDB）：主頁讀到的名冊存一份，活動頁短時間內直接用，不用再向資料庫重複下載 ---- */
+window.__bpCache=(function(){
+  var dbp=null,timers={};
+  function open(){ if(dbp) return dbp; dbp=new Promise(function(res){ try{ var r=indexedDB.open("bp_cache",1); r.onupgradeneeded=function(){ r.result.createObjectStore("kv"); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ res(null); }; }catch(e){ res(null); } }); return dbp; }
+  function put(k,v){ open().then(function(db){ if(!db) return; try{ db.transaction("kv","readwrite").objectStore("kv").put({t:Date.now(),v:v},k); }catch(e){} }); }
+  return {
+    putLater:function(k,v){ clearTimeout(timers[k]); timers[k]=setTimeout(function(){ put(k,v); },4000); },
+    get:function(k,maxAge){ return open().then(function(db){ return new Promise(function(res){ if(!db) return res(null); try{ var q=db.transaction("kv").objectStore("kv").get(k); q.onsuccess=function(){ var r=q.result; res(r&&(Date.now()-r.t)<maxAge?r.v:null); }; q.onerror=function(){ res(null); }; }catch(e){ res(null); } }); }); }
+  };
+})();
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyD8qdaHBxcf2Tl7eYmW8L-OFZGixq4VmDQ",
   authDomain: "jjjj-e171b.firebaseapp.com",
@@ -3952,6 +3962,7 @@ const SharedStore = (function(){
           st.ids[k] = r.id;
         });
         st.ready = true;
+        try{ window.__bpCache&&window.__bpCache.putLater(path,list); }catch(e){}
         try{ onRemote(list); }catch(e){ console.error(e); }
         finish(true);
       }, err => {
@@ -4201,7 +4212,7 @@ const SharedStore = (function(){
             '<div class="log-confirm"><button class="log-save" data-act="undo"' + (undoBusy ? ' disabled' : '') + '>' + (undoBusy ? '撤銷中…' : '撤銷') + '</button>' +
             '<button class="log-del" data-act="del"' + (undoBusy ? ' disabled' : '') + '>刪除</button>' +
             '<button class="log-cancel" data-act="cancel">取消</button></div></div>' : '') + '</div>';
-      }).join("") : '<div class="log-empty">目前沒有符合的紀錄。</div>';
+      }).join("") : '<div class="log-empty">' + ((started || rows.length) ? '目前沒有符合的紀錄。' : '讀取中…') + '</div>';
       meta.textContent = "紀錄數量 " + String(out.length).padStart(3, "0");
       adminSubs.forEach(fn => { try{ fn(); }catch(e){} });
     };
@@ -4211,8 +4222,8 @@ const SharedStore = (function(){
       const d = init();
       if(!d){ list.innerHTML = '<div class="log-empty">無法連上資料庫，暫時看不到紀錄。</div>'; return; }
       started = true;
-      // 顯示最近 800 筆紀錄（依時間排序、新的在前）；超過 800 筆時，最舊的會自動被擠出清單
-      const LOG_SHOW_MAX = 800;
+      // 顯示最近 1000 筆紀錄（依時間排序、新的在前）；超過 1000 筆時，最舊的會自動被擠出清單
+      const LOG_SHOW_MAX = 1000;
       const lref = d.ref(LOG_PATH).orderByChild("ts").limitToLast(LOG_SHOW_MAX);
       lref.once("value", () => draw());   // 第一批資料讀完（就算是空的）也要結束讀取動畫
       lref.on("child_removed", snap => {
@@ -4312,8 +4323,12 @@ const SharedStore = (function(){
         return res;
       }
     };
-    draw(); start();
-    if(!started) setTimeout(start, 2500);
+    draw();
+    { const lr = document.getElementById("logRoster");
+      if("IntersectionObserver" in window && lr){
+        const io = new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)){ io.disconnect(); start(); } }, {rootMargin: "1500px 0px"});
+        io.observe(lr);
+      } else { start(); } }
     // 登入狀態／管理員身分變了就重畫一次，讓撤銷按鈕跟著出現或消失
     let permSig = "";
     setInterval(() => { const sg = (isAdm() ? "A" : "") + myUid(); if(sg !== permSig){ permSig = sg; draw(); } }, 1500);
