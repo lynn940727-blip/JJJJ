@@ -6279,6 +6279,34 @@ body.dr-open .menu-panel{z-index:100015}
 /* 金色粒子升起 */
 @keyframes rsMote{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.95}100%{opacity:0;transform:translate(var(--dx,0),-18vh) scale(1)}}
 #drRes .rs-shards i{clip-path:none;border-radius:50%;width:calc(var(--s) * .36);height:calc(var(--s) * .36);background:radial-gradient(circle,#fff6d6 0%,#e9c97e 45%,#b8913f 100%);box-shadow:0 0 6px 1px rgba(233,201,126,.75);animation:rsMote 4.2s ease-out calc(var(--d) + var(--dl)) infinite}
+
+/* ===== SSR：銀紫·簡約版（比 UR 少華麗裝飾） ===== */
+#drRes.ssr .rs-bg{background:radial-gradient(78% 58% at 50% 36%,rgba(104,42,158,.72) 0%,rgba(56,20,92,.55) 42%,rgba(22,8,40,.25) 66%,transparent 82%),linear-gradient(#08050c,#050309 55%,#030207)}
+#drRes.ssr .rs-disc{background:radial-gradient(circle,rgba(150,74,214,.92) 0%,rgba(112,42,172,.85) 38%,rgba(66,22,112,.5) 60%,transparent 72%)}
+#drRes.ssr .rs-ring{opacity:.7}
+#drRes.ssr .rs-ring circle,#drRes.ssr .rs-ring path{stroke:#d3d9ee}
+#drRes.ssr .rs-ring svg{animation-duration:140s}
+#drRes.ssr .rs-ruler{display:none}
+#drRes.ssr .rs-word{background:linear-gradient(180deg,#ffffff 0%,#b9c3e0 40%,rgba(120,130,170,.12) 100%);-webkit-background-clip:text;background-clip:text}
+#drRes.ssr .rs-rar b{background:linear-gradient(180deg,#ffffff,#c3cbe6 55%,#7d86a8);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #1e1030) drop-shadow(0 0 14px rgba(170,140,255,.4))}
+#drRes.ssr .rs-rar i{background:linear-gradient(90deg,#cfd6ea,transparent)}
+#drRes.ssr .rs-code{color:rgba(215,220,240,.85)}
+#drRes.ssr .rs-char img{filter:drop-shadow(0 0 1.5px rgba(240,240,255,.75)) drop-shadow(0 0 20px rgba(150,90,230,.5)) drop-shadow(0 14px 26px rgba(0,0,0,.85))}
+#drRes.ssr .rs-plate b{filter:drop-shadow(0 2px 10px rgba(30,10,60,.85))}
+#drRes.ssr .rs-shards i{background:radial-gradient(circle,#ffffff 0%,#d6c8ff 45%,#9a86d6 100%);box-shadow:0 0 6px 1px rgba(190,170,255,.75)}
+#drRes.ssr .rs-flashw{background:radial-gradient(circle at 50% 46%,rgba(235,230,255,.9) 0%,rgba(160,150,200,.35) 38%,rgba(60,24,100,.25) 75%)}
+#drRes.ssr .rs-btns button.pri{background:linear-gradient(180deg,#5c2a98,#3a1a68);box-shadow:inset 0 0 0 1px rgba(211,217,238,.6)}
+
+/* ===== 按鈕重製：象牙／深紅 切角寬版 ===== */
+#drawOv .dr-btns button,#drRes .rs-btns button{height:56px;gap:0;background:linear-gradient(180deg,#f3ecdb 0%,#e4dac5 100%);box-shadow:inset 0 0 0 1px rgba(201,164,92,.55),inset 0 1px 0 rgba(255,255,255,.7);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+#drawOv .dr-btns button::after,#drRes .rs-btns button::after{content:"";position:absolute;top:7px;right:16px;width:7px;height:6px;background:rgba(20,13,11,.38);clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:none}
+#drawOv .dr-btns button.pri,#drRes .rs-btns button.pri{background:linear-gradient(180deg,#b81212 0%,#7a0505 100%);box-shadow:inset 0 0 0 1px rgba(201,164,92,.65),inset 0 1px 0 rgba(255,255,255,.18)}
+#drawOv .dr-btns button.pri,#drRes .rs-btns button.pri::after{background:rgba(246,230,180,.7)}
+#drawOv .dr-btns .cu,#drRes .rs-btns .cu{flex:none;display:flex;flex-direction:row;align-items:flex-end;gap:3px;width:auto;padding:0 0 0 14px;margin:auto 0;height:30px;background:none;border:0}
+#drawOv .dr-btns .cu .ic,#drRes .rs-btns .cu .ic{width:28px;height:28px}
+#drawOv .dr-btns .cu b,#drRes .rs-btns .cu b{margin-bottom:2px;font:600 12px/1 var(--mono,monospace);letter-spacing:.02em;opacity:.85}
+#drawOv .dr-btns button span,#drRes .rs-btns button span{padding:0 12px 0 0;font:800 17px var(--serif,serif);letter-spacing:.16em;text-indent:.16em}
+#drawOv .dr-btns button.pri span,#drRes .rs-btns button.pri span{padding:0;text-shadow:0 1px 6px rgba(0,0,0,.35)}
 </style>
 <div id="drawOv" aria-hidden="true"><div class="dr-in">
   <div class="dr-top"><span>EVENT ⁄ 05</span><div class="dr-cur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><span>檢索許可</span><b>0</b></div></div>
@@ -6322,8 +6350,8 @@ body.dr-open .menu-panel{z-index:100015}
       <div class="rs-char"><img id="drResImg" alt=""></div>
       <div class="rs-scan"></div>
       <div class="rs-shards" id="drResSh"></div>
-      <div class="rs-rar"><small>RARITY</small><b>UR</b><i></i></div>
-      <div class="rs-code">EVENT ⁄ 05<br>SPECIMEN Nº UR-001</div>
+      <div class="rs-rar"><small>RARITY</small><b id="drResRar">UR</b><i></i></div>
+      <div class="rs-code" id="drResCode">EVENT ⁄ 05<br>SPECIMEN Nº UR-001</div>
       <div class="rs-plate"><small>NPC</small><b id="drResNm"></b></div>
     </div>
     <div class="rs-flashw"></div>
@@ -6338,7 +6366,7 @@ body.dr-open .menu-panel{z-index:100015}
   function close(){if(!ov.classList.contains("on")||ov.classList.contains("out"))return;resClose();ov.classList.add("out");document.body.classList.remove("dr-open");document.documentElement.style.overflow="";document.body.style.overflow="";t=setTimeout(function(){ov.classList.remove("on","out");ov.setAttribute("aria-hidden","true");},320);}
   var DIR="\u200bnpccards/";var ALT={};
   var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標"].map(function(n){return DIR+n+".png";});
-  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",w:"BLUE",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38}];
+  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",w:"BLUE",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38}];
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放，不限定實驗體。保底與自選規則待公布。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
@@ -6379,13 +6407,15 @@ body.dr-open .menu-panel{z-index:100015}
   var rt=0;
   function resClose(){clearTimeout(rt);var r=$("drRes");r.classList.remove("on","pen","go","drawn");r.setAttribute("aria-hidden","true");void r.offsetWidth;}
   function shards(){
-    var h="",n=28,k;
+    var h="",n=($("drRes").classList.contains("ssr")?14:28),k;
     for(k=0;k<n;k++){h+='<i style="left:'+(8+Math.random()*84).toFixed(1)+'%;top:'+(30+Math.random()*50).toFixed(1)+'%;--s:'+(6+Math.random()*12).toFixed(0)+'px;--rot:'+(Math.random()*360).toFixed(0)+'deg;--dx:'+((Math.random()*10-5).toFixed(1))+'vw;--dl:'+(Math.random()*3.5).toFixed(2)+'s"></i>';}
     $("drResSh").innerHTML=h;
   }
   function draw(){
     var c=CH[Math.floor(Math.random()*CH.length)],r=$("drRes"),ri=$("drResImg");
     resClose();
+    var ssr=c.r==="SSR",rar=ssr?"SSR":"UR";r.classList.toggle("ssr",ssr);
+    $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-00"+(c.i+1);
     ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.src=U(IMG[c.i]);
     $("drResNm").textContent=c.n;
     var wd="LABORATORY",we=$("drResWd");we.textContent=wd;we.style.fontSize="min("+Math.min(10.6,94/(wd.length*.95)).toFixed(2)+"vw,76px)";
