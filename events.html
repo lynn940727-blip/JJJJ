@@ -6108,16 +6108,6 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 18px;border:1px solid #b0141f;border-radius:999px;background:rgba(10,7,6,.94);font:500 12px var(--mono,monospace);letter-spacing:.15em;color:var(--bone,#e6ddcf);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:40;white-space:nowrap}
 #drawOv .dr-toast.on{opacity:1}
 /* ===== 抽卡演出 ===== */
-@keyframes rsLine{0%{opacity:0;transform:scaleX(0)}25%{opacity:.9}100%{opacity:0;transform:scaleX(1)}}
-@keyframes rsScan{0%{opacity:0;top:-4%}15%{opacity:.8}100%{opacity:0;top:104%}}
-@keyframes rsRing{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
-@keyframes rsSpin{to{transform:rotate(360deg)}}
-@keyframes rsSpinR{to{transform:rotate(-360deg)}}
-@keyframes rsUrIn{0%{opacity:0;transform:scale(1.5);letter-spacing:.5em}30%{opacity:1;transform:scale(1);letter-spacing:.12em}100%{opacity:1;transform:scale(1);letter-spacing:.12em}}
-@keyframes rsUrFill{0%{color:transparent;text-shadow:none}100%{color:#d6101e;text-shadow:0 0 30px rgba(214,16,30,.8)}}
-@keyframes rsUrOut{to{opacity:0;transform:scale(1.18)}}
-@keyframes rsTxt{0%,100%{opacity:.35}50%{opacity:1}}
-@keyframes rsFlash{0%{opacity:1}100%{opacity:0}}
 @keyframes rsWord{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
 @keyframes rsFrame{0%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(.4)}100%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1)}}
 @keyframes rsChar{0%{opacity:0;transform:translateX(-50%) translateY(5vh) scale(.95);filter:brightness(2.6)}100%{opacity:1;transform:translateX(-50%);filter:brightness(1)}}
@@ -6126,28 +6116,33 @@ body.cs-open .menu-panel{z-index:100015}
 @keyframes rsFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes rsShard{0%{opacity:0;transform:translateY(0) rotate(var(--rot))}25%{opacity:.8}100%{opacity:0;transform:translateY(-9vh) rotate(calc(var(--rot) + 120deg))}}
 @keyframes rsPulse{0%,100%{opacity:.35}50%{opacity:1}}
-#drRes{--d:3.4s;position:fixed;inset:0;z-index:20;display:none;background:#070403;overflow:hidden}
 #drRes.on{display:block}
-#drRes.skip{--d:0s}
+@keyframes rsSoft{0%{opacity:.55}100%{opacity:0}}
+@keyframes rsCvOut{0%{opacity:1;transform:scale(1);filter:blur(0)}100%{opacity:0;transform:scale(.72);filter:blur(6px)}}
+@keyframes rsPreOut{to{opacity:0;visibility:hidden}}
+@keyframes rsHint{0%,100%{opacity:.4}50%{opacity:.95}}
+#drRes{--d:.85s;position:fixed;inset:0;z-index:20;display:none;background:#070403;overflow:hidden;user-select:none;-webkit-user-select:none}
+#drRes.on{display:block}
+#drRes .rs-pre{position:absolute;inset:0;touch-action:none;cursor:crosshair;background:radial-gradient(60% 45% at 50% 46%,rgba(181,2,15,.1),transparent 75%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+#drRes.go .rs-pre{pointer-events:none;animation:rsPreOut .01s linear var(--d) forwards}
+#drRes .rs-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#drRes.go .rs-cv{animation:rsCvOut .8s ease-in forwards}
+#drRes .rs-grid{position:absolute;left:50%;top:46%;width:min(76vw,50vh);aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border:1px solid rgba(181,2,15,.28);pointer-events:none}
+#drRes .rs-grid::after{content:"";position:absolute;inset:11%;border:1px solid rgba(230,221,207,.08)}
+#drRes .rs-hint{position:absolute;left:0;right:0;top:calc(46% - 9px);text-align:center;font:500 11px var(--mono,monospace);letter-spacing:.4em;text-indent:.4em;color:var(--bone-dim,#a89f92);pointer-events:none;animation:rsHint 2.4s ease-in-out infinite}
+#drRes .rs-hint small{display:block;margin-top:10px;font-size:9px;letter-spacing:.3em;opacity:.7}
+#drRes.drawn .rs-hint{opacity:0;animation:none}
+#drRes.go .rs-hint,#drRes.go .rs-grid,#drRes.go .rs-cancel{display:none}
+#drRes .rs-top{position:absolute;left:18px;right:18px;top:calc(22px + env(safe-area-inset-top));display:flex;justify-content:space-between;font:500 10px var(--mono,monospace);letter-spacing:.32em;color:var(--c-crit,#b5020f);pointer-events:none}
+#drRes .rs-top span::before{content:"◆";margin-right:8px;font-size:7px;color:var(--blood-dim,#4a1010);vertical-align:middle}
+#drRes .rs-cancel{pointer-events:auto;cursor:pointer;background:none;border:0;padding:6px 0 6px 12px;font:inherit;letter-spacing:inherit;color:var(--bone-dim,#a89f92)}
+#drRes .rs-flashw{position:absolute;inset:0;z-index:25;background:radial-gradient(circle at 50% 46%,rgba(230,221,207,.9) 0%,rgba(168,159,146,.35) 38%,rgba(122,14,14,.25) 75%);opacity:0;pointer-events:none;animation:rsSoft .7s ease-out var(--d) both}
+#drRes.pen .rs-rv,#drRes.pen .rs-flashw,#drRes.pen .rs-btns{display:none}
+#drRes.go .rs-pre{pointer-events:none}
 #drRes::before{content:"";position:absolute;inset:0;z-index:29;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
 #drRes::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 45%,rgba(0,0,0,.8) 100%)}
-#drRes .rs-pre{position:absolute;inset:0;animation:rsFlash .01s linear var(--d) reverse both;animation-direction:normal;animation-name:rsPreOut;animation-duration:.01s;animation-delay:var(--d);animation-fill-mode:forwards}
-@keyframes rsPreOut{to{opacity:0;visibility:hidden}}
-#drRes.skip .rs-pre{display:none}
-#drRes .rs-lines i{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#b5020f 30%,#ff2230 50%,#b5020f 70%,transparent);transform-origin:left;opacity:0;animation:rsLine 1.1s ease-out var(--dl) both}
-#drRes .rs-scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(255,34,48,.9),transparent);box-shadow:0 0 18px rgba(214,16,30,.7);opacity:0;animation:rsScan 2.2s ease-in-out .3s both}
-#drRes .rs-ring{position:absolute;inset:0;opacity:0;animation:rsRing 3s ease-in-out .2s both}
-#drRes .rs-ring svg{position:absolute;left:50%;top:46%;width:min(78vw,52vh);height:min(78vw,52vh);margin:calc(min(78vw,52vh) / -2) 0 0 calc(min(78vw,52vh) / -2);fill:none;stroke:rgba(230,221,207,.4);stroke-width:.35}
-#drRes .rs-ring .sp1{animation:rsSpin 8s linear infinite;transform-origin:center}
-#drRes .rs-ring .sp2{animation:rsSpinR 11s linear infinite;transform-origin:center;stroke:rgba(214,16,30,.8)}
-#drRes .rs-urbig{position:absolute;left:0;right:0;top:46%;margin-top:-.55em;text-align:center;font:700 clamp(84px,30vw,170px)/1 var(--serif,serif);letter-spacing:.12em;text-indent:.12em;color:transparent;-webkit-text-stroke:1.5px #d6101e;opacity:0;animation:rsUrIn 1s cubic-bezier(.2,.8,.2,1) 1.3s both,rsUrFill .7s ease-out 2.35s both,rsUrOut .4s ease-in calc(var(--d) - .4s) both}
-#drRes .rs-tx{position:absolute;left:0;right:0;top:calc(46% + clamp(56px,19vw,110px));text-align:center;font:500 11px var(--mono,monospace);letter-spacing:.4em;text-indent:.4em;color:var(--bone-dim,#a89f92);opacity:0;animation:rsTxt 1.2s ease-in-out .5s 2 both,rsFade .4s ease-out 2.3s both}
-#drRes .rs-tx::before{content:"◆";margin-right:8px;font-size:7px;color:#b5020f;vertical-align:middle}
-#drRes .rs-skip{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:31;text-align:center;font:500 10px var(--mono,monospace);letter-spacing:.3em;color:rgba(168,159,146,.7);animation:rsPulse 1.6s ease-in-out infinite;pointer-events:none}
-#drRes.skip .rs-skip{display:none}
 #drRes .rs-rv{position:absolute;inset:0}
 #drRes .rs-bg{position:absolute;inset:0;opacity:0;background:radial-gradient(60% 50% at 50% 42%,rgba(181,2,15,.42),transparent 72%),radial-gradient(120% 40% at 50% 0%,rgba(122,14,14,.3),transparent 70%);animation:rsFade 1s ease-out calc(var(--d) + .05s) both}
-#drRes .rs-flashw{position:absolute;inset:0;z-index:25;background:radial-gradient(circle at 50% 46%,#fff 0%,#ff2230 28%,#7a0e0e 75%);opacity:0;pointer-events:none;animation:rsFlash .8s ease-out var(--d) both}
 #drRes .rs-frame{position:absolute;left:50%;top:44%;width:min(60vw,40vh);aspect-ratio:1;border:1px solid rgba(214,16,30,.65);opacity:0;animation:rsFrame .9s cubic-bezier(.2,.8,.2,1) calc(var(--d) + .05s) both}
 #drRes .rs-frame::after{content:"";position:absolute;inset:9%;border:1px solid rgba(214,16,30,.3)}
 #drRes .rs-word{position:absolute;left:-2%;right:-2%;top:22%;text-align:center;font:700 clamp(38px,15vw,100px)/1 var(--serif,serif);letter-spacing:.04em;color:transparent;-webkit-text-stroke:1px rgba(214,16,30,.55);white-space:nowrap;opacity:0;animation:rsWord 1.1s ease-out calc(var(--d) + .2s) both}
@@ -6196,13 +6191,11 @@ body.dr-open .menu-panel{z-index:100015}
   <div class="dr-lg"><span class="r1"><b>R</b>實驗體</span><span class="r2"><b>SR</b>醫療</span><span class="r3"><b>SSR</b>資助者</span><span class="r4"><b>UR</b>NPC／隱藏</span></div>
   <div class="dr-act"><div class="dr-btns"><button type="button" id="drOne"><span>覓跡一次</span><span class="cu"><i></i>檢索許可 ×1</span></button><button type="button" class="pri" id="drTen"><span>覓跡十次</span><span class="cu"><i></i>檢索許可 ×10</span></button></div></div>
   <div id="drRes" aria-hidden="true">
-    <div class="rs-pre">
-      <div class="rs-lines"><i style="top:18%;--dl:.1s"></i><i style="top:31%;--dl:.3s"></i><i style="top:46%;--dl:0s"></i><i style="top:63%;--dl:.25s"></i><i style="top:78%;--dl:.15s"></i></div>
-      <div class="rs-scan"></div>
-      <div class="rs-ring"><svg viewBox="0 0 100 100"><g class="sp1"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="42" stroke-dasharray="1.5 2.5"/></g><g class="sp2"><rect x="18" y="18" width="64" height="64" transform="rotate(15 50 50)"/><rect x="22" y="22" width="56" height="56" transform="rotate(-20 50 50)"/></g></svg></div>
-      <div class="rs-urbig">UR</div>
-      <div class="rs-tx">SIGNAL DETECTED</div>
-      <div class="rs-skip">TAP ⁄ SKIP</div>
+    <div class="rs-pre" id="drPad">
+      <div class="rs-grid"></div>
+      <canvas class="rs-cv" id="drCv"></canvas>
+      <div class="rs-hint">在此描繪任意圖案<small>鬆開手指即開始覓跡</small></div>
+      <div class="rs-top"><span>EVENT ⁄ 05 ⁄ SIGNAL INPUT</span><button type="button" class="rs-cancel" id="drCancel">✕ 取消</button></div>
     </div>
     <div class="rs-rv">
       <div class="rs-bg"></div>
@@ -6265,7 +6258,7 @@ body.dr-open .menu-panel{z-index:100015}
       if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){grp=grp?0:1;lastAct=Date.now();show(cur,1);}},{passive:true});
   })();
   var rt=0;
-  function resClose(){clearTimeout(rt);var r=$("drRes");r.classList.remove("on","skip");r.setAttribute("aria-hidden","true");void r.offsetWidth;}
+  function resClose(){clearTimeout(rt);var r=$("drRes");r.classList.remove("on","pen","go","drawn");r.setAttribute("aria-hidden","true");void r.offsetWidth;}
   function shards(){
     var h="",n=16,k;
     for(k=0;k<n;k++){h+='<i style="left:'+(8+Math.random()*84).toFixed(1)+'%;top:'+(30+Math.random()*50).toFixed(1)+'%;--s:'+(6+Math.random()*12).toFixed(0)+'px;--rot:'+(Math.random()*360).toFixed(0)+'deg;--dl:'+(Math.random()*3).toFixed(2)+'s"></i>';}
@@ -6278,11 +6271,41 @@ body.dr-open .menu-panel{z-index:100015}
     $("drResNm").textContent=c.n;
     $("drResWd").textContent=c.en||"UR";
     shards();
-    r.classList.add("on");r.setAttribute("aria-hidden","false");
+    r.classList.add("on","pen");r.setAttribute("aria-hidden","false");
+    padReset();
   }
+  var cv=$("drCv"),cx=cv.getContext("2d"),pid=null,lx=0,ly=0,len=0;
+  function padReset(){
+    var w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);
+    cv.width=w*d;cv.height=h*d;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);
+    cx.lineCap="round";cx.lineJoin="round";pid=null;len=0;
+  }
+  function seg(x,y){
+    cx.shadowColor="rgba(181,2,15,.9)";cx.shadowBlur=14;cx.strokeStyle="rgba(230,221,207,.92)";cx.lineWidth=2.2;
+    cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();
+    cx.shadowBlur=0;cx.strokeStyle="rgba(255,255,255,.9)";cx.lineWidth=.8;cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();
+    len+=Math.hypot(x-lx,y-ly);lx=x;ly=y;
+  }
+  var pad=$("drPad");
+  pad.addEventListener("pointerdown",function(e){
+    if(e.target.closest("button")||pid!==null||$("drRes").classList.contains("go"))return;
+    pid=e.pointerId;try{pad.setPointerCapture(pid);}catch(_){}
+    lx=e.clientX;ly=e.clientY;$("drRes").classList.add("drawn");
+    cx.fillStyle="rgba(230,221,207,.9)";cx.shadowColor="rgba(181,2,15,.9)";cx.shadowBlur=14;cx.beginPath();cx.arc(lx,ly,1.8,0,6.3);cx.fill();
+  });
+  pad.addEventListener("pointermove",function(e){if(e.pointerId!==pid)return;var ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];if(!ev.length)ev=[e];ev.forEach(function(q){seg(q.clientX,q.clientY);});});
+  function pend(e,ok){
+    if(e.pointerId!==pid)return;pid=null;
+    var r=$("drRes");
+    if(!ok||len<40){padReset();r.classList.remove("drawn");return;}
+    r.classList.add("go");r.classList.remove("pen");
+  }
+  pad.addEventListener("pointerup",function(e){pend(e,1);});
+  pad.addEventListener("pointercancel",function(e){pend(e,0);});
+  $("drCancel").addEventListener("click",resClose);
+  addEventListener("resize",function(){if($("drRes").classList.contains("pen")&&pid===null)padReset();});
   $("drResImg").addEventListener("error",function(){if(+(this.dataset.t||0)>=EXT.length-1)this.style.display="none";});
   $("drResImg").addEventListener("load",function(){this.style.display="";});
-  $("drRes").addEventListener("click",function(e){if(e.target.closest("button"))return;this.classList.add("skip");});
   $("drResOk").addEventListener("click",resClose);
   $("drResAgain").addEventListener("click",draw);
   $("drOne").addEventListener("click",function(){if(cur===0)draw();else toast("覓跡尚未開放");});
