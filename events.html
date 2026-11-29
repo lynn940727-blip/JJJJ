@@ -6096,15 +6096,34 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-lg b{font-weight:700;letter-spacing:.06em}
 #drawOv .dr-lg .r1 b{color:#a89f92}#drawOv .dr-lg .r2 b{color:#8f7bd1}#drawOv .dr-lg .r3 b{color:#e0a43a}#drawOv .dr-lg .r4 b{color:#ff2230;text-shadow:0 0 8px rgba(255,34,48,.6)}
 #drawOv .dr-act{position:sticky;bottom:0;z-index:5;margin:auto -16px 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg,#0a0706) 72%,rgba(10,7,6,0))}
-#drawOv .dr-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#drawOv .dr-btns button{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 11px;border:1px solid rgba(181,2,15,.6);background:rgba(10,7,6,.9);color:var(--bone,#e6ddcf);font:700 16px var(--serif,serif);letter-spacing:.22em;text-indent:.22em;cursor:pointer;touch-action:manipulation;transition:transform .15s ease;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
-#drawOv .dr-btns button:active{transform:scale(.97)}
-#drawOv .dr-btns button.pri{border-color:#ff2230;background:linear-gradient(180deg,#b0141f,#7a0e0e);color:#fff}
-#drawOv .dr-btns button.pri::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg);animation:drSweep 3.4s ease-in-out infinite}
-#drawOv .dr-btns .cu{display:flex;align-items:center;gap:6px;font:500 11px var(--mono,monospace);letter-spacing:.12em;text-indent:0;opacity:.9}
-#drawOv .dr-btns .cu i{display:inline-block;width:11px;height:11px;background:#e6ddcf;transform:rotate(45deg) scale(.75);box-shadow:0 0 0 1px rgba(214,16,30,.8)}
-#drawOv .dr-btns button.pri .cu i{background:#fff}
-@keyframes drSweep{0%,55%{left:-60%}100%{left:130%}}
+#drawOv .dr-bar{display:flex;align-items:stretch;gap:12px}
+#drawOv .dr-btns{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+#drawOv .dr-btns button,#drRes .rs-btns button{position:relative;overflow:hidden;display:flex;align-items:stretch;padding:0;height:48px;border:0;background:var(--bone,#e6ddcf);color:#140d0b;cursor:pointer;touch-action:manipulation;transition:transform .15s ease,filter .15s ease;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+#drawOv .dr-btns button:active,#drRes .rs-btns button:active{transform:scale(.97);filter:brightness(.9)}
+#drawOv .dr-btns button span,#drRes .rs-btns button span{flex:1;display:flex;align-items:center;justify-content:center;font:700 15px var(--serif,serif);letter-spacing:.14em;text-indent:.14em;white-space:nowrap}
+#drawOv .dr-btns .cu,#drRes .rs-btns .cu{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:42px;font-style:normal;background:rgba(20,13,11,.1);border-right:1px solid rgba(20,13,11,.18)}
+#drawOv .dr-btns .cu b,#drRes .rs-btns .cu b{font:700 10px var(--mono,monospace);letter-spacing:.04em}
+#drawOv .dr-btns .cu .ic,#drRes .rs-btns .cu .ic{width:17px;height:17px;color:#140d0b}
+#drawOv .dr-btns .cu .ic .rg,#drRes .rs-btns .cu .ic .rg{stroke:#b5020f}
+#drawOv .dr-btns button.pri,#drRes .rs-btns button.pri{background:#970000;color:#fff}
+#drawOv .dr-btns button.pri .cu,#drRes .rs-btns button.pri .cu{background:rgba(0,0,0,.22);border-right-color:rgba(255,255,255,.2)}
+#drawOv .dr-btns button.pri .cu .ic,#drRes .rs-btns button.pri .cu .ic{color:#fff}
+#drawOv .dr-btns button.pri .cu .ic .rg,#drRes .rs-btns button.pri .cu .ic .rg{stroke:#ffb3b8}
+#drawOv .dr-bar{align-items:center;gap:10px}
+#drawOv .dr-cnt{flex:none;white-space:nowrap;font:500 10px/1.4 var(--mono,monospace);letter-spacing:.04em;color:var(--bone,#e6ddcf);text-align:left}
+#drawOv .dr-cnt b{font-weight:500}
+#drawOv .dr-btns{gap:6px}
+#drawOv .dr-btns button,#drRes .rs-btns button{height:46px}
+#drawOv .dr-btns button span,#drRes .rs-btns button span{font:700 15px var(--serif,serif);letter-spacing:.06em;text-indent:0;padding-right:4px}
+#drawOv .dr-btns .cu,#drRes .rs-btns .cu{flex-direction:row;width:auto;gap:4px;padding:0 4px 0 9px;background:none;border-right:0}
+#drawOv .dr-btns .cu .ic,#drRes .rs-btns .cu .ic{width:22px;height:22px}
+#drawOv .dr-btns .cu b,#drRes .rs-btns .cu b{font:500 11px var(--mono,monospace);letter-spacing:0}
+#drawOv .dr-btns button.pri .cu,#drRes .rs-btns button.pri .cu{background:none}
+#drawOv .ic{flex:none;width:15px;height:15px;color:var(--bone,#e6ddcf)}
+#drawOv .ic .rg{stroke:#ff2230}
+#drawOv .dr-cur{display:flex;align-items:center;gap:7px}
+#drawOv .dr-cur span::before{content:none}
+#drawOv .dr-cur b{margin-left:2px}
 #drawOv .dr-toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 18px;border:1px solid #b0141f;border-radius:999px;background:rgba(10,7,6,.94);font:500 12px var(--mono,monospace);letter-spacing:.15em;color:var(--bone,#e6ddcf);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:40;white-space:nowrap}
 #drawOv .dr-toast.on{opacity:1}
 /* ===== 抽卡演出 ===== */
@@ -6159,15 +6178,13 @@ body.cs-open .menu-panel{z-index:100015}
 #drRes .rs-plate small{display:block;font:500 10px var(--mono,monospace);letter-spacing:.35em;text-indent:.35em;color:var(--c-crit,#b5020f)}
 #drRes .rs-plate b{display:block;margin:3px 0 4px;font:700 clamp(26px,8.5vw,36px) var(--serif,serif);letter-spacing:.3em;text-indent:.3em;color:#fff;text-shadow:0 2px 0 var(--blood-dim,#4a1010),0 6px 18px rgba(122,14,14,.6)}
 #drRes .rs-plate u{display:block;text-decoration:none;font:700 13px var(--mono,monospace);letter-spacing:.5em;text-indent:.5em;color:#ff2230}
-#drRes .rs-btns{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:32;transform:translateX(-50%);display:flex;gap:10px;width:min(84vw,390px);opacity:0;animation:rsBtn .5s ease-out calc(var(--d) + 1.5s) both}
-#drRes .rs-btns button{flex:1;padding:12px 0 10px;border:1px solid rgba(181,2,15,.6);background:rgba(10,7,6,.9);color:var(--bone,#e6ddcf);font:700 15px var(--serif,serif);letter-spacing:.2em;text-indent:.2em;cursor:pointer;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
-#drRes .rs-btns button.pri{border-color:#ff2230;background:linear-gradient(180deg,#b0141f,#7a0e0e);color:#fff}
+#drRes .rs-btns{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:32;transform:translateX(-50%);display:grid;grid-template-columns:1.25fr 1fr;gap:8px;width:min(84vw,390px);opacity:0;animation:rsBtn .5s ease-out calc(var(--d) + 1.5s) both}
 body.dr-open .menu-toggle{z-index:100020}
 body.dr-open .menu-backdrop{z-index:100010}
 body.dr-open .menu-panel{z-index:100015}
 </style>
 <div id="drawOv" aria-hidden="true"><div class="dr-in">
-  <div class="dr-top"><span>EVENT ⁄ 05</span><div class="dr-cur">檢索許可 <b>0</b></div></div>
+  <div class="dr-top"><span>EVENT ⁄ 05</span><div class="dr-cur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><span>檢索許可</span><b>0</b></div></div>
   <h2>抽卡啟動</h2>
   <div class="dr-sub">CARD DRAW</div>
   <div class="dr-tabs" id="drTabs"><button type="button" class="on" data-i="0">常規檢索<small>REGULAR</small></button><button type="button" data-i="1">定向檢索<small>TARGETED</small></button></div>
@@ -6189,7 +6206,7 @@ body.dr-open .menu-panel{z-index:100015}
     <div class="dr-det" id="drDet" hidden></div>
   </div>
   <div class="dr-lg"><span class="r1"><b>R</b>實驗體</span><span class="r2"><b>SR</b>醫療</span><span class="r3"><b>SSR</b>資助者</span><span class="r4"><b>UR</b>NPC／隱藏</span></div>
-  <div class="dr-act"><div class="dr-btns"><button type="button" id="drOne"><span>覓跡一次</span><span class="cu"><i></i>檢索許可 ×1</span></button><button type="button" class="pri" id="drTen"><span>覓跡十次</span><span class="cu"><i></i>檢索許可 ×10</span></button></div></div>
+  <div class="dr-act"><div class="dr-bar"><div class="dr-cnt">累計覓跡:<b id="drCnt">0</b>/—</div><div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div></div></div>
   <div id="drRes" aria-hidden="true">
     <div class="rs-pre" id="drPad">
       <div class="rs-grid"></div>
@@ -6208,7 +6225,7 @@ body.dr-open .menu-panel{z-index:100015}
       <div class="rs-plate"><small>NPC ⁄ 隱藏</small><b id="drResNm"></b><u>UR</u></div>
     </div>
     <div class="rs-flashw"></div>
-    <div class="rs-btns"><button type="button" id="drResAgain">再次覓跡</button><button type="button" class="pri" id="drResOk">確認</button></div>
+    <div class="rs-btns"><button type="button" id="drResAgain"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>再次覓跡</span></button><button type="button" class="pri" id="drResOk"><span>確認</span></button></div>
   </div>
   <div id="drImgErr" style="display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;padding:8px 10px;border:1px solid #b0141f;border-radius:8px;background:rgba(10,7,6,.95);color:#e6ddcf;font:500 11px/1.5 monospace;word-break:break-all"></div>
   <div class="dr-toast" id="drToast"></div>
