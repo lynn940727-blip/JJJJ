@@ -6244,7 +6244,7 @@ body.dr-open .menu-panel{z-index:100015}
 /* 碎片改金紅 */
 #drRes .rs-shards i{background:linear-gradient(160deg,#f6e6b4,#b5020f)}
 /* 按鈕：金邊 */
-#drRes .rs-btns button.pri{background:linear-gradient(180deg,#b00d0d,#7d0606);box-shadow:inset 0 0 0 1px rgba(201,164,92,.6)}
+#drRes .rs-btns button.pri{background:#970000;box-shadow:none}
 @media (prefers-reduced-motion:reduce){#drRes .rs-ring svg,#drRes .rs-st s{animation-iteration-count:1}}
 
 /* ===== v3：深紅留白·高貴版 ===== */
@@ -6280,33 +6280,6 @@ body.dr-open .menu-panel{z-index:100015}
 @keyframes rsMote{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.95}100%{opacity:0;transform:translate(var(--dx,0),-18vh) scale(1)}}
 #drRes .rs-shards i{clip-path:none;border-radius:50%;width:calc(var(--s) * .36);height:calc(var(--s) * .36);background:radial-gradient(circle,#fff6d6 0%,#e9c97e 45%,#b8913f 100%);box-shadow:0 0 6px 1px rgba(233,201,126,.75);animation:rsMote 4.2s ease-out calc(var(--d) + var(--dl)) infinite}
 
-/* ===== UR：紅色主調（黑底＋亮紅光團，文字線條用骨白拉開對比） ===== */
-#drRes:not(.ssr) .rs-bg{background:radial-gradient(62% 46% at 50% 36%,rgba(150,14,14,.7) 0%,rgba(78,8,8,.45) 46%,transparent 76%),linear-gradient(#070303,#050202 55%,#020101)}
-#drRes:not(.ssr) .rs-disc{width:min(86vw,50vh);background:radial-gradient(circle,rgba(228,34,34,.97) 0%,rgba(180,18,18,.92) 40%,rgba(104,10,10,.55) 62%,transparent 72%)}
-#drRes:not(.ssr) .rs-word{background:linear-gradient(180deg,#ffffff 0%,#f2dcd6 40%,rgba(200,150,140,.12) 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 12px rgba(0,0,0,.6))}
-#drRes:not(.ssr) .rs-rar b{background:linear-gradient(180deg,#ffffff,#ffd6cf 55%,#e8574c);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #3a0606) drop-shadow(0 0 16px rgba(255,50,40,.7))}
-#drRes:not(.ssr) .rs-rar i{background:linear-gradient(90deg,#ff5a4e,transparent)}
-#drRes:not(.ssr) .rs-code{color:rgba(255,236,230,.92)}
-#drRes:not(.ssr) .rs-ring circle{stroke:#ffeae4}
-#drRes:not(.ssr) .rs-ring path{stroke:#ffffff}
-#drRes:not(.ssr) .rs-ruler{background:repeating-linear-gradient(180deg,rgba(255,236,230,.6) 0 1px,transparent 1px 8px) left/7px 100% no-repeat,repeating-linear-gradient(180deg,rgba(255,255,255,.9) 0 1px,transparent 1px 40px) left/12px 100% no-repeat}
-#drRes:not(.ssr) .rs-char img{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(255,214,206,.3)) drop-shadow(0 14px 26px rgba(0,0,0,.9))}
-#drRes:not(.ssr) .rs-plate b{filter:drop-shadow(0 2px 0 #3a0606) drop-shadow(0 4px 16px rgba(220,30,30,.6))}
-#drRes:not(.ssr) .rs-btns button.pri{box-shadow:inset 0 0 0 1px rgba(255,130,118,.6),inset 0 1px 0 rgba(255,255,255,.18)}
-/* ===== SSR：金色主調·簡約版（比 UR 少華麗裝飾） ===== */
-#drRes.ssr .rs-bg{background:radial-gradient(78% 58% at 50% 36%,rgba(150,102,26,.56) 0%,rgba(80,50,10,.42) 42%,rgba(32,20,6,.25) 66%,transparent 82%),linear-gradient(#0a0704,#060402 55%,#030201)}
-#drRes.ssr .rs-disc{background:radial-gradient(circle,rgba(222,168,64,.92) 0%,rgba(168,118,34,.86) 38%,rgba(100,66,14,.5) 60%,transparent 72%)}
-#drRes.ssr .rs-ring{opacity:.7}
-#drRes.ssr .rs-ring svg{animation-duration:140s}
-#drRes.ssr .rs-ruler{display:none}
-#drRes.ssr .rs-word{background:linear-gradient(180deg,#fffaea 0%,#ecd08a 40%,rgba(160,120,50,.12) 100%);-webkit-background-clip:text;background-clip:text}
-#drRes.ssr .rs-rar b{background:linear-gradient(180deg,#f6e6b4,#c9a45c 55%,#7d5a22);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #3a2508) drop-shadow(0 0 14px rgba(224,160,58,.4))}
-#drRes.ssr .rs-rar i{background:linear-gradient(90deg,#c9a45c,transparent)}
-#drRes.ssr .rs-code{color:rgba(240,222,170,.88)}
-#drRes.ssr .rs-char img{filter:drop-shadow(0 0 1.5px rgba(255,238,205,.75)) drop-shadow(0 0 20px rgba(230,170,70,.5)) drop-shadow(0 14px 26px rgba(0,0,0,.85))}
-#drRes.ssr .rs-plate b{filter:drop-shadow(0 2px 10px rgba(40,24,4,.85))}
-#drRes.ssr .rs-flashw{background:radial-gradient(circle at 50% 46%,rgba(255,244,214,.9) 0%,rgba(200,170,110,.35) 38%,rgba(110,70,14,.25) 75%)}
-#drRes.ssr .rs-btns button.pri{background:linear-gradient(180deg,#b88426,#70480e);box-shadow:inset 0 0 0 1px rgba(246,230,180,.65),inset 0 1px 0 rgba(255,255,255,.2)}
 /* 結果畫面按鈕：縮小、拉開間距、降低高度 */
 #drRes .rs-btns{width:min(78vw,340px);gap:16px;bottom:calc(26px + env(safe-area-inset-bottom))}
 #drRes .rs-btns button{height:38px;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
@@ -6322,6 +6295,9 @@ body.dr-open .menu-panel{z-index:100015}
 #drRes.clean .rs-btns,#drRes.clean .rs-plate,#drRes.clean .rs-rar,#drRes.clean .rs-code,#drRes.clean .rs-ruler{opacity:0!important;pointer-events:none}
 #drRes .rs-rv::after{transition:opacity .3s ease}
 #drRes.clean .rs-rv::after{opacity:0}
+/* 按鈕改為嵌入資訊面板（不再固定蓋住畫面） */
+#drawOv .dr-in{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#drawOv .dr-act{position:static;bottom:auto;z-index:auto;margin:0;padding:12px 12px 12px;background:none;border-top:1px solid var(--line,#2b201d)}
 </style>
 <div id="drawOv" aria-hidden="true"><div class="dr-in">
   <div class="dr-top"><span>EVENT ⁄ 05</span><div class="dr-cur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><span>檢索許可</span><b>0</b></div></div>
@@ -6342,11 +6318,11 @@ body.dr-open .menu-panel{z-index:100015}
   <div class="dr-info">
     <div class="dr-stat"><div><span>卡池</span><b id="drTitle"></b></div><div><span>結束於</span><em>待公布</em></div><div><span>保底進度</span><em>— / —</em></div></div>
     <div class="bar"><i></i></div>
+    <div class="dr-act"><div class="dr-bar"><div class="dr-cnt">累計覓跡:<b id="drCnt">0</b>/—</div><div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div></div></div>
     <button type="button" class="r-b" id="drMore"><span>卡池詳情</span><em id="drMoreA">▸</em></button>
     <div class="dr-det" id="drDet" hidden></div>
   </div>
   <div class="dr-lg"><span class="r1"><b>R</b>實驗體</span><span class="r2"><b>SR</b>醫療</span><span class="r3"><b>SSR</b>資助者</span><span class="r4"><b>UR</b>NPC／隱藏</span></div>
-  <div class="dr-act"><div class="dr-bar"><div class="dr-cnt">累計覓跡:<b id="drCnt">0</b>/—</div><div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div></div></div>
   <div id="drRes" aria-hidden="true">
     <div class="rs-pre" id="drPad">
       <div class="rs-grid"></div>
@@ -6423,7 +6399,7 @@ body.dr-open .menu-panel{z-index:100015}
   var rt=0;
   function resClose(){clearTimeout(rt);var r=$("drRes");r.classList.remove("on","pen","go","drawn","clean","rdy");r.setAttribute("aria-hidden","true");void r.offsetWidth;}
   function shards(){
-    var h="",n=($("drRes").classList.contains("ssr")?14:28),k;
+    var h="",n=28,k;
     for(k=0;k<n;k++){h+='<i style="left:'+(8+Math.random()*84).toFixed(1)+'%;top:'+(30+Math.random()*50).toFixed(1)+'%;--s:'+(6+Math.random()*12).toFixed(0)+'px;--rot:'+(Math.random()*360).toFixed(0)+'deg;--dx:'+((Math.random()*10-5).toFixed(1))+'vw;--dl:'+(Math.random()*3.5).toFixed(2)+'s"></i>';}
     $("drResSh").innerHTML=h;
   }
