@@ -6096,9 +6096,10 @@ body.cs-open .menu-panel{z-index:100015}
 @keyframes rsSpinR{to{transform:rotate(-360deg)}}
 @keyframes rsFlash{0%{opacity:1}100%{opacity:0}}
 @keyframes rsOrb{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@keyframes rsWord{0%{opacity:0;letter-spacing:.9em}100%{opacity:1;letter-spacing:.28em}}
+@keyframes rsWord{0%{opacity:0;letter-spacing:.45em}100%{opacity:1;letter-spacing:.1em}}
 @keyframes rsChar{0%{opacity:0;transform:translateX(-50%) translateY(7vh) scale(.92);filter:brightness(3)}100%{opacity:1;transform:translateX(-50%);filter:brightness(1)}}
 @keyframes rsPlate{0%{opacity:0;transform:translateX(-50%) translateY(14px)}100%{opacity:1;transform:translateX(-50%)}}
+@keyframes rsBtn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%)}}
 @keyframes rsFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes rsShard{0%{opacity:0;transform:translateY(0) rotate(var(--rot))}25%{opacity:.9}100%{opacity:0;transform:translateY(-9vh) rotate(calc(var(--rot) + 120deg))}}
 @keyframes rsPulse{0%,100%{opacity:.35}50%{opacity:1}}
@@ -6125,7 +6126,7 @@ body.cs-open .menu-panel{z-index:100015}
 #drRes .rs-rv{position:absolute;inset:0}
 #drRes .rs-flashw{position:absolute;inset:0;z-index:25;background:radial-gradient(circle at 50% 46%,#fff 0%,#ff6a3a 30%,#b0141f 70%);opacity:0;pointer-events:none;animation:rsFlash .9s ease-out var(--d) both}
 #drRes .rs-orb{position:absolute;left:50%;top:46%;width:min(88vw,60vh);aspect-ratio:1;border-radius:50%;opacity:0;background:radial-gradient(circle at 42% 36%,#ff9a56 0%,#e0301c 34%,#8a0f14 70%,#3a0508 100%);box-shadow:0 0 60px 10px rgba(214,16,30,.55),0 0 160px 40px rgba(122,14,14,.45);animation:rsOrb .9s cubic-bezier(.2,.8,.2,1) calc(var(--d) + .05s) both}
-#drRes .rs-word{position:absolute;left:0;right:0;top:34%;text-align:center;font:700 clamp(34px,13vw,96px)/1 var(--serif,serif);color:rgba(238,222,190,.6);text-shadow:0 0 24px rgba(214,16,30,.55);white-space:nowrap;opacity:0;animation:rsWord 1.3s ease-out calc(var(--d) + .25s) both}
+#drRes .rs-word{position:absolute;left:0;right:0;top:34%;text-align:center;font:700 clamp(24px,9.5vw,84px)/1 var(--serif,serif);text-indent:.1em;color:rgba(238,222,190,.6);text-shadow:0 0 24px rgba(214,16,30,.55);white-space:nowrap;opacity:0;animation:rsWord 1.3s ease-out calc(var(--d) + .25s) both}
 #drRes .rs-char{position:absolute;left:50%;bottom:calc(15vh + env(safe-area-inset-bottom));height:min(76vh,150vw);opacity:0;animation:rsChar .9s cubic-bezier(.2,.8,.2,1) calc(var(--d) + .2s) both}
 #drRes .rs-char img{display:block;height:100%;width:auto;max-width:none;filter:drop-shadow(0 10px 22px rgba(0,0,0,.7))}
 #drRes .rs-shards{position:absolute;inset:0;pointer-events:none}
@@ -6135,7 +6136,7 @@ body.cs-open .menu-panel{z-index:100015}
 #drRes .rs-plate small{display:block;font:500 10px var(--mono,monospace);letter-spacing:.35em;text-indent:.35em;color:var(--c-crit,#b5020f)}
 #drRes .rs-plate b{display:block;margin:2px 0 3px;font:700 clamp(26px,8.5vw,36px) var(--serif,serif);letter-spacing:.35em;text-indent:.35em;color:#fff;text-shadow:0 2px 0 var(--blood-dim,#4a1010),0 6px 18px rgba(122,14,14,.6)}
 #drRes .rs-plate u{display:block;text-decoration:none;font-size:15px;letter-spacing:.4em;text-indent:.4em;color:#f6c978;text-shadow:0 0 10px rgba(255,138,76,.8)}
-#drRes .rs-btns{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:32;transform:translateX(-50%);display:flex;gap:12px;width:min(82vw,380px);opacity:0;animation:rsFade .5s ease-out calc(var(--d) + 1.5s) both}
+#drRes .rs-btns{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:32;transform:translateX(-50%);display:flex;gap:12px;width:min(82vw,380px);opacity:0;animation:rsBtn .5s ease-out calc(var(--d) + 1.5s) both}
 #drRes .rs-btns button{flex:1;padding:12px 0 10px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(0,0,0,.55);color:var(--bone,#e6ddcf);font:700 15px var(--serif,serif);letter-spacing:.2em;cursor:pointer}
 #drRes .rs-btns button.pri{border-color:#b0141f;background:#7a0e0e;color:#fff}
 body.dr-open .menu-toggle{z-index:100020}
@@ -6194,8 +6195,8 @@ body.dr-open .menu-panel{z-index:100015}
   var ov=document.getElementById("drawOv"),t=0;
   function open(){clearTimeout(t);ov.classList.remove("out");ov.classList.add("on");ov.scrollTop=0;ov.setAttribute("aria-hidden","false");document.body.classList.add("dr-open");document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";}
   function close(){if(!ov.classList.contains("on")||ov.classList.contains("out"))return;resClose();ov.classList.add("out");document.body.classList.remove("dr-open");document.documentElement.style.overflow="";document.body.style.overflow="";t=setTimeout(function(){ov.classList.remove("on","out");ov.setAttribute("aria-hidden","true");},320);}
-  var DIR="npccards/";
-  var IMG=["利維坦","DOLLY","乜藍","安布菈","白瓷","信標"].map(function(n){return DIR+n+".png";});
+  var DIR="\u200bnpccards/";var ALT={};
+  var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標"].map(function(n){return DIR+n+".png";});
   var CH=[{n:"利維坦",en:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",i:2,g:0,x:78,t:38},{n:"安布菈",i:3,g:1,x:22,t:41},{n:"白瓷",i:4,g:1,x:50,t:36},{n:"信標",i:5,g:1,x:78,t:38}];
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放，不限定實驗體。保底與自選規則待公布。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
@@ -6206,6 +6207,7 @@ body.dr-open .menu-panel{z-index:100015}
     var im=e.target;if(!im||im.tagName!=="IMG"||!im.dataset.b)return;
     var t=+(im.dataset.t||0)+1;im.dataset.t=t;
     if(t<EXT.length)im.src=U(im.dataset.b+EXT[t]);
+    else if(ALT[im.dataset.b]){var nb=ALT[im.dataset.b];im.dataset.b=nb;im.dataset.t=0;im.src=U(nb+EXT[0]);}
     else{var u="";try{u=new URL(U(im.dataset.b+EXT[0]),location.href).href;}catch(_){u=im.dataset.b;}console.warn("[抽卡] 找不到圖片：",u);var d=$("drImgErr");d.textContent="找不到圖片，瀏覽器正在讀取： "+u;d.style.display="block";}
   },true);
   function show(i,keep){
