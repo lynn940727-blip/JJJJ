@@ -6061,6 +6061,9 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .pc:nth-child(1) img,#drawOv .pc:nth-child(3) img{filter:brightness(.78) drop-shadow(0 6px 18px rgba(0,0,0,.75))}
 #drawOv .pc:nth-child(2){left:21%;width:58%;height:96%;z-index:3}
 #drawOv .pc:nth-child(3){right:-8%;width:58%;height:80%;z-index:2}
+#drawOv .dr-row.solo .pc:nth-child(1){left:23%;right:auto;width:54%;height:88%;z-index:3}
+#drawOv .dr-row.solo .pc:nth-child(1) img{filter:drop-shadow(0 6px 18px rgba(0,0,0,.75))}
+#drawOv .dr-names.solo{grid-template-columns:1fr}
 #drawOv .dr-row.m1 .pc:nth-child(2) img{filter:drop-shadow(0 0 18px rgba(214,16,30,.45)) drop-shadow(0 6px 18px rgba(0,0,0,.75))}
 #drawOv .dr-dots{position:absolute;right:14px;bottom:12px;z-index:6;display:flex;align-items:center;gap:10px;font:500 9px var(--mono,monospace);letter-spacing:.3em;color:var(--bone-dim,#a89f92)}
 #drawOv .dr-dots div{display:flex;gap:5px}
@@ -6310,7 +6313,7 @@ body.dr-open .menu-panel{z-index:100015}
       <div class="dr-vt">CARD ⁄ DRAW ⁄ 05</div>
       <div class="dr-row" id="drSix"></div>
       <div class="dr-head"><div class="dr-tag"><small id="drEn"></small><b id="drName"></b></div><div class="dr-uptag" id="drUpTag">機率提升</div></div>
-      <div class="dr-dots"><div id="drDots"><button type="button" class="on" data-g="0" aria-label="第一組"></button><button type="button" data-g="1" aria-label="第二組"></button></div><span>SWIPE</span></div>
+      <div class="dr-dots"><div id="drDots"><button type="button" class="on" data-g="0" aria-label="第一組"></button><button type="button" data-g="1" aria-label="第二組"></button><button type="button" data-g="2" aria-label="第三組"></button></div><span>SWIPE</span></div>
     </div>
     <div class="dr-bnd" id="drBnd"></div>
     <div class="dr-names" id="drNames"></div>
@@ -6355,8 +6358,8 @@ body.dr-open .menu-panel{z-index:100015}
   function open(){clearTimeout(t);ov.classList.remove("out");ov.classList.add("on");ov.scrollTop=0;ov.setAttribute("aria-hidden","false");document.body.classList.add("dr-open");document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";}
   function close(){if(!ov.classList.contains("on")||ov.classList.contains("out"))return;resClose();ov.classList.add("out");document.body.classList.remove("dr-open");document.documentElement.style.overflow="";document.body.style.overflow="";t=setTimeout(function(){ov.classList.remove("on","out");ov.setAttribute("aria-hidden","true");},320);}
   var DIR="\u200bnpccards/";var ALT={};
-  var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標"].map(function(n){return DIR+n+".png";});
-  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",w:"BLUE",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38}];
+  var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標","060"].map(function(n){return DIR+n+".png";});
+  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",w:"BLUE",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38}];
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放，不限定實驗體。保底與自選規則待公布。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
@@ -6375,8 +6378,8 @@ body.dr-open .menu-panel{z-index:100015}
     var list=CH.filter(function(c){return c.g===grp;});
     var nm="";
     for(k=0;k<list.length;k++){c=list[k];h+='<div class="pc"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div>';
-      nm+='<div><small>NO.'+("00"+(c.i+1)).slice(-3)+'</small><b>'+c.n+'</b><em>'+(c.en||"UR")+'</em>'+(p.mode?'<i>UP</i>':'')+'</div>';}
-    $("drSix").className="dr-row fade "+(p.mode?"m1":"m0");
+      nm+='<div><small>NO.'+(c.no||("00"+(c.i+1)).slice(-3))+'</small><b>'+c.n+'</b><em>'+(c.en||"UR")+'</em>'+(p.mode?'<i>UP</i>':'')+'</div>';}
+    $("drSix").className="dr-row fade "+(p.mode?"m1":"m0")+(list.length===1?" solo":"");$("drNames").className="dr-names"+(list.length===1?" solo":"");
     $("drSix").innerHTML=h;$("drNames").innerHTML=nm;
     $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     $("drBnd").textContent=p.mode?"以上角色獲得機率提升！":"";$("drBnd").style.display=p.mode?"":"none";
@@ -6392,7 +6395,7 @@ body.dr-open .menu-panel{z-index:100015}
   (function(){var x0=0,y0=0,bn=$("drBanner");
     bn.addEventListener("touchstart",function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;},{passive:true});
     bn.addEventListener("touchend",function(e){var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){grp=grp?0:1;lastAct=Date.now();show(cur,1);}},{passive:true});
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){grp=(grp+(dx<0?1:2))%3;lastAct=Date.now();show(cur,1);}},{passive:true});
   })();
   var rt=0;
   function resClose(){clearTimeout(rt);var r=$("drRes");r.classList.remove("on","pen","go","drawn","clean","rdy");r.setAttribute("aria-hidden","true");void r.offsetWidth;}
@@ -6452,7 +6455,7 @@ body.dr-open .menu-panel{z-index:100015}
   $("drOne").addEventListener("click",function(){if(cur===0)draw();else toast("覓跡尚未開放");});
   $("drTen").addEventListener("click",function(){toast("覓跡尚未開放");});
   show(0);
-  ap=setInterval(function(){if(ov.classList.contains("on")&&!ov.classList.contains("out")&&Date.now()-lastAct>7000){grp=grp?0:1;show(cur,1);}},4000);
+  ap=setInterval(function(){if(ov.classList.contains("on")&&!ov.classList.contains("out")&&Date.now()-lastAct>7000){grp=(grp+1)%3;show(cur,1);}},4000);
   window.__drawForceClose=close;
   document.getElementById("drawEnterBtn").addEventListener("click",open);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("drRes").classList.contains("on"))resClose();else close();}});
