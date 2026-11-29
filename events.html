@@ -6420,6 +6420,17 @@ body.dr-open .menu-panel{z-index:100015}
 #drawOv .dr-pity{justify-content:flex-start;gap:8px;margin-bottom:10px}
 #drawOv .dr-pity .dr-util{display:flex;align-items:center;gap:7px;margin:0;padding:8px 13px 8px 11px;border:1px solid rgba(181,2,15,.55);background:rgba(255,255,255,.04);color:var(--bone,#e6ddcf);font:700 13px var(--serif,serif);letter-spacing:.1em;cursor:pointer;touch-action:manipulation}
 #drawOv .dr-pity .dr-util .ic{width:17px;height:17px}
+/* 卡冊美化 */
+#drawOv .dr-pity #drBookBtn{padding:8px 16px 8px 12px;border:0;border-left:3px solid #ff2230;background:linear-gradient(90deg,rgba(151,0,0,.62),rgba(40,6,8,.9));color:#fff;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+#drawOv .dr-bk-top h3{color:#ff3b47;text-shadow:0 2px 0 var(--blood-dim,#4a1010)}
+#drawOv .dr-bk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start;padding:14px 0 4px}
+#drawOv .dr-slot{position:relative;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;border:1px solid rgba(181,2,15,.32);background:radial-gradient(70% 55% at 50% 45%,rgba(181,2,15,.22),transparent 75%),repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 1px,transparent 1px 7px),rgba(13,9,8,.9)}
+#drawOv .dr-slot::before,#drawOv .dr-slot::after{content:"";position:absolute;width:10px;height:10px;border:0 solid #ff2230}
+#drawOv .dr-slot::before{left:-1px;top:-1px;border-width:2px 0 0 2px}
+#drawOv .dr-slot::after{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
+#drawOv .dr-slot i{font:700 34px var(--serif,serif);font-style:normal;color:transparent;-webkit-text-stroke:1px rgba(214,16,30,.5)}
+#drawOv .dr-slot small{position:absolute;left:8px;top:7px;font:500 9px var(--mono,monospace);letter-spacing:.18em;color:rgba(168,159,146,.75)}
+#drawOv .dr-slot em{position:absolute;right:8px;bottom:7px;font:700 9px var(--mono,monospace);font-style:normal;letter-spacing:.12em;color:rgba(214,16,30,.6)}
 @media (max-height:560px){#drawOv{overflow-y:auto}}
 @media (prefers-reduced-motion:reduce){#drawOv .dr-btns button.pri,#drawOv .dr-row.fade .pc{animation:none}}
 </style>
@@ -6441,13 +6452,13 @@ body.dr-open .menu-panel{z-index:100015}
     <div class="dr-bnd" id="drBnd"></div>
     <div class="dr-pool"><div class="dr-tag"><small id="drEn"></small><b id="drName"></b></div></div>
     <b id="drTitle" hidden></b>
-    <div class="dr-pity"><button type="button" class="dr-util" id="drBookBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h10.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h10.5"/></svg>卡冊</button><button type="button" class="dr-util dr-more" id="drMore">卡池詳情 <em id="drMoreA">▸</em></button><div class="dr-cnt" hidden>累計覓跡 <b id="drCnt">0</b> / —</div></div>
+    <div class="dr-pity"><button type="button" class="dr-util" id="drBookBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="11" height="15" rx="1.5" transform="rotate(-9 10.5 12)" opacity=".55"/><rect x="8" y="4" width="11" height="16" rx="1.5" transform="rotate(8 13.5 12)"/></svg>卡冊</button><button type="button" class="dr-util dr-more" id="drMore">卡池詳情 <em id="drMoreA">▸</em></button><div class="dr-cnt" hidden>累計覓跡 <b id="drCnt">0</b> / —</div></div>
     <div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div>
   </div>
   <div class="dr-book" id="drBook" aria-hidden="true">
     <div class="dr-bk-top"><div class="dr-ttl"><h3>卡冊</h3><small>COLLECTION</small></div><button type="button" class="dr-bk-x" id="drBookX">✕ 關閉</button></div>
     <div class="dr-bk-cnt">已收錄 <b id="drBookCnt">0</b> / <span id="drBookTot">0</span></div>
-    <div class="dr-bk-grid" id="drBookGrid"><div class="dr-bk-empty">尚未收錄任何卡片<small>抽到的卡片會收集在這裡</small></div></div>
+    <div class="dr-bk-grid" id="drBookGrid"></div>
   </div>
   <div id="drRes" aria-hidden="true">
     <div class="rs-pre" id="drPad">
@@ -6581,6 +6592,7 @@ body.dr-open .menu-panel{z-index:100015}
   $("drTen").addEventListener("click",function(){toast("覓跡尚未開放");});
   show(0);
   $("drBookTot").textContent=CH.length;
+  $("drBookGrid").innerHTML=CH.slice().sort(function(a,b){return (a.no||a.i+1)-(b.no||b.i+1);}).map(function(c){return '<div class="dr-slot"><small>NO.'+("00"+(c.no||c.i+1)).slice(-3)+'</small><i>？</i><em>'+(c.r||"UR")+'</em></div>';}).join("");
   $("drBookBtn").addEventListener("click",function(){bk.classList.add("on");bk.setAttribute("aria-hidden","false");});
   $("drBookX").addEventListener("click",function(){bk.classList.remove("on");bk.setAttribute("aria-hidden","true");});
   var dk=$("drDock");if(window.ResizeObserver){new ResizeObserver(function(){var h=dk.offsetHeight;if(h>0)ov.style.setProperty("--dk",h+"px");}).observe(dk);}
