@@ -7638,7 +7638,6 @@ async function applyAction(){
   let _r;
   try{ _r = await awaitWrite(_list, _before, _after); } finally { writeBusy = false; }
   if(_r.ok){
-    if(wizard.mode === "attack" && _actFaction === "實驗體" && _actId) kpiMark(_actId);   // KPI：攻擊別人算一次
     let _cntBase = null;
     if(_cntField && _actApp && _actApp.getCount && _actApp.adjustCount) _cntBase = _actApp.getCount(_actId, _cntField);
     const _itemBase = (medUsesItem() && _cntBase !== null) ? _actApp.getCount(_actId, _itF) : null;
@@ -7691,7 +7690,6 @@ async function applyRespawn(){
   let r;
   try{ r = await awaitWrite(list, before, after); } finally { writeBusy = false; }
   if(r.ok){
-    kpiMark(self.id);   // KPI：重生算一次
     SharedStore.logEvent("「" + subjLabel(self) + "」重生。", {g: "實驗體", a: self.id, ud: buildUndo(before, after, self.id)});
     if(modalOverlay.classList.contains("open")) goStep("respawnResult");
     return;
@@ -7711,20 +7709,21 @@ function kpiIntervalAt(ts){ const i = Math.floor((ts - KPI_BASE) / (14 * KPI_DAY
 function kpiFmt(ts){ const d = new Date(ts + 8 * 3600000); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate(); }
 const kpiKey = id => String(id).replace(/[.#$\/\[\]]/g, "_");
 function kpiDb(){ try{ if(typeof firebase === "undefined" || !firebase.database) return null; if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); return firebase.database(); }catch(e){ return null; } }
-function kpiMark(id){
-  try{
-    const i = kpiIntervalAt(Date.now()), d = kpiDb();
-    if(!i || !d) return;
-    d.ref("kpi_hits_v1/" + kpiKey(id) + "/" + i).set(Date.now()).catch(function(){});   // 已經有紀錄時規則會擋掉，沒關係
-  }catch(e){}
-}
+// 達標一律從「行動紀錄」判斷（撤銷／刪除紀錄後就不會再算）；kpi_hits_v1 只放管理員手動標記。
+// KPI_FIX = 這次修正的時間：在這之前寫進 kpi_hits_v1 的是舊版自動記錄，必須在行動紀錄找得到對應才算；
+// 在這之後寫的才是手動標記。
+const KPI_FIX = 1796115903990;
 let kpiOv = null;
 const kpiState = {i: 1, hits: {}, log: {}, err: "", unmatched: {}};
+function kpiEv(sub, i){ return ((kpiState.log[sub.id]) || {})[i] || null; }
+function kpiHitVal(sub, i){ const v = ((kpiState.hits[kpiKey(sub.id)]) || {})[i]; return v ? (Number(v) || 1) : 0; }
 function kpiStatus(sub, i){
-  if(((kpiState.hits[kpiKey(sub.id)]) || {})[i]) return "hit";
-  if(((kpiState.log[sub.id]) || {})[i]) return "log";
-  return "";
+  if(kpiEv(sub, i)) return "log";                     // 行動紀錄裡有他「攻擊別人」或「重生」
+  const h = kpiHitVal(sub, i);
+  if(h && h > KPI_FIX) return "hit";                  // 管理員手動標記
+  return "";                                          // 舊版自動記錄但紀錄查無對應：不算
 }
+function kpiOrphans(i){ return kpiSubjects().filter(x => { const h = kpiHitVal(x, i); return h && h <= KPI_FIX && !kpiEv(x, i); }); }
 function kpiSubjects(){ return subjects.filter(s => !s.deleted); }
 async function kpiLoad(){
   const d = kpiDb();
@@ -7737,34 +7736,36 @@ async function kpiLoad(){
     const subs = kpiSubjects(), byId = {}, byName = {};
     subs.forEach(x => { byId[x.id] = x; [x.name].concat(Array.isArray(x.prevNames) ? x.prevNames : (x.prevNames ? Object.values(x.prevNames) : [])).forEach(n => { if(n){ const a = (byName[n] = byName[n] || []); if(a.indexOf(x) === -1) a.push(x); } }); });
     kpiState.unmatched = {};
-    const mark = (id, i, ts) => { (kpiState.log[id] = kpiState.log[id] || {})[i] = ts; };
+    const mark = (id, i, ev) => { const o = (kpiState.log[id] = kpiState.log[id] || {}); if(!o[i] || ev.ts > o[i].ts) o[i] = ev; };
     sn.forEach(function(ch){
       const e = ch.val() || {}, ts = Number(e.ts) || 0, i = ts >= KPI_BASE ? kpiIntervalAt(ts) : 0;
       if(!i || !e.msg) return;
       const m = String(e.msg);
-      if(m.indexOf("「實驗體") !== 0) return;   // 行動者必須是實驗體（醫療隊、資助者不算）
+      if(m.indexOf("「實驗體") !== 0) return;   // 行動者必須是實驗體（醫療隊、資助者、NPC 不算；「被攻擊」的紀錄開頭是攻擊者，也不會進來）
       const end = m.indexOf("」");
       if(end < 0) return;
       const rest = m.slice(end + 1);
-      if(!/^(攻擊|擊殺|使.*陷入瘋狂|重生。)/.test(rest)) return;
-      // 找出行動者，依序嘗試（都不靠「現在的名字」就能找到的優先）：
-      // 1) 紀錄裡存的行動者編號 e.a（新紀錄）
-      // 2) 開頭是「實驗體NNN——名字」（重生等紀錄，有編號）
-      // 3) 開頭是「實驗體——名字」（攻擊紀錄，沒有編號）：用名字找；找不到（可能改過名）就用發出行動的帳號找他綁定的實驗體
+      // 只認：攻擊／擊殺／使對方陷入瘋狂（都是「攻擊別人」）、重生。使用道具、被攻擊、編輯等都不算
+      let kind = "";
+      if(/^重生。/.test(rest)) kind = "重生";
+      else if(/^(攻擊「|擊殺「|使「[^」]*」陷入瘋狂)/.test(rest)) kind = "攻擊";
+      if(!kind) return;
+      // 找出行動者：只用「編號」或「唯一對得上的名字」，對不上就列到下面讓管理員綁定，不再亂猜
       let who = [];
       const mm = /^「實驗體([^「」—]+)——/.exec(m);
-      if(e.a && byId[String(e.a)]) who = [byId[String(e.a)]];
-      else if(mm && byId[mm[1]]) who = [byId[mm[1]]];
-      else if(!mm){
+      if(e.a){ if(byId[String(e.a)]) who = [byId[String(e.a)]]; else return; }   // 紀錄裡存的行動者編號（已刪除／淘汰的人就略過）
+      else if(mm){ if(byId[mm[1]]) who = [byId[mm[1]]]; else return; }           // 重生等紀錄自帶編號
+      else {
         const nm = m.slice(m.indexOf("——") + 2, end);
-        who = byName[nm] || [];
-        if(who.length > 1 && e.u){ const own = who.filter(x => x.owner === e.u); if(own.length) who = own; }
-        if(!who.length && e.u){ const own = subs.filter(x => x.owner === e.u); if(own.length === 1) who = own; }
+        let c = byName[nm] || [];
+        if(c.length > 1 && e.u){ const own = c.filter(x => x.owner === e.u); if(own.length) c = own; }
+        if(c.length === 1) who = c;
+        else { if(nm) kpiState.unmatched[nm] = (kpiState.unmatched[nm] || 0) + 1; return; }
       }
-      if(!who.length && !mm){ const nm2 = m.slice(m.indexOf("——") + 2, end); if(nm2) kpiState.unmatched[nm2] = (kpiState.unmatched[nm2] || 0) + 1; }
-      who.forEach(x => mark(x.id, i, ts));
+      const tg = kind === "攻擊" ? /「([^」]*)」/.exec(rest) : null;
+      who.forEach(x => mark(x.id, i, {ts: ts, kind: kind, to: tg ? tg[1].replace("——", " ") : ""}));
     });
-  }catch(e){}
+  }catch(e){ kpiState.err = (kpiState.err ? kpiState.err + "\n" : "") + "讀取行動紀錄失敗：" + ((e && (e.code || e.message)) || e); }
 }
 function kpiList(i){
   const unmet = [], met = [];
@@ -7788,16 +7789,19 @@ function kpiDraw(msg){
   const rowCss = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px';
   const btnCss = 'width:auto;margin:0;padding:4px 10px;font-size:12px';
   const unmetHtml = lst.unmet.length ? lst.unmet.map(x => '<div style="' + rowCss + '"><span>' + escapeHTML(subjLabel(x).replace("——", " ")) + '</span><button class="modify-btn" style="' + btnCss + '" data-kpi="mark" data-id="' + escapeHTML(x.id) + '">標記達標</button></div>').join("") : '<div class="modal-note">這一期全員都已達標。</div>';
-  const metHtml = lst.met.map(x => { const st = kpiStatus(x, i); return '<div style="' + rowCss + '"><span>' + escapeHTML(subjLabel(x).replace("——", " ")) + '<span style="color:var(--bone-dim);font-size:11px">　' + (st === "hit" ? "已記錄" : "從行動紀錄判斷") + '</span></span>' + (st === "hit" ? '<button class="modify-btn" style="' + btnCss + '" data-kpi="unmark" data-id="' + escapeHTML(x.id) + '">取消</button>' : '') + '</div>'; }).join("");
+  const metHtml = lst.met.map(x => { const st = kpiStatus(x, i), ev = kpiEv(x, i); const why = ev ? (ev.kind + " " + kpiFmt(ev.ts) + (ev.to ? " → " + ev.to : "")) : "手動標記"; return '<div style="' + rowCss + '"><span>' + escapeHTML(subjLabel(x).replace("——", " ")) + '<span style="color:var(--bone-dim);font-size:11px">　' + escapeHTML(why) + '</span></span>' + (st === "hit" ? '<button class="modify-btn" style="' + btnCss + '" data-kpi="unmark" data-id="' + escapeHTML(x.id) + '">取消</button>' : '') + '</div>'; }).join("");
+  const orph = kpiOrphans(i);
+  const orphHtml = orph.length ? '<div class="modal-eyebrow" style="margin-top:14px">舊達標記錄・行動紀錄查無對應（' + orph.length + '）</div><div class="modal-note">這些是舊版自動寫下的達標記錄，但行動紀錄裡找不到這一期的攻擊／重生（可能已被撤銷，或是當時手動標記的），所以沒有計入達標。確定他真的達標再按「保留」。</div>' + orph.map(x => '<div style="' + rowCss + '"><span>' + escapeHTML(subjLabel(x).replace("——", " ")) + '</span><span style="display:flex;gap:6px"><button class="modify-btn" style="' + btnCss + '" data-kpi="keep" data-id="' + escapeHTML(x.id) + '">保留</button><button class="modify-btn" style="' + btnCss + '" data-kpi="unmark" data-id="' + escapeHTML(x.id) + '">刪除</button></span></div>').join("") : "";
   box.innerHTML =
     '<div class="modal-eyebrow">管理員模式</div><div class="modal-title">KPI 名單</div>' +
-    '<div class="modal-note">只算實驗體：每兩週至少「攻擊別人」或「重生」一次。被攻擊不算。</div>' +
+    '<div class="modal-note">只算實驗體：每兩週至少「攻擊別人」或「重生」一次。被攻擊、使用道具、醫療／資助都不算。</div>' +
     '<select class="lb-sel" id="kpiSel">' + opts + '</select>' +
     '<div class="modal-note">已達標 ' + lst.met.length + ' ／ 共 ' + total + ' 人　·　' + left + '</div>' +
     (kpiState.err ? '<div class="modal-note" style="color:var(--c-crit)">' + escapeHTML(kpiState.err) + '</div>' : '') +
     '<div class="modal-eyebrow" style="margin-top:14px">尚未達標（' + lst.unmet.length + '）</div>' + unmetHtml +
     '<button class="confirm-btn" data-kpi="copy" style="margin-top:14px">複製未達標名單</button>' +
     (msg ? '<div class="modal-note" id="kpiMsg">' + escapeHTML(msg) + '</div>' : '') +
+    orphHtml +
     kpiAliasHtml() +
     (lst.met.length ? '<details style="margin-top:14px"><summary style="cursor:pointer;font-size:13px;color:var(--bone-dim)">已達標（' + lst.met.length + '）</summary>' + metHtml + '</details>' : '') +
     '<button class="modify-btn" data-kpi="close" style="margin-top:14px">關閉</button>';
@@ -7807,7 +7811,7 @@ function kpiAliasHtml(){
   if(!names.length) return "";
   const opts = '<option value="">選擇是誰…</option>' + kpiSubjects().map(x => '<option value="' + escapeHTML(x.id) + '">' + escapeHTML(subjLabel(x).replace("——", " ")) + '</option>').join("");
   return '<div class="modal-eyebrow" style="margin-top:14px">對不到人的名字（' + names.length + '）</div>' +
-    '<div class="modal-note">這些名字在行動紀錄裡出現過，但現在沒有任何實驗體叫這個名字（多半是改過名）。選出是誰按「綁定」，之後就會算給那位，而且會一直記著。</div>' +
+    '<div class="modal-note">這些名字在行動紀錄裡出現過，但現在對不到唯一一位實驗體（多半是改過名，或有同名）。為了不算錯人，沒有自動猜，也還沒算進任何人。選出是誰按「綁定」，之後就會算給那位。</div>' +
     names.map(n => '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px"><span style="flex:1;min-width:0;word-break:break-all">' + escapeHTML(n) + '<span style="color:var(--bone-dim);font-size:11px">　' + kpiState.unmatched[n] + ' 筆</span></span>' +
       '<select class="lb-sel" style="width:auto;max-width:46%;margin:0">' + opts + '</select>' +
       '<button class="modify-btn" style="width:auto;margin:0;padding:4px 10px;font-size:12px" data-kpi="alias" data-name="' + escapeHTML(n) + '">綁定</button></div>').join("");
@@ -7851,6 +7855,7 @@ async function openKpi(){
       const d = kpiDb(); if(!d) return;
       const ref = d.ref("kpi_hits_v1/" + kpiKey(id) + "/" + kpiState.i);
       if(act === "mark") ref.set(Date.now()).then(function(){ const k = kpiKey(id); (kpiState.hits[k] = kpiState.hits[k] || {})[kpiState.i] = Date.now(); kpiDraw(); }).catch(function(err){ alert("標記失敗：" + ((err && (err.code || err.message)) || err)); });
+      if(act === "keep") ref.remove().then(function(){ return ref.set(Date.now()); }).then(function(){ const k = kpiKey(id); (kpiState.hits[k] = kpiState.hits[k] || {})[kpiState.i] = Date.now(); kpiDraw(); }).catch(function(err){ alert("保留失敗：" + ((err && (err.code || err.message)) || err)); });
       if(act === "unmark") ref.remove().then(function(){ const k = kpiKey(id); if(kpiState.hits[k]) delete kpiState.hits[k][kpiState.i]; kpiDraw(); }).catch(function(err){ alert("取消失敗：" + ((err && (err.code || err.message)) || err)); });
     });
     kpiOv.addEventListener("change", function(e){ if(e.target && e.target.id === "kpiSel"){ kpiState.i = +e.target.value; kpiDraw(); } });
