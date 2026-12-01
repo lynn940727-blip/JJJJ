@@ -7798,6 +7798,7 @@ function kpiDraw(msg){
     '<select class="lb-sel" id="kpiSel">' + opts + '</select>' +
     '<div class="modal-note">已達標 ' + lst.met.length + ' ／ 共 ' + total + ' 人　·　' + left + '</div>' +
     (kpiState.err ? '<div class="modal-note" style="color:var(--c-crit)">' + escapeHTML(kpiState.err) + '</div>' : '') +
+    '<button class="confirm-btn" data-kpi="copy" style="margin-top:10px">複製未達標名單</button>' +
     '<div class="modal-eyebrow" style="margin-top:14px">尚未達標（' + lst.unmet.length + '）</div>' + unmetHtml +
     '<button class="confirm-btn" data-kpi="copy" style="margin-top:14px">複製未達標名單</button>' +
     (msg ? '<div class="modal-note" id="kpiMsg">' + escapeHTML(msg) + '</div>' : '') +
