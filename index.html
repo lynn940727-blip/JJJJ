@@ -7777,6 +7777,10 @@ function kpiText(i){
   return "本企劃有兩週至少一張圖的KPI（攻擊、死亡圖都可），以下為尚未發圖名單，請記得在第" + KPI_WEEKS[i - 1] + "週前至少發一張，否則會被淘汰\n\n" +
     (L.length ? L.map(x => subjLabel(x).replace("——", " ")).join("\n") : "（全員都已達標）");
 }
+function kpiMetText(i){
+  const L = kpiList(i).met;
+  return "第" + KPI_WEEKS[i - 1] + "週KPI已達標名單\n\n" + (L.length ? L.map(x => subjLabel(x).replace("——", " ")).join("\n") : "（目前沒有人達標）");
+}
 function kpiDraw(msg){
   if(!kpiOv) return;
   const box = kpiOv.firstChild, i = kpiState.i, r = kpiRange(i), now = Date.now();
@@ -7799,6 +7803,7 @@ function kpiDraw(msg){
     '<div class="modal-note">已達標 ' + lst.met.length + ' ／ 共 ' + total + ' 人　·　' + left + '</div>' +
     (kpiState.err ? '<div class="modal-note" style="color:var(--c-crit)">' + escapeHTML(kpiState.err) + '</div>' : '') +
     '<button class="confirm-btn" data-kpi="copy" style="margin-top:10px">複製未達標名單</button>' +
+    '<button class="confirm-btn" data-kpi="copymet" style="margin-top:8px">複製已達標名單</button>' +
     '<div class="modal-eyebrow" style="margin-top:14px">尚未達標（' + lst.unmet.length + '）</div>' + unmetHtml +
     (msg ? '<div class="modal-note" id="kpiMsg">' + escapeHTML(msg) + '</div>' : '') +
     orphHtml +
@@ -7840,6 +7845,7 @@ async function openKpi(){
       const act = b.getAttribute("data-kpi"), id = b.getAttribute("data-id");
       if(act === "close"){ kpiOv.classList.remove("open"); return; }
       if(act === "copy"){ kpiCopy(kpiText(kpiState.i)); return; }
+      if(act === "copymet"){ kpiCopy(kpiMetText(kpiState.i)); return; }
       if(act === "alias"){
         const sel = b.parentNode.querySelector("select"), sid = sel && sel.value, nm = b.getAttribute("data-name");
         if(!sid){ kpiDraw("請先選擇是誰。"); return; }
