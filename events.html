@@ -6495,22 +6495,7 @@ body.dr-open .menu-panel{z-index:100015}
   show(0);
   ap=setInterval(function(){if(ov.classList.contains("on")&&!ov.classList.contains("out")&&Date.now()-lastAct>10000){dir=1;grp=(grp+1)%3;lastAct=Date.now();show(cur,1);}},1000);
   window.__drawForceClose=close;
-  var wipT=0;
-  function isAdm(){try{return !!(window.Auth&&Auth.isAdmin);}catch(e){return false;}}
-  function wip(){
-    var w=document.getElementById("drWip");
-    if(!w){
-      var st=document.createElement("style");
-      st.textContent="#drWip{position:fixed;inset:0;z-index:100010;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.72)}#drWip.on{display:flex}#drWip .w{width:100%;max-width:300px;padding:26px 20px 22px;text-align:center;border:1px solid var(--line,#2b201d);border-top:2px solid var(--c-crit,#b5020f);background:#0d0908;color:var(--bone,#e6ddcf)}#drWip small{display:block;font:500 9px var(--mono,monospace);letter-spacing:.3em;color:var(--c-crit,#b5020f)}#drWip b{display:block;margin:10px 0 8px;font:700 22px var(--serif,serif);letter-spacing:.3em;text-indent:.3em}#drWip p{margin:0;font-size:13px;letter-spacing:.2em;text-indent:.2em;color:var(--bone-dim,#a89f92)}";
-      document.head.appendChild(st);
-      w=document.createElement("div");w.id="drWip";
-      w.innerHTML='<div class="w"><small>UNDER CONSTRUCTION</small><b>施工中</b><p>敬請期待</p></div>';
-      w.addEventListener("click",function(){w.classList.remove("on");clearTimeout(wipT);});
-      document.body.appendChild(w);
-    }
-    w.classList.add("on");clearTimeout(wipT);wipT=setTimeout(function(){w.classList.remove("on");},2400);
-  }
-  document.getElementById("drawEnterBtn").addEventListener("click",function(){if(isAdm())open();else wip();});
+  document.getElementById("drawEnterBtn").addEventListener("click",open);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("drModal").classList.contains("on"))mClose();else if($("drRes").classList.contains("on"))resClose();else close();}});
 })();</script>
 <footer>
