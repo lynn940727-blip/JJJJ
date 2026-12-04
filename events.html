@@ -6352,6 +6352,19 @@ body.dr-open .menu-panel{z-index:100015}
 #drRes.sr .rs-plate b{background:linear-gradient(180deg,#ffffff 0%,#e4e8ec 70%,#aeb6c0 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8))}
 #drRes.sr .rs-flashw{background:radial-gradient(circle at 50% 46%,rgba(226,231,236,.5) 0%,rgba(140,150,162,.18) 45%,transparent 75%)}
 #drRes.sr .rs-btns button.pri{background:#4a525c}
+/* ===== R：藍色・最樸素（同樣不動 .rs-pre） ===== */
+#drRes.rr{--d:.5s}
+#drRes.rr .rs-bg{background:radial-gradient(70% 46% at 50% 40%,rgba(70,100,140,.22) 0%,rgba(34,50,72,.12) 50%,transparent 80%),linear-gradient(#080a0d,#050608 55%,#030303)}
+#drRes.rr .rs-bg::after,#drRes.rr .rs-disc,#drRes.rr .rs-ring,#drRes.rr .rs-shards,#drRes.rr .rs-scan,#drRes.rr .rs-ruler,#drRes.rr .rs-word,#drRes.rr .rs-code{display:none}
+#drRes.rr .rs-char img{filter:drop-shadow(0 0 1px rgba(190,208,230,.55)) drop-shadow(0 14px 26px rgba(0,0,0,.85))}
+#drRes.rr .rs-rv::after{background:linear-gradient(to top,#030303 0%,#030303 28%,rgba(3,3,3,.8) 55%,transparent 100%)}
+#drRes.rr .rs-rar small{color:#5f7690}
+#drRes.rr .rs-rar b{font-weight:700;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#7f9cc0;filter:none}
+#drRes.rr .rs-rar i{background:linear-gradient(90deg,#4f6f95,transparent)}
+#drRes.rr .rs-plate small{color:#5f7690}
+#drRes.rr .rs-plate b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#d5deea;filter:drop-shadow(0 2px 8px rgba(0,0,0,.8))}
+#drRes.rr .rs-flashw{background:radial-gradient(circle at 50% 46%,rgba(150,176,210,.3) 0%,rgba(70,100,140,.1) 45%,transparent 75%)}
+#drRes.rr .rs-btns button.pri{background:#2f4663}
 </style>
 <div id="drawOv" aria-hidden="true"><div class="dr-in">
   <div class="dr-top"><span>EVENT ⁄ 05</span><div class="dr-cur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><span>檢索許可</span><b>0</b></div></div>
@@ -6411,7 +6424,7 @@ body.dr-open .menu-panel{z-index:100015}
   function close(){if(!ov.classList.contains("on")||ov.classList.contains("out"))return;resClose();mClose();ov.classList.add("out");document.body.classList.remove("dr-open");document.documentElement.style.overflow="";document.body.style.overflow="";t=setTimeout(function(){ov.classList.remove("on","out");ov.setAttribute("aria-hidden","true");},320);}
   var DIR="\u200bnpccards/";var ALT={};
   var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標","060"].map(function(n){return DIR+n+".png";});
-  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",en:"SR",w:"BLUE",r:"SR",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38}];
+  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",r:"R",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",en:"SR",w:"BLUE",r:"SR",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38}];
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放，不限定實驗體。保底與自選規則待公布。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
@@ -6466,7 +6479,7 @@ body.dr-open .menu-panel{z-index:100015}
   function draw(){
     var c=CH[Math.floor(Math.random()*CH.length)],r=$("drRes"),ri=$("drResImg");
     resClose();
-    var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("ur",rar==="UR");
+    var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("rr",rar==="R");r.classList.toggle("ur",rar==="UR");
     $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-00"+(c.i+1);
     ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.src=U(IMG[c.i]);
     $("drResNm").textContent=c.n;
