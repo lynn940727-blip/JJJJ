@@ -10554,7 +10554,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 <script>window.addEventListener("load",function(){var m=/^#go(\d+)$/.exec(location.hash);if(m&&typeof jumpToIndex==="function"){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}setTimeout(function(){jumpToIndex(parseInt(m[1],10),true);},60);}});</script>
 <!-- ===================== 清算倒數（KPI 截止前 24 小時） ===================== -->
 <style id="cdStyle">
-.cdov,.cdc,.cdpv{--dw:clamp(30px,11.5vw,64px);font-family:var(--mono,'IBM Plex Mono',monospace)}
+.cdov,.cdpv{--dw:clamp(30px,11.5vw,64px);font-family:var(--mono,'IBM Plex Mono',monospace)}
 .cdov{position:fixed;inset:0;z-index:100020;background:#000;color:#ff2b2b;display:flex;align-items:center;justify-content:center;overflow:hidden;
   opacity:0;visibility:hidden;pointer-events:none;transition:opacity .8s ease,visibility 0s linear .8s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .cdov.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .5s ease,visibility 0s}
@@ -10579,11 +10579,11 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 @keyframes cdJit{0%{transform:translate(0,0)}25%{transform:translate(-1.5px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(1.5px,.5px)}100%{transform:translate(0,0)}}
 @keyframes cdFl{0%{opacity:.7}100%{opacity:0}}
 @keyframes cdZ{0%,49%{opacity:1}50%,100%{opacity:0}}
-.cdov.st1 .cd-clock,.cdc.st1 .cd-clock{animation:cdBreath 4s ease-in-out infinite}
-.cdov.st2 .cd-clock,.cdc.st2 .cd-clock{animation:cdBeat 1s ease-out infinite}
-.cdov.st3 .cd-clock,.cdc.st3 .cd-clock{animation:cdBeat .8s ease-out infinite}
-.cdov.st4 .cd-clock,.cdc.st4 .cd-clock{animation:cdBeat .65s ease-out infinite}
-.cdov.st5 .cd-clock,.cdc.st5 .cd-clock{animation:cdBeat .5s ease-out infinite}
+.cdov.st1 .cd-clock{animation:cdBreath 4s ease-in-out infinite}
+.cdov.st2 .cd-clock{animation:cdBeat 1s ease-out infinite}
+.cdov.st3 .cd-clock{animation:cdBeat .8s ease-out infinite}
+.cdov.st4 .cd-clock{animation:cdBeat .65s ease-out infinite}
+.cdov.st5 .cd-clock{animation:cdBeat .5s ease-out infinite}
 .cdov.st3 .cd-main{animation:cdJit .9s steps(2) infinite}
 .cdov.st4 .cd-main{animation:cdJit .5s steps(2) infinite}
 .cdov.st5 .cd-main{animation:cdJit .22s steps(2) infinite}
@@ -10593,24 +10593,41 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 .cdov .cd-fl.go{animation:cdFl .42s ease-out}
 .cdov .cd-x{display:none;position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;padding:7px 12px;background:rgba(0,0,0,.6);border:1px solid rgba(255,60,60,.6);color:#ff6a6a;font:500 11px var(--mono,monospace);letter-spacing:.12em;cursor:pointer;z-index:3}
 .cdov.pv .cd-x{display:block}
-.cdov .cd-zero{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;text-align:center}
-.cdov.zero2 .cd-zero{display:flex}
-.cdov.zero1 .cd-main{animation:none}
-.cdov.zero1 .cd-clock{animation:cdZ .5s steps(1) 3}
-.cdov .zt{font:700 clamp(34px,11vw,60px) var(--serif,'Noto Serif TC',serif);letter-spacing:.35em;text-indent:.35em;color:#ff2b2b;text-shadow:0 0 22px rgba(255,20,20,.7);animation:cdBreath 2.4s ease-in-out infinite}
-.cdov .zs{margin-top:14px;font-size:11px;letter-spacing:.5em;text-indent:.5em;color:rgba(255,80,80,.6)}
-.cdov .zh{margin-top:46px;font-size:10px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,80,80,.3);opacity:0;transition:opacity .6s}
+@keyframes cdSlam{0%{transform:translate(0,0) scale(1.08)}12%{transform:translate(-14px,9px) scale(1.08)}24%{transform:translate(12px,-11px) scale(1.08)}36%{transform:translate(-9px,-7px) scale(1.08)}48%{transform:translate(10px,8px) scale(1.08)}60%{transform:translate(-6px,3px) scale(1.08)}100%{transform:translate(0,0) scale(1.08)}}
+@keyframes zbRise{0%{height:0}60%{height:78%}100%{height:112%}}
+@keyframes zdrip{0%{height:0}100%{height:var(--h)}}
+@keyframes zIn{0%{opacity:0}8%{opacity:1}14%{opacity:.15}22%{opacity:1}30%{opacity:.4}38%,100%{opacity:1}}
+@keyframes zGl1{0%{transform:translate(-5px,0);clip-path:inset(8% 0 62% 0)}20%{transform:translate(6px,0);clip-path:inset(52% 0 12% 0)}40%{transform:translate(-3px,0);clip-path:inset(30% 0 40% 0)}60%{transform:translate(7px,0);clip-path:inset(70% 0 4% 0)}80%{transform:translate(-6px,0);clip-path:inset(2% 0 78% 0)}100%{transform:translate(4px,0);clip-path:inset(40% 0 30% 0)}}
+@keyframes zGl2{0%{transform:translate(6px,0);clip-path:inset(60% 0 10% 0)}25%{transform:translate(-7px,0);clip-path:inset(14% 0 56% 0)}50%{transform:translate(4px,0);clip-path:inset(44% 0 26% 0)}75%{transform:translate(-5px,0);clip-path:inset(80% 0 2% 0)}100%{transform:translate(7px,0);clip-path:inset(24% 0 46% 0)}}
+@keyframes zPulse{0%,100%{opacity:.75}12%{opacity:1}26%{opacity:.7}38%{opacity:.95}}
+@keyframes zNoise{0%{transform:translate(0,0)}25%{transform:translate(-30px,18px)}50%{transform:translate(22px,-26px)}75%{transform:translate(-14px,-10px)}100%{transform:translate(0,0)}}
+/* 歸零：zero0 重擊 → zero1 全黑 → zero2 血池湧上來 */
+.cdov.zero0 .cd-main{animation:cdSlam .45s linear 1}
+.cdov.zero0 .cd-vig{opacity:1}
+.cdov.zero0 .cd-clock{animation:none;filter:drop-shadow(0 0 22px #ff0000) brightness(1.6)}
+.cdov.zero1 .cd-main,.cdov.zero1 .cd-vig,.cdov.zero1 .cd-scan,.cdov.zero1 .cd-fl,.cdov.zero2 .cd-main,.cdov.zero2 .cd-scan{opacity:0!important;animation:none!important}
+.cdov .cd-zero{position:absolute;inset:0;display:none;overflow:hidden;background:#000;text-align:center}
+.cdov.zero2 .cd-zero{display:block}
+.cdov.zero2 .cd-vig{opacity:1;animation:zPulse .8s ease-out infinite}
+.cd-zero .zn{position:absolute;inset:-40px;opacity:.16;pointer-events:none;z-index:4;mix-blend-mode:screen;animation:zNoise .35s steps(2) infinite;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.05  0 0 0 0 0.05  0 0 0 1.4 -0.3'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+.cd-zero .zb{position:absolute;left:0;right:0;bottom:0;height:0;z-index:1;background:linear-gradient(to top,#2a0000,#7a0008 55%,#b5020f);animation:zbRise 4.2s cubic-bezier(.3,.05,.25,1) .15s forwards}
+.cd-zero .zb::before{content:"";position:absolute;left:0;right:0;top:-16px;height:18px;background:radial-gradient(circle at 12px 18px,#b5020f 11px,transparent 12px) 0 0/24px 18px repeat-x}
+.cd-zero .zd{position:absolute;left:0;right:0;top:0;height:0;z-index:2}
+.cd-zero .zd i{position:absolute;top:0;width:var(--w);height:0;border-radius:0 0 999px 999px;background:linear-gradient(#5a0006,#c4000f);animation:zdrip var(--t) cubic-bezier(.5,0,.8,.6) var(--dl) forwards}
+.cd-zero .zc{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px}
+.cd-zero .zt{position:relative;font:900 clamp(40px,13.5vw,74px) var(--serif,'Noto Serif TC',serif);letter-spacing:.3em;text-indent:.3em;color:#f4e8de;text-shadow:0 0 26px rgba(255,0,0,.95),0 0 4px #000;animation:zPulse .5s steps(2) infinite}
+.cd-zero .zt::before,.cd-zero .zt::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;text-indent:.3em}
+.cd-zero .zt::before{color:#ff1a1a;mix-blend-mode:screen;animation:zGl1 .7s steps(1) infinite}
+.cd-zero .zt::after{color:#fff;mix-blend-mode:difference;animation:zGl2 .9s steps(1) infinite}
+.cd-zero .zs{margin-top:16px;font-size:12px;letter-spacing:.55em;text-indent:.55em;color:rgba(255,230,220,.8);text-shadow:0 0 8px #000}
+.cd-zero .zl{margin-top:clamp(28px,7vh,54px)}
+.cd-zero .zl p{margin:0 0 12px;font:700 clamp(15px,4.6vw,21px) var(--serif,'Noto Serif TC',serif);letter-spacing:.3em;text-indent:.3em;color:#f4e8de;text-shadow:0 0 10px #000,0 0 18px rgba(255,0,0,.8);opacity:0;animation:zIn .9s steps(1) forwards}
+.cd-zero .zl p:nth-child(1){animation-delay:2.0s}
+.cd-zero .zl p:nth-child(2){animation-delay:3.2s}
+.cd-zero .zl p:nth-child(3){animation-delay:4.4s;color:#ffb8ac}
+.cd-zero .zh{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));z-index:5;font-size:10px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,235,225,.5);opacity:0;transition:opacity .8s}
 .cdov.zopen .zh{opacity:1}
-/* 左下角小倒數 */
-.cdc{--dw:11px;position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9000;padding:6px 9px 7px;background:#000;border:1px solid rgba(181,2,15,.75);
-  color:#ff2b2b;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
-.cdc.on{opacity:1;visibility:visible;transition:opacity .6s ease,visibility 0s}
-.cdc .cd-co i{width:2px;height:2px}
-.cdc .cdc-l{margin-bottom:4px;font-size:8px;letter-spacing:.3em;color:rgba(255,80,80,.65)}
-.cdc .cd-clock{justify-content:flex-start}
-.cdc.st3,.cdc.st4,.cdc.st5{animation:cdBdr 1s ease-in-out infinite}
-.cdc.st5{animation-duration:.5s}
-@keyframes cdBdr{0%,100%{box-shadow:0 0 0 rgba(255,20,20,0);border-color:rgba(181,2,15,.75)}50%{box-shadow:0 0 14px rgba(255,20,20,.75);border-color:#ff2b2b}}
 /* 管理員預覽選單 */
 .cdpv{position:fixed;inset:0;z-index:100030;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,2,2,.86)}
 .cdpv.open{display:flex}
@@ -10631,11 +10648,13 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     <div class="cd-clock" id="cdBig"></div>
     <div class="cd-dl" id="cdDl"></div>
   </div>
-  <div class="cd-zero"><div class="zt">清算開始</div><div class="zs">PURGE INITIATED</div><div class="zh">點擊任意處關閉</div></div>
+  <div class="cd-zero"><div class="zn"></div><div class="zb"></div><div class="zd"><i style="left:3.3%;--w:16px;--h:47vh;--t:2.41s;--dl:1.57s"></i><i style="left:8.9%;--w:16px;--h:48vh;--t:2.73s;--dl:1.47s"></i><i style="left:15.5%;--w:9px;--h:27vh;--t:1.76s;--dl:1.5s"></i><i style="left:26.1%;--w:5px;--h:56vh;--t:3.37s;--dl:1.74s"></i><i style="left:33.0%;--w:16px;--h:59vh;--t:1.88s;--dl:0.22s"></i><i style="left:39.4%;--w:5px;--h:20vh;--t:1.94s;--dl:0.59s"></i><i style="left:43.7%;--w:12px;--h:38vh;--t:2.39s;--dl:1.55s"></i><i style="left:53.7%;--w:9px;--h:49vh;--t:1.61s;--dl:0.34s"></i><i style="left:61.6%;--w:12px;--h:53vh;--t:3.39s;--dl:1.54s"></i><i style="left:69.0%;--w:9px;--h:32vh;--t:2.52s;--dl:0.25s"></i><i style="left:75.4%;--w:5px;--h:43vh;--t:1.79s;--dl:0.67s"></i><i style="left:79.7%;--w:5px;--h:61vh;--t:1.6s;--dl:0.54s"></i><i style="left:91.6%;--w:12px;--h:42vh;--t:3.36s;--dl:0.84s"></i><i style="left:94.0%;--w:7px;--h:61vh;--t:2.09s;--dl:0.34s"></i></div>
+    <div class="zc"><div class="zt" data-t="清算開始">清算開始</div><div class="zs">PURGE INITIATED</div>
+      <div class="zl"><p>時間到了。</p><p>未達標者，即刻淘汰。</p><p>無人能夠離開。</p></div></div>
+    <div class="zh">點擊任意處關閉</div></div>
   <div class="cd-fl" id="cdFl"></div>
   <button type="button" class="cd-x" id="cdX">結束預覽 ×</button>
 </div>
-<div class="cdc" id="cdCor" aria-hidden="true"><div class="cdc-l">清算 PURGE</div><div class="cd-clock" id="cdSmall"></div></div>
 <div class="cdpv" id="cdPv"><div class="cdpv-b" id="cdPvB"></div></div>
 
 <script>
@@ -10646,8 +10665,8 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 
   const HOUR = 3600000, WIN = 24 * HOUR, SEEN_KEY = "cd_seen_v1", SPLASH_MS = 5000;
   const $ = id => document.getElementById(id);
-  const ov = $("cdOv"), cor = $("cdCor"), big = $("cdBig"), small = $("cdSmall"), fl = $("cdFl"), dl = $("cdDl");
-  if(!ov || !cor) return;
+  const ov = $("cdOv"), big = $("cdBig"), fl = $("cdFl"), dl = $("cdDl");
+  if(!ov) return;
 
   /* ---------- 七段顯示器 ---------- */
   const SEG = ["10,6 14,2 46,2 50,6 46,10 14,10","52,8 56,12 56,44 52,48 48,44 48,12","52,52 56,56 56,88 52,92 48,88 48,56",
@@ -10670,7 +10689,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
       c.ds[k].querySelectorAll(".s").forEach(p => p.classList.toggle("on", on.indexOf("abcdefg"[+p.dataset.i]) > -1));
     }
   }
-  const cBig = mkClock(big), cSmall = mkClock(small);
+  const cBig = mkClock(big);
   function dropout(c){   // 數字缺幾段又恢復（失控階段）
     const lit = Array.from(c.el.querySelectorAll(".s.on"));
     if(!lit.length) return;
@@ -10697,12 +10716,12 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
   const canSee = () => CD_PUBLIC || !!(window.Auth && Auth.isAdmin);
 
   /* ---------- 狀態 ---------- */
-  let pv = null;            // 預覽：{t0, rem0, auto, mode, cEnd}
+  let pv = null;            // 預覽：{t0, rem0, auto}
   let splashed = false, splashOn = false;   // 這次開網頁是否已出過 5 秒開場
   let lastSec = -1, lastTarget = 0, lastRem = Infinity, prevRem = Infinity;
   let zs = 0, zOpen = false, zTimers = [];
 
-  const stageOf = r => r > 21600000 ? 0 : r > 3600000 ? 1 : r > 600000 ? 2 : r > 60000 ? 3 : r > 10000 ? 4 : 5;
+  const stageOf = r => r > 21600000 ? 0 : r > 3600000 ? 2 : r > 60000 ? 3 : r > 10000 ? 4 : 5;   // 0 平靜｜2 心跳(6h起)｜3 失控(1h起)｜4 最後60秒｜5 最後10秒
   function setStage(el, st){ for(let k = 0; k <= 5; k++) el.classList.toggle("st" + k, k === st); }
   function flash(){ fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go"); }
   function hourlyOk(){ try{ const t = Number(localStorage.getItem(SEEN_KEY) || 0); return !(t && Date.now() >= t && Date.now() - t < HOUR); }catch(e){ return true; } }
@@ -10716,27 +10735,30 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     setTimeout(() => { splashOn = false; if(!zs && lastRem > 60000 && !pv) hideFull(); }, SPLASH_MS);
   }
 
+  const ZCLS = ["zero0", "zero1", "zero2", "zopen"];
   function runZero(){
     if(zs) return;
     zs = 1; zOpen = false; showFull();
-    ov.classList.remove("zero2", "zopen"); ov.classList.add("zero1");
-    setClock(cBig, [0,0,0,0,0,0]);
+    ZCLS.forEach(c => ov.classList.remove(c)); ov.classList.add("zero0");
+    setClock(cBig, [0,0,0,0,0,0]); setStage(ov, 5);
+    flash(); try{ navigator.vibrate && navigator.vibrate([260, 70, 260, 70, 700]); }catch(e){}
     zTimers = [
-      setTimeout(() => { ov.classList.add("zero2"); }, 1600),
-      setTimeout(() => { zOpen = true; ov.classList.add("zopen"); }, 3200)
+      setTimeout(() => { ov.classList.remove("zero0"); ov.classList.add("zero1"); }, 450),     // 重擊後一片死黑
+      setTimeout(() => { ov.classList.remove("zero1"); ov.classList.add("zero2"); }, 1500),    // 血池湧上來
+      setTimeout(() => { zOpen = true; ov.classList.add("zopen"); }, 7400)
     ];
   }
   function closeZero(){
     zTimers.forEach(clearTimeout); zTimers = [];
     zs = 0; zOpen = false;
-    ov.classList.remove("zero1", "zero2", "zopen");
+    ZCLS.forEach(c => ov.classList.remove(c));
     if(pv){ endPreview(); } else hideFull();
   }
 
   ov.addEventListener("click", e => {
     if(e.target && e.target.id === "cdX"){ endPreview(); return; }
     if(zs){ if(zOpen) closeZero(); return; }
-    if(pv && pv.mode === "full" && lastRem > 60000){ pv.mode = "corner"; pv.cEnd = Date.now() + 20000; }   // 預覽：點一下縮到左下角
+    if(pv && lastRem > 60000){ endPreview(); }   // 預覽：點一下結束（最後 60 秒強制全屏，不能點掉）
   });
 
   /* ---------- 每 200ms 一次 ---------- */
@@ -10745,10 +10767,9 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     let rem, target = 0, real = !pv;
     if(pv){
       rem = pv.rem0 - (Date.now() - pv.t0);
-      if(pv.auto && pv.mode === "full" && Date.now() - pv.t0 >= SPLASH_MS && rem > 60000){ pv.mode = "corner"; pv.cEnd = Date.now() + 20000; }
-      if(pv.mode === "corner" && Date.now() > pv.cEnd){ endPreview(); return; }
+      if(pv.auto && Date.now() - pv.t0 >= SPLASH_MS && rem > 60000){ endPreview(); return; }   // 模擬進站：5 秒後淡出
     }else{
-      if(!canSee()){ hideFull(); cor.classList.remove("on"); lastTarget = 0; lastRem = Infinity; return; }
+      if(!canSee()){ hideFull(); lastTarget = 0; lastRem = Infinity; return; }
       target = realTarget();
       rem = target ? target - nowMs() : Infinity;
       // 剛剛跨過截止點（目標已經換到下一期）→ 歸零演出
@@ -10765,14 +10786,14 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     if(inWin && !zs){
       const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
       const vals = [Math.floor(h / 10), h % 10, Math.floor(m / 10), m % 10, Math.floor(s / 10), s % 10];
-      setClock(cBig, vals); setClock(cSmall, vals);
-      setStage(ov, st); setStage(cor, st);
+      setClock(cBig, vals);
+      setStage(ov, st);
       if(real && target) dl.textContent = "KPI 截止　" + kpiFmt(target) + " 00:00";
       else dl.textContent = "預覽中";
 
       // 全屏規則
       let full;
-      if(pv){ full = pv.mode === "full"; ov.classList.add("pv"); }
+      if(pv){ full = true; ov.classList.add("pv"); }
       else{
         ov.classList.remove("pv");
         if(rem <= 60000) full = true;                       // 最後 60 秒：強制全屏
@@ -10782,7 +10803,6 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
         }
       }
       if(full) showFull(); else hideFull();
-      cor.classList.toggle("on", !full);
 
       // 每一秒的效果
       if(sec !== lastSec){
@@ -10795,14 +10815,10 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
           if(st === 4 && sec % 10 === 0) flash();
           if(st === 5){ flash(); try{ navigator.vibrate && navigator.vibrate(70); }catch(e){} }
         }
-        if(st >= 3 && Math.random() < .35) dropout(cSmall);
       }
     }else if(!zs){
       if(!pv){ hideFull(); }
-      cor.classList.remove("on");
       if(!inWin) lastSec = -1;
-    }else{
-      cor.classList.remove("on");
     }
   }
   setInterval(tick, 200);
@@ -10811,14 +10827,14 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
   function endPreview(){
     pv = null; zs = 0; zOpen = false;
     zTimers.forEach(clearTimeout); zTimers = [];
-    ov.classList.remove("pv", "zero1", "zero2", "zopen");
-    hideFull(); cor.classList.remove("on");
+    ov.classList.remove("pv", "zero0", "zero1", "zero2", "zopen");
+    hideFull();
     lastRem = Infinity; lastSec = -1;
   }
   function startPreview(secs, auto){
     closePv();
     endPreview();
-    pv = {t0: Date.now(), rem0: secs * 1000, auto: !!auto, mode: "full", cEnd: 0};
+    pv = {t0: Date.now(), rem0: secs * 1000, auto: !!auto};
     lastRem = secs * 1000; prevRem = lastRem;
     tick();
   }
@@ -10826,17 +10842,16 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
   window.cdPreview = function(){
     if(!(window.Auth && Auth.isAdmin)){ alert("只有管理員可以預覽清算倒數"); return; }
     const opts = [
-      ["模擬真實進站（1 小時前：5 秒全屏 → 左下角）", 3600, true],
+      ["模擬真實進站（3 小時前：5 秒全屏後淡出）", 10800, true],
       ["24 小時前（剛開始 24:00:00）", 86400],
-      ["6 小時前", 21600],
-      ["1 小時前（心跳）", 3600],
-      ["10 分鐘前（失控）", 600],
+      ["6 小時前（開始心跳）", 21600],
+      ["1 小時前（開始失控）", 3600],
       ["最後 60 秒（強制全屏，一路跑到歸零）", 60],
       ["最後 10 秒", 10],
       ["歸零演出（3 秒後歸零）", 3]
     ];
     $("cdPvB").innerHTML = '<small>管理員模式</small><h3>預覽清算倒數</h3>' +
-      '<p>這是假時間預覽，不會寫入「一小時內看過」的紀錄，也不會讓其他人看到。全屏時點一下可縮到左下角；右上角可隨時結束預覽。</p>' +
+      '<p>這是假時間預覽，不會寫入「一小時內看過」的紀錄，也不會讓其他人看到。全屏時點一下就能結束（最後 60 秒強制全屏除外）；右上角可隨時結束預覽。</p>' +
       opts.map((o, i) => '<button type="button" data-i="' + i + '">' + o[0] + '</button>').join("") +
       '<button type="button" class="cdpv-c" data-i="x">關閉</button>';
     $("cdPvB").onclick = e => {
