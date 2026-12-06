@@ -5160,7 +5160,7 @@ const Auth=(function(){
         +(an?'<div class="au-pend click au_row" data-v="claim"><div class="au-pend-h">已批准</div><div class="au-pend-s">你有 '+an+' 筆申請已批准，點此查看 ›</div></div>':"")
         +(pn?'<div class="au-pend click au_row" data-v="claim"><div class="au-pend-h">等待批准</div><div class="au-pend-s">你有 '+pn+' 筆申請正在等管理員審核，點此查看／取消 ›</div></div>':"")
         +row("inbox",MAIL_ICON,un?'<span class="au-badge amber">未讀 '+un+'</span>':"無新通知")
-        +(admin?row("admin","待批准的申請",'<span id="au_admcnt"></span>')+'<div class="au-row" id="au_addchar"><span>新增角色</span><span class="v">›</span></div>'+row("addadmin","新增管理員","")+'<div class="au-row" id="au_lbup"><span>上傳排行</span><span class="v">›</span></div>'+'<div class="au-row" id="au_kpi"><span>KPI 名單</span><span class="v">›</span></div>'+row("bind","綁定一覽",(()=>{ const ub=Object.keys(ST).reduce((n,f)=>n+roster(f).filter(s=>!s.owner).length,0); return ub?'<span class="au-badge amber">未綁定 '+ub+'</span>':"全部已綁定"; })()):"")
+        +(admin?row("admin","待批准的申請",'<span id="au_admcnt"></span>')+'<div class="au-row" id="au_addchar"><span>新增角色</span><span class="v">›</span></div>'+row("addadmin","新增管理員","")+'<div class="au-row" id="au_lbup"><span>上傳排行</span><span class="v">›</span></div>'+'<div class="au-row" id="au_kpi"><span>KPI 名單</span><span class="v">›</span></div>'+'<div class="au-row" id="au_cdp"><span>預覽清算倒數</span><span class="v">›</span></div>'+row("bind","綁定一覽",(()=>{ const ub=Object.keys(ST).reduce((n,f)=>n+roster(f).filter(s=>!s.owner).length,0); return ub?'<span class="au-badge amber">未綁定 '+ub+'</span>':"全部已綁定"; })()):"")
         +'<div class="au-sec"><span>我的角色</span><button class="au-mini au_row" data-v="claim">＋ 申請角色</button></div><div id="au_cards"></div>'
         +'<div class="au-sec"><span>收藏的實驗體</span><button class="au-mini au_row" data-v="fav">＋ 選擇收藏</button></div><div id="au_favcards"></div>'
         +(admin?"":'<div class="modal-note" style="word-break:break-all;font-size:11px;opacity:.5;margin-top:16px">UID：'+user.uid+"</div>");
@@ -5176,6 +5176,8 @@ const Auth=(function(){
     if(lbu) lbu.onclick=()=>{ if(!admin){ alert("只有管理員可以上傳排行"); return; } hide(); if(window.LB&&LB.openAdmin) LB.openAdmin(); else alert("排行榜還沒載入完成，請稍後再試。"); };
     const kpib=b.querySelector("#au_kpi");
     if(kpib) kpib.onclick=()=>{ if(!admin){ alert("只有管理員可以查看 KPI 名單"); return; } hide(); if(window.openKpi) window.openKpi(); else alert("KPI 功能還沒載入完成，請稍後再試。"); };
+    const cdp=b.querySelector("#au_cdp");
+    if(cdp) cdp.onclick=()=>{ if(!admin){ alert("只有管理員可以預覽清算倒數"); return; } hide(); if(window.cdPreview) window.cdPreview(); else alert("清算倒數還沒載入完成，請稍後再試。"); };
     const addc=b.querySelector("#au_addchar");
     if(addc) addc.onclick=()=>{ if(!admin){ alert("只有管理員可以新增角色"); return; } hide(); openAddCharacter(); };
     if(view==="fav"){
@@ -6489,6 +6491,29 @@ function isMedicObj(o){ try{ return !!(window.medicApp && window.medicApp.getSub
 function tKey(o){ return (isMedicObj(o) ? "M" : "") + o.id; }   // 行動紀錄／撤銷用的鍵：醫療隊加 M 前綴
 function tList(){ return wizard.targetFaction === MEDIC_F && window.medicApp ? window.medicApp.getSubjects() : subjects; }
 function findT(id){ return tList().find(x => x.id === id); }
+// 死人＝HP 或 SAN 任一歸零（和 classify() 的判定一致）；攻擊不能選死人
+function isDeadT(t){ return !!t && (Number(t.hp) === 0 || Number(t.san) === 0); }
+// 選到死人：跳出視窗，必須按「確認」才會關閉（不能點背景關掉）
+function showDeadAlert(t){
+  let ov = document.getElementById("deadAlertOv");
+  if(!ov){
+    ov = document.createElement("div");
+    ov.className = "modal-overlay";
+    ov.id = "deadAlertOv";
+    ov.style.zIndex = "1100";
+    ov.innerHTML = '<div class="modal-box"><div id="deadAlertBody"></div></div>';
+    document.body.appendChild(ov);
+  }
+  document.getElementById("deadAlertBody").innerHTML =
+    '<div class="modal-eyebrow">無法攻擊</div>' +
+    '<div class="modal-title">' + escapeHTML(subjLabel(t)) + '<br>已死亡，無法被攻擊</div>' +
+    '<button class="confirm-btn" onclick="closeDeadAlert()">確認</button>';
+  ov.classList.add("open");
+}
+function closeDeadAlert(){
+  const ov = document.getElementById("deadAlertOv");
+  if(ov) ov.classList.remove("open");
+}
 function tWord(){ return wizard.targetFaction === MEDIC_F ? "醫療隊員" : "實驗體"; }
 function resolveKey(k){
   k = String(k);
@@ -7349,8 +7374,11 @@ function toggleSelectAllTargets(){
     return !l || l.style.display !== "none";
   });
   if(!boxes.length) return;
-  const allChecked = boxes.every(b => b.checked);
-  boxes.forEach(b => { b.checked = !allChecked; });
+  const _atk = wizard.mode === "attack";
+  const pool = _atk ? boxes.filter(b => !isDeadT(findT(b.value))) : boxes;   // 攻擊：全選不會勾到死人
+  if(!pool.length) return;
+  const allChecked = pool.every(b => b.checked);
+  pool.forEach(b => { b.checked = !allChecked; });
 }
 
 // 實驗體攻擊醫療隊：一次最多 3 名
@@ -7358,6 +7386,10 @@ function targetLimit(){
   return (wizard.targetFaction === MEDIC_F && wizard.mode === "attack" && wizard.faction === "實驗體") ? 3 : 0;
 }
 function limitTargetCheck(cb){
+  if(cb.checked && wizard.mode === "attack"){
+    const t = findT(cb.value);
+    if(isDeadT(t)){ cb.checked = false; showDeadAlert(t); return; }
+  }
   const max = targetLimit();
   if(!max || !cb.checked) return;
   if(document.querySelectorAll(".target-check:checked").length > max){
@@ -7370,6 +7402,10 @@ function confirmMultiTarget(){
   const boxes = document.querySelectorAll(".target-check:checked");
   const ids = Array.from(boxes).map(b => b.value);
   if(ids.length === 0) return;
+  if(wizard.mode === "attack"){
+    const deadT = ids.map(findT).find(isDeadT);
+    if(deadT){ showDeadAlert(deadT); renderModalBody(); return; }
+  }
   const max = targetLimit();
   if(max && ids.length > max){ alert("不行！一次最多只能攻擊 " + max + " 名醫療隊員。"); return; }
   wizard.targetIds = ids;
@@ -10516,5 +10552,304 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 </script>
 
 <script>window.addEventListener("load",function(){var m=/^#go(\d+)$/.exec(location.hash);if(m&&typeof jumpToIndex==="function"){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}setTimeout(function(){jumpToIndex(parseInt(m[1],10),true);},60);}});</script>
+<!-- ===================== 清算倒數（KPI 截止前 24 小時） ===================== -->
+<style id="cdStyle">
+.cdov,.cdc,.cdpv{--dw:clamp(30px,11.5vw,64px);font-family:var(--mono,'IBM Plex Mono',monospace)}
+.cdov{position:fixed;inset:0;z-index:100020;background:#000;color:#ff2b2b;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .8s ease,visibility 0s linear .8s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.cdov.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .5s ease,visibility 0s}
+.cdov .cd-vig{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.5s ease;background:radial-gradient(ellipse at 50% 48%,transparent 38%,rgba(150,0,0,.55) 78%,rgba(90,0,0,.9) 100%)}
+.cdov.st1 .cd-vig{opacity:.3}.cdov.st2 .cd-vig{opacity:.5}.cdov.st3 .cd-vig{opacity:.7}.cdov.st4 .cd-vig{opacity:.85}.cdov.st5 .cd-vig{opacity:1}
+.cdov .cd-scan{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.34) 0,rgba(0,0,0,.34) 1px,transparent 1px,transparent 3px)}
+.cdov.st2 .cd-scan,.cdov.st3 .cd-scan,.cdov.st4 .cd-scan,.cdov.st5 .cd-scan{opacity:1}
+.cdov .cd-main{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 12px;text-align:center}
+.cdov .cd-lab{font:700 clamp(15px,4.4vw,22px) var(--serif,'Noto Serif TC',serif);letter-spacing:.5em;text-indent:.5em;color:#ff3a3a;text-shadow:0 0 12px rgba(255,30,30,.55)}
+.cdov .cd-sub{margin:7px 0 clamp(22px,6vh,44px);font-size:10px;letter-spacing:.42em;text-indent:.42em;color:rgba(255,80,80,.55)}
+.cdov .cd-dl{margin-top:clamp(20px,5vh,38px);font-size:10px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,80,80,.5)}
+.cd-clock{display:flex;align-items:center;justify-content:center;gap:calc(var(--dw)*.12);transform:skewX(-5deg)}
+.cd-d{width:var(--dw);height:calc(var(--dw)*1.667);filter:drop-shadow(0 0 calc(var(--dw)*.1) rgba(255,20,20,.6));overflow:visible}
+.cd-d .s{fill:rgba(255,43,43,.075);transition:fill .08s}
+.cd-d .s.on{fill:#ff2b2b}
+.cd-d .s.off{fill:rgba(255,43,43,.075)!important}
+.cd-co{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--dw)*.36);width:calc(var(--dw)*.26);align-items:center;animation:cdCo 1s steps(1) infinite}
+.cd-co i{display:block;width:calc(var(--dw)*.14);height:calc(var(--dw)*.14);background:#ff2b2b;box-shadow:0 0 calc(var(--dw)*.2) rgba(255,20,20,.9)}
+@keyframes cdCo{0%{opacity:1}55%{opacity:.12}}
+@keyframes cdBreath{0%,100%{opacity:.72}50%{opacity:1}}
+@keyframes cdBeat{0%,100%{transform:skewX(-5deg) scale(1)}10%{transform:skewX(-5deg) scale(1.035)}24%{transform:skewX(-5deg) scale(1)}34%{transform:skewX(-5deg) scale(1.02)}}
+@keyframes cdJit{0%{transform:translate(0,0)}25%{transform:translate(-1.5px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(1.5px,.5px)}100%{transform:translate(0,0)}}
+@keyframes cdFl{0%{opacity:.7}100%{opacity:0}}
+@keyframes cdZ{0%,49%{opacity:1}50%,100%{opacity:0}}
+.cdov.st1 .cd-clock,.cdc.st1 .cd-clock{animation:cdBreath 4s ease-in-out infinite}
+.cdov.st2 .cd-clock,.cdc.st2 .cd-clock{animation:cdBeat 1s ease-out infinite}
+.cdov.st3 .cd-clock,.cdc.st3 .cd-clock{animation:cdBeat .8s ease-out infinite}
+.cdov.st4 .cd-clock,.cdc.st4 .cd-clock{animation:cdBeat .65s ease-out infinite}
+.cdov.st5 .cd-clock,.cdc.st5 .cd-clock{animation:cdBeat .5s ease-out infinite}
+.cdov.st3 .cd-main{animation:cdJit .9s steps(2) infinite}
+.cdov.st4 .cd-main{animation:cdJit .5s steps(2) infinite}
+.cdov.st5 .cd-main{animation:cdJit .22s steps(2) infinite}
+.cdov.st5 .cd-clock{--dw:clamp(34px,12.6vw,70px)}
+.cdov .cd-clock.gl{animation:none;transform:translateX(4px) skewX(-12deg);filter:hue-rotate(-14deg) brightness(1.4)}
+.cdov .cd-fl{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 48%,rgba(255,60,60,.8),rgba(190,0,0,.55) 70%)}
+.cdov .cd-fl.go{animation:cdFl .42s ease-out}
+.cdov .cd-x{display:none;position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;padding:7px 12px;background:rgba(0,0,0,.6);border:1px solid rgba(255,60,60,.6);color:#ff6a6a;font:500 11px var(--mono,monospace);letter-spacing:.12em;cursor:pointer;z-index:3}
+.cdov.pv .cd-x{display:block}
+.cdov .cd-zero{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;text-align:center}
+.cdov.zero2 .cd-zero{display:flex}
+.cdov.zero1 .cd-main{animation:none}
+.cdov.zero1 .cd-clock{animation:cdZ .5s steps(1) 3}
+.cdov .zt{font:700 clamp(34px,11vw,60px) var(--serif,'Noto Serif TC',serif);letter-spacing:.35em;text-indent:.35em;color:#ff2b2b;text-shadow:0 0 22px rgba(255,20,20,.7);animation:cdBreath 2.4s ease-in-out infinite}
+.cdov .zs{margin-top:14px;font-size:11px;letter-spacing:.5em;text-indent:.5em;color:rgba(255,80,80,.6)}
+.cdov .zh{margin-top:46px;font-size:10px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,80,80,.3);opacity:0;transition:opacity .6s}
+.cdov.zopen .zh{opacity:1}
+/* 左下角小倒數 */
+.cdc{--dw:11px;position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9000;padding:6px 9px 7px;background:#000;border:1px solid rgba(181,2,15,.75);
+  color:#ff2b2b;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
+.cdc.on{opacity:1;visibility:visible;transition:opacity .6s ease,visibility 0s}
+.cdc .cd-co i{width:2px;height:2px}
+.cdc .cdc-l{margin-bottom:4px;font-size:8px;letter-spacing:.3em;color:rgba(255,80,80,.65)}
+.cdc .cd-clock{justify-content:flex-start}
+.cdc.st3,.cdc.st4,.cdc.st5{animation:cdBdr 1s ease-in-out infinite}
+.cdc.st5{animation-duration:.5s}
+@keyframes cdBdr{0%,100%{box-shadow:0 0 0 rgba(255,20,20,0);border-color:rgba(181,2,15,.75)}50%{box-shadow:0 0 14px rgba(255,20,20,.75);border-color:#ff2b2b}}
+/* 管理員預覽選單 */
+.cdpv{position:fixed;inset:0;z-index:100030;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,2,2,.86)}
+.cdpv.open{display:flex}
+.cdpv .cdpv-b{width:100%;max-width:360px;max-height:86vh;overflow:auto;padding:22px 18px 16px;background:#0d0908;border:1px solid var(--line,#2b201d);border-top:2px solid var(--c-crit,#b5020f);color:var(--bone,#e6ddcf)}
+.cdpv .cdpv-b small{display:block;font-size:10px;letter-spacing:.2em;color:var(--c-crit,#b5020f);margin-bottom:6px}
+.cdpv .cdpv-b h3{margin:0 0 14px;font:700 19px var(--serif,serif)}
+.cdpv .cdpv-b p{margin:0 0 14px;font-size:12px;line-height:1.7;color:var(--bone-dim,#a89f92)}
+.cdpv .cdpv-b button{display:block;width:100%;margin-bottom:8px;padding:12px 12px;text-align:left;background:rgba(181,2,15,.14);border:1px solid var(--c-crit,#b5020f);color:var(--bone,#e6ddcf);font:500 13px var(--mono,monospace);letter-spacing:.04em;cursor:pointer}
+.cdpv .cdpv-b button.cdpv-c{background:none;border-color:var(--line,#2b201d);color:var(--bone-dim,#a89f92);text-align:center}
+@media (prefers-reduced-motion:reduce){.cdov .cd-main{animation:none!important}}
+</style>
+
+<div class="cdov" id="cdOv" aria-hidden="true">
+  <div class="cd-vig"></div><div class="cd-scan"></div>
+  <div class="cd-main">
+    <div class="cd-lab">清算倒數</div>
+    <div class="cd-sub">PURGE ⁄ T-MINUS</div>
+    <div class="cd-clock" id="cdBig"></div>
+    <div class="cd-dl" id="cdDl"></div>
+  </div>
+  <div class="cd-zero"><div class="zt">清算開始</div><div class="zs">PURGE INITIATED</div><div class="zh">點擊任意處關閉</div></div>
+  <div class="cd-fl" id="cdFl"></div>
+  <button type="button" class="cd-x" id="cdX">結束預覽 ×</button>
+</div>
+<div class="cdc" id="cdCor" aria-hidden="true"><div class="cdc-l">清算 PURGE</div><div class="cd-clock" id="cdSmall"></div></div>
+<div class="cdpv" id="cdPv"><div class="cdpv-b" id="cdPvB"></div></div>
+
+<script>
+(function(){
+  "use strict";
+  /* ★ 開關：false = 只有管理員看得到（先自己確認用）；確認沒問題後改成 true，全站都看得到 */
+  const CD_PUBLIC = false;
+
+  const HOUR = 3600000, WIN = 24 * HOUR, SEEN_KEY = "cd_seen_v1", SPLASH_MS = 5000;
+  const $ = id => document.getElementById(id);
+  const ov = $("cdOv"), cor = $("cdCor"), big = $("cdBig"), small = $("cdSmall"), fl = $("cdFl"), dl = $("cdDl");
+  if(!ov || !cor) return;
+
+  /* ---------- 七段顯示器 ---------- */
+  const SEG = ["10,6 14,2 46,2 50,6 46,10 14,10","52,8 56,12 56,44 52,48 48,44 48,12","52,52 56,56 56,88 52,92 48,88 48,56",
+               "10,94 14,90 46,90 50,94 46,98 14,98","8,52 12,56 12,88 8,92 4,88 4,56","8,8 12,12 12,44 8,48 4,44 4,12","10,50 14,46 46,46 50,50 46,54 14,54"];
+  const MAP = ["abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg"];
+  function mkClock(el){
+    let h = "";
+    for(let k = 0; k < 8; k++){
+      if(k === 2 || k === 5) h += '<span class="cd-co"><i></i><i></i></span>';
+      else h += '<svg class="cd-d" viewBox="0 0 60 100">' + SEG.map((p, i) => '<polygon class="s" data-i="' + i + '" points="' + p + '"/>').join("") + '</svg>';
+    }
+    el.innerHTML = h;
+    return {el: el, ds: Array.from(el.querySelectorAll(".cd-d")), last: [-1,-1,-1,-1,-1,-1]};
+  }
+  function setClock(c, vals){
+    for(let k = 0; k < 6; k++){
+      if(c.last[k] === vals[k]) continue;
+      c.last[k] = vals[k];
+      const on = MAP[vals[k]];
+      c.ds[k].querySelectorAll(".s").forEach(p => p.classList.toggle("on", on.indexOf("abcdefg"[+p.dataset.i]) > -1));
+    }
+  }
+  const cBig = mkClock(big), cSmall = mkClock(small);
+  function dropout(c){   // 數字缺幾段又恢復（失控階段）
+    const lit = Array.from(c.el.querySelectorAll(".s.on"));
+    if(!lit.length) return;
+    const pick = [lit[Math.floor(Math.random() * lit.length)]];
+    if(Math.random() < .5) pick.push(lit[Math.floor(Math.random() * lit.length)]);
+    pick.forEach(p => p.classList.add("off"));
+    setTimeout(() => pick.forEach(p => p.classList.remove("off")), 90 + Math.random() * 120);
+  }
+
+  /* ---------- 時間（用 Firebase 伺服器時間校正，沒有就用手機時間） ---------- */
+  let off = 0, offOk = false;
+  function tryOff(){
+    if(offOk) return;
+    try{
+      const db = (typeof kpiDb === "function") ? kpiDb() : null;
+      if(db){ db.ref(".info/serverTimeOffset").on("value", s => { const v = Number(s.val()); if(isFinite(v)){ off = v; offOk = true; } }); }
+    }catch(e){}
+  }
+  const nowMs = () => Date.now() + off;
+  function realTarget(){
+    try{ for(let i = 1; i <= KPI_N; i++){ const e = kpiRange(i).e + 60000; if(e > nowMs()) return e; } }catch(e){}
+    return 0;
+  }
+  const canSee = () => CD_PUBLIC || !!(window.Auth && Auth.isAdmin);
+
+  /* ---------- 狀態 ---------- */
+  let pv = null;            // 預覽：{t0, rem0, auto, mode, cEnd}
+  let splashed = false, splashOn = false;   // 這次開網頁是否已出過 5 秒開場
+  let lastSec = -1, lastTarget = 0, lastRem = Infinity, prevRem = Infinity;
+  let zs = 0, zOpen = false, zTimers = [];
+
+  const stageOf = r => r > 21600000 ? 0 : r > 3600000 ? 1 : r > 600000 ? 2 : r > 60000 ? 3 : r > 10000 ? 4 : 5;
+  function setStage(el, st){ for(let k = 0; k <= 5; k++) el.classList.toggle("st" + k, k === st); }
+  function flash(){ fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go"); }
+  function hourlyOk(){ try{ const t = Number(localStorage.getItem(SEEN_KEY) || 0); return !(t && Date.now() >= t && Date.now() - t < HOUR); }catch(e){ return true; } }
+  function markSeen(){ try{ localStorage.setItem(SEEN_KEY, String(Date.now())); }catch(e){} }
+
+  function showFull(){ ov.classList.add("on"); ov.setAttribute("aria-hidden", "false"); }
+  function hideFull(){ ov.classList.remove("on"); ov.setAttribute("aria-hidden", "true"); }
+
+  function startSplash(){
+    splashed = true; splashOn = true; markSeen(); showFull();
+    setTimeout(() => { splashOn = false; if(!zs && lastRem > 60000 && !pv) hideFull(); }, SPLASH_MS);
+  }
+
+  function runZero(){
+    if(zs) return;
+    zs = 1; zOpen = false; showFull();
+    ov.classList.remove("zero2", "zopen"); ov.classList.add("zero1");
+    setClock(cBig, [0,0,0,0,0,0]);
+    zTimers = [
+      setTimeout(() => { ov.classList.add("zero2"); }, 1600),
+      setTimeout(() => { zOpen = true; ov.classList.add("zopen"); }, 3200)
+    ];
+  }
+  function closeZero(){
+    zTimers.forEach(clearTimeout); zTimers = [];
+    zs = 0; zOpen = false;
+    ov.classList.remove("zero1", "zero2", "zopen");
+    if(pv){ endPreview(); } else hideFull();
+  }
+
+  ov.addEventListener("click", e => {
+    if(e.target && e.target.id === "cdX"){ endPreview(); return; }
+    if(zs){ if(zOpen) closeZero(); return; }
+    if(pv && pv.mode === "full" && lastRem > 60000){ pv.mode = "corner"; pv.cEnd = Date.now() + 20000; }   // 預覽：點一下縮到左下角
+  });
+
+  /* ---------- 每 200ms 一次 ---------- */
+  function tick(){
+    tryOff();
+    let rem, target = 0, real = !pv;
+    if(pv){
+      rem = pv.rem0 - (Date.now() - pv.t0);
+      if(pv.auto && pv.mode === "full" && Date.now() - pv.t0 >= SPLASH_MS && rem > 60000){ pv.mode = "corner"; pv.cEnd = Date.now() + 20000; }
+      if(pv.mode === "corner" && Date.now() > pv.cEnd){ endPreview(); return; }
+    }else{
+      if(!canSee()){ hideFull(); cor.classList.remove("on"); lastTarget = 0; lastRem = Infinity; return; }
+      target = realTarget();
+      rem = target ? target - nowMs() : Infinity;
+      // 剛剛跨過截止點（目標已經換到下一期）→ 歸零演出
+      if(lastTarget && target !== lastTarget && lastRem < 8000 && !zs){ runZero(); }
+      lastTarget = target;
+    }
+    prevRem = lastRem; lastRem = rem;
+    if(pv && !zs && prevRem > 0 && rem <= 0){ runZero(); }
+
+    const inWin = rem > 0 && rem <= WIN;
+    const st = stageOf(Math.max(rem, 0));
+    const sec = Math.max(0, Math.ceil(rem / 1000));
+
+    if(inWin && !zs){
+      const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+      const vals = [Math.floor(h / 10), h % 10, Math.floor(m / 10), m % 10, Math.floor(s / 10), s % 10];
+      setClock(cBig, vals); setClock(cSmall, vals);
+      setStage(ov, st); setStage(cor, st);
+      if(real && target) dl.textContent = "KPI 截止　" + kpiFmt(target) + " 00:00";
+      else dl.textContent = "預覽中";
+
+      // 全屏規則
+      let full;
+      if(pv){ full = pv.mode === "full"; ov.classList.add("pv"); }
+      else{
+        ov.classList.remove("pv");
+        if(rem <= 60000) full = true;                       // 最後 60 秒：強制全屏
+        else{
+          if(!splashed && !splashOn && hourlyOk()) startSplash();
+          full = splashOn;
+        }
+      }
+      if(full) showFull(); else hideFull();
+      cor.classList.toggle("on", !full);
+
+      // 每一秒的效果
+      if(sec !== lastSec){
+        lastSec = sec;
+        const fs = full;
+        if(fs){
+          if(st >= 2 && Math.random() < .14){ big.classList.add("gl"); setTimeout(() => big.classList.remove("gl"), 180); }
+          if(st === 3 && Math.random() < .4) dropout(cBig);
+          if(st === 4 && Math.random() < .6) dropout(cBig);
+          if(st === 4 && sec % 10 === 0) flash();
+          if(st === 5){ flash(); try{ navigator.vibrate && navigator.vibrate(70); }catch(e){} }
+        }
+        if(st >= 3 && Math.random() < .35) dropout(cSmall);
+      }
+    }else if(!zs){
+      if(!pv){ hideFull(); }
+      cor.classList.remove("on");
+      if(!inWin) lastSec = -1;
+    }else{
+      cor.classList.remove("on");
+    }
+  }
+  setInterval(tick, 200);
+
+  /* ---------- 管理員預覽 ---------- */
+  function endPreview(){
+    pv = null; zs = 0; zOpen = false;
+    zTimers.forEach(clearTimeout); zTimers = [];
+    ov.classList.remove("pv", "zero1", "zero2", "zopen");
+    hideFull(); cor.classList.remove("on");
+    lastRem = Infinity; lastSec = -1;
+  }
+  function startPreview(secs, auto){
+    closePv();
+    endPreview();
+    pv = {t0: Date.now(), rem0: secs * 1000, auto: !!auto, mode: "full", cEnd: 0};
+    lastRem = secs * 1000; prevRem = lastRem;
+    tick();
+  }
+  function closePv(){ $("cdPv").classList.remove("open"); }
+  window.cdPreview = function(){
+    if(!(window.Auth && Auth.isAdmin)){ alert("只有管理員可以預覽清算倒數"); return; }
+    const opts = [
+      ["模擬真實進站（1 小時前：5 秒全屏 → 左下角）", 3600, true],
+      ["24 小時前（剛開始 24:00:00）", 86400],
+      ["6 小時前", 21600],
+      ["1 小時前（心跳）", 3600],
+      ["10 分鐘前（失控）", 600],
+      ["最後 60 秒（強制全屏，一路跑到歸零）", 60],
+      ["最後 10 秒", 10],
+      ["歸零演出（3 秒後歸零）", 3]
+    ];
+    $("cdPvB").innerHTML = '<small>管理員模式</small><h3>預覽清算倒數</h3>' +
+      '<p>這是假時間預覽，不會寫入「一小時內看過」的紀錄，也不會讓其他人看到。全屏時點一下可縮到左下角；右上角可隨時結束預覽。</p>' +
+      opts.map((o, i) => '<button type="button" data-i="' + i + '">' + o[0] + '</button>').join("") +
+      '<button type="button" class="cdpv-c" data-i="x">關閉</button>';
+    $("cdPvB").onclick = e => {
+      const b = e.target.closest("button"); if(!b) return;
+      if(b.dataset.i === "x"){ closePv(); return; }
+      const o = opts[+b.dataset.i]; startPreview(o[1], o[2]);
+    };
+    $("cdPv").classList.add("open");
+  };
+  window.__cdTick = tick;   // 除錯用
+})();
+</script>
+<!-- ===================== /清算倒數 ===================== -->
+
 </body>
 </html>
