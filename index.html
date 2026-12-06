@@ -8826,26 +8826,12 @@ function handleRosterSearch(query){
         '<div class="search-item" onclick="jumpToSubject(\'' + s.id + '\')"><span>' + escapeHTML(s.name) + '</span><span class="sid">' + s.id + '</span></div>'
       ).join("");
 
-  // 彩蛋：完整打出「信標-Beacon」的名字（信標／Beacon／信標Beacon，有沒有 - 都算）才會多長出一個紅字版本
-  const beacon = subjects.find(s => s.id === "005");
-  if(beacon){
-    const norm = t => t.replace(/[-\s]/g, "").toLowerCase();
-    const full = norm(beacon.name);
-    const parts = beacon.name.split("-").map(norm).filter(Boolean);
-    if(norm(q) === full || parts.includes(norm(q))){
-      html += '<div class="search-item search-item-haunt" onclick="window.__triggerHaunt()"><span>' + escapeHTML(beacon.name) + '</span><span class="sid">' + beacon.id + '</span></div>';
-    }
-  }
-
   // 彩蛋：必須完整打「000」（0、00 都不算）才會多出一筆
   if(q === "000"){
     html += '<div class="search-item search-item-haunt" onclick="window.__openSanFromSearch()"><span>000</span></div>';
   }
 
-  // 彩蛋：完整打出「赫斯提亞」才會多出一筆
-  if(q === "赫斯提亞"){
-    html += '<div class="search-item search-item-haunt" onclick="window.__openHestiaFromSearch()"><span>赫斯提亞</span></div>';
-  }
+  // （已拿掉）搜尋「赫斯提亞」多出紅字選項的彩蛋；__openHestiaFromSearch 與彩蛋畫面程式保留，之後要恢復把上面那段加回來即可
 
   dropdown.innerHTML = html;
   dropdown.classList.add("show");
@@ -10149,7 +10135,10 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
         次數 0 的不列入；同次數並列、下一名空缺；角卡編輯或撤銷後會自動跟著變。          */
 (function(){
   // 成就榜目前是測試用資料（全部「小明」），正式使用時換掉或清空就好
-  const WEEK_N = 8;
+  const WEEK_N = 11;   // 編號 1~8＝WEEK1~8，9＝11 月榜，10＝12 月榜，11＝總排行（資料庫 key 仍是 w1~w11）
+  const PERIOD_ORDER = [0, 1, 2, 3, 8, 4, 5, 6, 7, 9, 10];   // 下拉選單的顯示順序：WEEK4 後接 11 月，WEEK8 後接 12 月和總排行
+  const pLabel = id => id < 8 ? "WEEK" + (id + 1) : id === 8 ? "11月排行" : id === 9 ? "12月排行" : "總排行";
+  const pAlias = id => id < 8 ? ["week" + (id + 1)] : id === 8 ? ["11月", "十一月", "november", "nov", "month11"] : id === 9 ? ["12月", "十二月", "december", "dec", "month12"] : ["總排行", "總排", "total", "overall"];
   // 積分資料由管理員上傳表格後存在資料庫（leaderboard/score），這裡只是本機快取：每週是 [{r:名次, n:名字, s:分數}]
   const SCORE_WEEKS = Array.from({length: WEEK_N}, () => []);
   let curWeek = 0, menuOpen = false, userPicked = false, lbCurrent = 1;
@@ -10188,7 +10177,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     const SCORE_ROWS = SCORE_WEEKS[curWeek] || [];
     const nScore = Math.max(SCORE_MAX, SCORE_ROWS.length);
     let menu = "";
-    for(let w = 0; w < WEEK_N; w++) menu += '<button type="button" data-week="' + w + '"' + (w === curWeek ? ' class="on"' : '') + '>WEEK' + (w + 1) + '</button>';
+    PERIOD_ORDER.forEach(function(w){ menu += '<button type="button" data-week="' + w + '"' + (w === curWeek ? ' class="on"' : '') + '>' + pLabel(w) + '</button>'; });
     for(let i = 0; i < nScore; i++){
       const r = SCORE_ROWS[i] || {};
       const rank = r.r != null ? r.r : i + 1;
@@ -10217,7 +10206,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     const aBlocks = aList.join(dash);
     box.classList.toggle("lb-adminmode", adminNow());
     box.innerHTML =
-      '<div class="lb-block"><div class="lb-title"><div class="lb-eyebrow">01 ⁄ SCORE</div><h3>積分排行</h3></div><div class="lb-ctrl"><div class="lb-week' + (menuOpen ? ' open' : '') + '"><button type="button" class="lb-week-btn" data-weekbtn="1">WEEK' + (curWeek + 1) + ' <i>▼</i></button><div class="lb-week-menu">' + menu + '</div></div></div>' +
+      '<div class="lb-block"><div class="lb-title"><div class="lb-eyebrow">01 ⁄ SCORE</div><h3>積分排行</h3></div><div class="lb-ctrl"><div class="lb-week' + (menuOpen ? ' open' : '') + '"><button type="button" class="lb-week-btn" data-weekbtn="1">' + pLabel(curWeek) + ' <i>▼</i></button><div class="lb-week-menu">' + menu + '</div></div></div>' +
         '<table class="lb-table lb-score"><colgroup><col class="c-rank"><col><col class="c-num"></colgroup>' +
         '<thead><tr><th>名次</th><th>名字</th><th>分數</th></tr></thead><tbody>' + sRows + '</tbody></table></div>' + dash +
       aBlocks;
@@ -10254,35 +10243,36 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 
   /* ---------- 管理員：上傳排行 ---------- */
   let ov = null, parsed = null;
-  const weekOpts = sel => Array.from({length: WEEK_N}, (_, w) => '<option value="' + (w + 1) + '"' + (sel === w + 1 ? ' selected' : '') + '>WEEK' + (w + 1) + '</option>').join("");
+  const weekOpts = sel => PERIOD_ORDER.map(w => '<option value="' + (w + 1) + '"' + (sel === w + 1 ? ' selected' : '') + '>' + pLabel(w) + '</option>').join("");
   function adminHTML(){
     return '<div class="modal-eyebrow">管理員模式</div>' +
       '<div class="modal-title">上傳排行</div>' +
-      '<div class="modal-note">選擇要上傳到哪一週，再選擇表格檔案。系統會讀取表格裡對應的工作表（例如 week2），用「實驗體名稱」和「總分」排名：同分並列、下一名空缺（三人並列第 1，下一個就是第 4 名）。</div>' +
+      '<div class="modal-note">選擇要上傳到哪一週（或 11 月／12 月／總排行），再選擇表格檔案。系統會讀取表格裡對應的工作表（例如 week2、11月、12月、總排行；只有一張工作表時就直接讀它），用「實驗體名稱」和「總分」排名：同分並列、下一名空缺（三人並列第 1，下一個就是第 4 名）。</div>' +
       '<select class="lb-sel" id="lbUpWeek">' + weekOpts(parsed ? parsed.week : lbCurrent) + '</select>' +
       '<input type="file" class="text-input" id="lbUpFile" accept=".xlsx,.xls,.csv" style="width:100%;margin-bottom:10px">' +
       '<div class="modal-note" id="lbUpMsg"></div>' +
       '<button class="confirm-btn" id="lbUpGo" disabled style="opacity:.4">確認上傳</button>' +
       '<hr class="lb-sep">' +
-      '<div class="modal-eyebrow">目前顯示週</div>' +
+      '<div class="modal-eyebrow">目前顯示榜單</div>' +
       '<div class="modal-note" id="lbUpInfo"></div>' +
       '<select class="lb-sel" id="lbCurWeek">' + weekOpts(lbCurrent) + '</select>' +
-      '<button class="confirm-btn" id="lbCurGo">設為目前顯示週</button>' +
+      '<button class="confirm-btn" id="lbCurGo">設為目前顯示榜單</button>' +
       '<button class="modify-btn" id="lbUpClose">關閉</button>';
   }
   function refreshAdmin(){
     if(!ov || !ov.classList.contains("open")) return;
     const info = ov.querySelector("#lbUpInfo");
-    if(info) info.textContent = "所有人打開排行榜時預設看這一週，要點 WEEK 按鈕才會切到其他週。目前設定：WEEK" + lbCurrent + "；已上傳：" + (uploaded.length ? uploaded.map(w => "WEEK" + w).join("、") : "（尚無）");
+    if(info) info.textContent = "所有人打開排行榜時預設看這一個榜，要點上方按鈕才會切到其他榜。目前設定：" + pLabel(lbCurrent - 1) + "；已上傳：" + (uploaded.length ? uploaded.map(w => pLabel(w - 1)).join("、") : "（尚無）");
     const sel = ov.querySelector("#lbCurWeek");
     if(sel && document.activeElement !== sel) sel.value = String(lbCurrent);
   }
   function parseWeekSheet(wb, wn){
     const norm = x => String(x).toLowerCase().replace(/\s+/g, "");
-    let sn = wb.SheetNames.find(n => norm(n) === "week" + wn);
+    const al = pAlias(wn - 1);
+    let sn = wb.SheetNames.find(n => al.indexOf(norm(n)) >= 0) || (wn > 8 ? wb.SheetNames.find(n => al.some(a => norm(n).indexOf(a) >= 0)) : null);
     if(!sn){
       if(wb.SheetNames.length === 1) sn = wb.SheetNames[0];
-      else throw new Error("找不到「week" + wn + "」工作表（表格裡的工作表名稱要叫 week" + wn + "）");
+      else throw new Error("找不到「" + (wn <= 8 ? "week" + wn : pLabel(wn - 1).replace("排行", "")) + "」工作表（表格裡的工作表名稱要叫 " + al[0] + "）");
     }
     const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, defval: null});
     let hr = -1, nc = -1, sc = -1;
@@ -10294,7 +10284,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
       r.forEach((c, ci) => { if(c != null && String(c).indexOf("總分") >= 0) cand.push(ci); });
       if(!cand.length) continue;
       hr = i; nc = ni;
-      sc = cand.find(ci => norm(r[ci]).indexOf("week" + wn) === 0);
+      sc = cand.find(ci => norm(r[ci]).indexOf(al[0]) === 0);
       if(sc == null) sc = cand[0];
       break;
     }
@@ -10344,7 +10334,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
           const res = parseWeekSheet(wb, wn);
           parsed = {week: wn, rows: res.rows};
           const head = res.rows.slice(0, 3).map(x => "NO." + x.r + " " + x.n + " " + x.s).join("、");
-          setMsg("讀取工作表「" + res.sheet + "」：共 " + res.total + " 筆，將上傳前 " + res.rows.length + " 筆到 WEEK" + wn + "。前三：" + head + (res.rows.length ? "" : ""));
+          setMsg("讀取工作表「" + res.sheet + "」：共 " + res.total + " 筆，將上傳前 " + res.rows.length + " 筆到 " + pLabel(wn - 1) + "。前三：" + head + (res.rows.length ? "" : ""));
           setGo(true);
         }catch(err){ setMsg("讀取失敗：" + (err.message || err), true); }
       };
@@ -10360,7 +10350,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
       const w = parsed.week, rows = parsed.rows;
       setGo(false); setMsg("上傳中…");
       ref.child("weeks/w" + w).set({rows: rows, ts: firebase.database.ServerValue.TIMESTAMP}).then(function(){
-        setMsg("已上傳到 WEEK" + w + "（" + rows.length + " 筆）。");
+        setMsg("已上傳到 " + pLabel(w - 1) + "（" + rows.length + " 筆）。");
         parsed = null; box.querySelector("#lbUpFile").value = "";
       }).catch(function(err){ setMsg("上傳失敗：" + (err.code || err.message || err), true); setGo(true); });
     });
@@ -10383,7 +10373,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     if(!rows.length) return null;
     let t = "#  ▎𝙍𝘼𝙉𝙆𝙄𝙉𝙂 𝘿𝘼𝙏𝘼\n" +
       "\u2800".repeat(17) + "\n" +
-      "# 血池肉林 𝙒𝙀𝙀𝙆 " + bd(curWeek + 1) + "\n" +
+      "# 血池肉林 " + (curWeek < 8 ? "𝙒𝙀𝙀𝙆 " + bd(curWeek + 1) : pLabel(curWeek)) + "\n" +
       " \n" +
       "-# \"[ 𝙸𝙽𝚂𝚃𝙸𝚃𝚄𝚃𝙸𝙾𝙽𝙰𝙻 𝚁𝙴𝙲𝙾𝚁𝙳 𝚂𝚈𝚂𝚃𝙴𝙼 ]\"\n" +
       "-# \"𝚁𝙰𝙽𝙺𝙸𝙽𝙶 𝙳𝙰𝚃𝙰 : 𝚄𝙿𝙳𝙰𝚃𝙴𝙳\"\"𝚂𝚃𝙰𝚃𝚄𝚂 : 𝙽𝙾𝚁𝙼𝙰𝙻\"\n\n" +
@@ -10425,9 +10415,8 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
   }
   function doExport(){
     const t = buildExport();
-    if(!t){ toast("這一週還沒有積分資料"); return; }
-    const wk = curWeek + 1;
-    const done = function(){ toast("已複製 WEEK" + wk + " 匯出格式"); };
+    if(!t){ toast("這個榜還沒有積分資料"); return; }
+    const done = function(){ toast("已複製 " + pLabel(curWeek) + " 匯出格式"); };
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(t).then(done, function(){ if(legacyCopy(t)) done(); else showCopyBox(t); });
     }else{
