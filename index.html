@@ -2572,6 +2572,13 @@
 .log-row.dead{background:#3a0306;border-left:3px solid var(--c-crit);border-radius:4px;padding:12px 14px}
 .log-row.dead .log-what{color:#f2b8b3}
 .log-row.dead .log-time{color:#c98d88}
+/* 彩蛋：資助者 H. 擊殺／致瘋別人的紀錄——滿滿的小眼睛 */
+.log-row.dead.h-eyes{background-color:#2a0004;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2234%22 height=%2220%22 viewBox=%220 0 34 20%22%3E%3Cg opacity=%221%22%3E%3Cpath d=%22M2 10 Q17 -2 32 10 Q17 22 2 10Z%22 fill=%22%2312000300%22 fill-opacity=%220%22 stroke=%22%23ff1f3d%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2217%22 cy=%2210%22 r=%224.6%22 fill=%22%23ff1f3d%22/%3E%3Cellipse cx=%2217%22 cy=%2210%22 rx=%221.5%22 ry=%223.6%22 fill=%22%23140003%22/%3E%3Ccircle cx=%2215.6%22 cy=%228.4%22 r=%221%22 fill=%22%23fff%22 fill-opacity=%22.85%22/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2222%22 height=%2213%22 viewBox=%220 0 34 20%22%3E%3Cg opacity=%220.75%22%3E%3Cpath d=%22M2 10 Q17 -2 32 10 Q17 22 2 10Z%22 fill=%22%2312000300%22 fill-opacity=%220%22 stroke=%22%23ff4a5e%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2217%22 cy=%2210%22 r=%224.6%22 fill=%22%23ff4a5e%22/%3E%3Cellipse cx=%2217%22 cy=%2210%22 rx=%221.5%22 ry=%223.6%22 fill=%22%23140003%22/%3E%3Ccircle cx=%2215.6%22 cy=%228.4%22 r=%221%22 fill=%22%23fff%22 fill-opacity=%22.85%22/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2246%22 height=%2227%22 viewBox=%220 0 34 20%22%3E%3Cg opacity=%220.9%22%3E%3Cpath d=%22M2 10 Q17 -2 32 10 Q17 22 2 10Z%22 fill=%22%2312000300%22 fill-opacity=%220%22 stroke=%22%23d60018%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2217%22 cy=%2210%22 r=%224.6%22 fill=%22%23d60018%22/%3E%3Cellipse cx=%2217%22 cy=%2210%22 rx=%221.5%22 ry=%223.6%22 fill=%22%23140003%22/%3E%3Ccircle cx=%2215.6%22 cy=%228.4%22 r=%221%22 fill=%22%23fff%22 fill-opacity=%22.85%22/%3E%3C/g%3E%3C/svg%3E");background-size:34px 20px,22px 13px,46px 27px;background-position:0 0,11px 7px,17px 3px;border-left-color:#ff1f3d;position:relative;box-shadow:inset 0 0 22px rgba(255,20,50,.35),0 0 10px rgba(255,20,50,.25);animation:hEyesDrift 14s linear infinite}
+.log-row.dead.h-eyes::before{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,rgba(20,0,3,.58),rgba(20,0,3,.32));pointer-events:none}
+.log-row.dead.h-eyes>*{position:relative}
+.log-row.dead.h-eyes .log-what{color:#ffe1dc;text-shadow:0 0 6px #000,0 0 12px #000,0 1px 2px #000}
+.log-row.dead.h-eyes .log-time{color:#ff9c96;text-shadow:0 0 6px #000,0 0 10px #000}
+@keyframes hEyesDrift{from{background-position:0 0,11px 7px,17px 3px}to{background-position:34px 20px,-11px 20px,63px 30px}}
 .log-row.mad{color:#e08a7d}
 .log-edit-btn{flex-shrink:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:var(--bone-dim);cursor:pointer;transition:color .2s ease,transform .2s ease}
 .log-edit-btn:hover{color:var(--bone);transform:translateY(-1px)}
@@ -4435,6 +4442,10 @@ const SharedStore = (function(){
     const draw = () => {
       const q = qEl.value.trim().toLowerCase(), g = gEl.value;
       out = rows.filter(e => e.k === "evt").map(fmt).filter(r => (!g || (g === "__item" ? /(使用|消耗)(繃帶|針筒)/.test(r.msg) : r.g === g)) && (!q || r.msg.toLowerCase().includes(q)));
+      // 彩蛋：搜尋欄完整打出「烏利烏利」→ 多出一筆烏利烏利被擊殺的紀錄（只在畫面上顯示，不存資料庫，也不能撤銷或刪除；時間固定 2026/11/08 22:59）
+      if(q === "烏利烏利" && (!g || g === "實驗體")){
+        out.unshift({k: "__ghost", t: fmt({ts: new Date("2026-11-08T22:59:00+08:00").getTime()}).t, g: "實驗體", msg: "「秩序維護單位——利維坦」擊殺「實驗體？？？——烏利烏利」。", dead: true, u: false, own: ""});
+      }
       const ACTOR_COLOR = {"資助者":"#8c84ce", "醫療清潔部隊":"#6ca6c9", "實驗體":"#c23c45"};
       const colorOf = txt =>
         txt.indexOf("資助者") > -1 ? ACTOR_COLOR["資助者"] :
@@ -4453,8 +4464,8 @@ const SharedStore = (function(){
         });
       };
       list.innerHTML = out.length ? out.map(r => {
-        const cls = r.dead ? " dead" : "";
-        const can = canAct(r.own);
+        const cls = r.dead ? " dead" + (/^「資助者——H\.」/.test(r.msg) ? " h-eyes" : "") : "";   // 彩蛋：資助者 H. 擊殺／致瘋別人
+        const can = r.k !== "__ghost" && canAct(r.own);
         const editing = can && r.k === editKey;
         return '<div class="log-row' + cls + '" data-k="' + esc(r.k) + '">' +
           '<div class="log-main"><div class="log-what">' + colorize(esc(r.msg), r.dead) + '</div><div class="log-time">' + esc(r.t) + '</div></div>' +
@@ -5830,14 +5841,10 @@ const subjects = [
   {id: "030", name: "蟹妮", hp: 3, san: 3},
   {id: "031", name: "柯洛", hp: 3, san: 3},
   {id: "032", name: "1", hp: 3, san: 3},
-  {id: "033", name: "嵐", hp: 3, san: 3},
   {id: "034", name: "楓希莫", hp: 3, san: 3},
   {id: "035", name: "烏伏子兔", hp: 3, san: 3},
   {id: "036", name: "含笑", hp: 3, san: 3},
-  {id: "037", name: "墨墨", hp: 3, san: 3},
   {id: "038", name: "歐陽倩由", hp: 3, san: 3},
-  {id: "039", name: "On", hp: 3, san: 3},
-  {id: "040", name: "穆", hp: 3, san: 3},
   {id: "041", name: "木馬", hp: 3, san: 3},
   {id: "042", name: "彼列", hp: 3, san: 3},
   {id: "043", name: "Raven", hp: 3, san: 3},
@@ -5864,7 +5871,7 @@ const subjects = [
 subjects.forEach(s => { s.statuses = []; s.bandages = 2; s.syringes = 2; s.saliva = 0; s.deathCount = 0; s.madCount = 0; s.avatarUrl = null; });
 
 const STORAGE_KEY = "bloodpool_subjects_v1";   // 同時是 Firebase 節點名稱、也是離線備援用的 localStorage key
-const RETIRED_IDS = new Set(["029","054"]);   // 已淘汰（天蠶蛾、時雨蝶）：不再出現，資料庫舊紀錄一律忽略，編號也不再分配給新角色
+const RETIRED_IDS = new Set(["029","054","033","037","039","040"]);   // 已淘汰（天蠶蛾、時雨蝶、嵐、墨墨、On、穆）：不再出現，資料庫舊紀錄一律忽略，編號也不再分配給新角色
 const CODE_IDS = new Set(subjects.map(s => s.id));   // 寫在程式裡的名冊：編號 / aliases 以程式為準
 const CODE_NAMES = {};                                 // 程式裡目前寫的名字；資料庫裡記著「改名當下程式的名字」，程式一改就以程式為準
 subjects.forEach(s => { CODE_NAMES[s.id] = s.name; });
@@ -6012,18 +6019,21 @@ function escapeHTML(str){
 const grid = document.getElementById("grid");
 const metaLine = document.getElementById("metaLine");
 let statusFilter = null;   // 點上方「良好／異常／瀕死／死亡／跑劇情」可只顯示該類，再點一次取消
-function setStatusFilter(k){ statusFilter = (statusFilter === k) ? null : k; renderGrid(); }
+function setStatusFilter(k){ ghostShown = false; statusFilter = (statusFilter === k) ? null : k; renderGrid(); }
 function syncLegend(){
   document.querySelectorAll("#expLegend .legend-btn").forEach(b => b.classList.toggle("active", b.dataset.f === statusFilter));
 }
 
+/* 彩蛋：搜尋欄完整打「烏利烏利」→ 紅字選項 → 點下去名冊只顯示這一張 HP 歸零的角卡（不進 subjects、不存資料庫，重新整理、點狀態篩選或搜尋別的實驗體就恢復） */
+const GHOST = {id: "???", name: "烏利烏利", hp: 0, san: 3, statuses: [], bandages: 0, syringes: 0, saliva: 0, deathCount: 0, madCount: 0, avatarUrl: null, ghost: true};
+let ghostShown = false;
 function renderGrid(){
   grid.innerHTML = "";
   const counts = {ok:0, warn:0, crit:0, dead:0};
+  subjects.forEach(s => { const c0 = classify(s.hp, s.san); counts[c0.dead ? "dead" : c0.cardClass]++; });
 
-  subjects.forEach(s => {
+  (ghostShown ? [GHOST] : subjects).forEach(s => {
     const c = classify(s.hp, s.san);
-    counts[c.dead ? "dead" : c.cardClass]++;
     if(statusFilter === "story"){ if(!s.storyAsk) return; } else if(statusFilter && (c.dead ? "dead" : c.cardClass) !== statusFilter) return;
 
     let noteHTML;
@@ -6059,6 +6069,10 @@ function renderGrid(){
       '<button class="edit-btn" onclick="openEditModal(\'' + s.id + '\')" title="編輯">' +
         '<svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19,19V12.31L21,10.31V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V5A2,2 0 0,1 5,3H13.69L11.69,5H5V19H19M21.7,7.35L18.65,4.3L20.07,2.88C20.46,2.5 21.09,2.5 21.48,2.88L23.12,4.5C23.5,4.91 23.5,5.54 23.12,5.93L21.7,7.35M19.94,8.06L10,18H7V15L16.94,5.06L19.94,8.06Z"/></svg>' +
       '</button>';
+    if(s.ghost){
+      const eb = card.querySelector(".edit-btn"); if(eb) eb.remove();
+      const av = card.querySelector(".avatar-shape"); if(av){ av.removeAttribute("onclick"); av.removeAttribute("title"); av.style.cursor = "default"; }
+    }
     card.addEventListener("click", e => {
       if(e.target.closest(".avatar-shape,.edit-btn,.link-tag")) return;
       window.__eggTap("exp-" + s.id, s.egg);
@@ -8833,9 +8847,40 @@ function handleRosterSearch(query){
 
   // （已拿掉）搜尋「赫斯提亞」多出紅字選項的彩蛋；__openHestiaFromSearch 與彩蛋畫面程式保留，之後要恢復把上面那段加回來即可
 
+  // 彩蛋：必須完整打出「烏利烏利」才會多出一筆
+  if(q === "烏利烏利"){
+    html += '<div class="search-item search-item-haunt" onclick="window.__openGhostFromSearch()"><span>烏利烏利</span></div>';
+  }
+
   dropdown.innerHTML = html;
   dropdown.classList.add("show");
 }
+
+let ghostKillT = null;
+function showGhostKill(){   // 跟「你的角色被擊殺」同樣的視窗，只是不寫進任何人的信箱
+  if(document.getElementById("ghostKillOv")) return;
+  const ov = document.createElement("div");
+  ov.id = "ghostKillOv"; ov.className = "modal-overlay open"; ov.style.zIndex = "100001";
+  ov.innerHTML = '<div class="modal-box"><div class="reveal-box kill" id="ghostKillBox">' +
+    '<div class="modal-eyebrow">通知</div>' +
+    '<div class="target-report killed"><div class="modal-title">☠ 烏利烏利已被擊殺</div>' +
+    '<div class="result-line" style="margin-bottom:8px">「秩序維護單位——利維坦」擊殺「實驗體？？？——烏利烏利」。</div></div>' +
+    '<button class="confirm-btn" id="ghostKillOk">確認</button></div></div>';
+  document.body.appendChild(ov);
+  const done = () => ov.remove();
+  ov.querySelector("#ghostKillOk").onclick = done;
+  ov.onclick = e => { if(e.target === ov) done(); };
+  try{ if(navigator.vibrate) navigator.vibrate([120, 60, 120]); }catch(_){}
+  requestAnimationFrame(() => setTimeout(() => { const bx = document.getElementById("ghostKillBox"); if(bx) bx.classList.add("show"); try{ if(typeof flashScreen === "function") flashScreen(); }catch(_){} }, 60));
+}
+window.__openGhostFromSearch = function(){
+  ghostShown = true;
+  statusFilter = null;
+  renderGrid();
+  jumpToSubject(GHOST.id);
+  clearTimeout(ghostKillT);
+  ghostKillT = setTimeout(showGhostKill, 3000);   // 點下去三秒後跳出擊殺提示
+};
 
 window.__openSanFromSearch = function(){
   const dd = document.getElementById("searchDropdown");
@@ -8862,6 +8907,7 @@ function jumpToSubject(id){
   }
   if(input) input.value = "";
 
+  if(ghostShown && id !== GHOST.id){ ghostShown = false; renderGrid(); }   // 搜尋別的實驗體：從彩蛋畫面回到完整名冊
   let card = document.getElementById("card-" + id);
   if(!card && statusFilter){ statusFilter = null; renderGrid(); card = document.getElementById("card-" + id); }
   if(card){
