@@ -184,11 +184,12 @@
 
   /* 問號彩蛋按鈕：放在資助者名冊最下面 */
   .ominous-btn{
+    position:absolute;left:50%;bottom:48px;transform:translateX(-50%);z-index:3;
     display:inline-flex;align-items:center;justify-content:center;
-    width:30px;height:30px;border-radius:50%;
-    background:transparent;border:1px solid rgba(140,132,206,.55);
-    color:#a9a6b8;font-family:'IBM Plex Mono',monospace;font-size:14px;line-height:1;
-    cursor:pointer;opacity:.75;animation:ominousPulse 3.2s ease-in-out infinite;
+    width:36px;height:36px;border-radius:50%;
+    background:rgba(140,132,206,.08);border:1px solid rgba(140,132,206,.8);
+    color:#d6d3ea;font-family:'IBM Plex Mono',monospace;font-size:16px;line-height:1;
+    cursor:pointer;opacity:.85;animation:ominousPulse 3.2s ease-in-out infinite;
     transition:background .25s ease,box-shadow .25s ease,color .25s ease;
   }
   .ominous-btn:hover{background:rgba(140,132,206,.18);color:#e4e2ea;box-shadow:0 0 12px rgba(140,132,206,.45)}
@@ -2717,7 +2718,7 @@
 .search-item-haunt{color:#e63946;font-weight:600}
 .search-item-haunt .sid{color:#e63946;opacity:.8}
 
-.haunt-overlay{position:fixed;top:-60px;left:-60px;right:-60px;bottom:-60px;z-index:10050;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#000;opacity:0;backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);transition:opacity .9s ease,backdrop-filter .9s ease;pointer-events:none}
+.haunt-overlay{position:fixed;top:-60px;left:-60px;right:-60px;bottom:-60px;z-index:100002;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#000;opacity:0;backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);transition:opacity .9s ease,backdrop-filter .9s ease;pointer-events:none}
 .haunt-overlay.show{opacity:1;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:hauntShake .18s linear infinite}
 .haunt-line{font-family:var(--serif);color:#ff1e2d;font-weight:800;font-size:clamp(30px,9vw,72px);line-height:1.04;letter-spacing:.01em;text-align:center;white-space:nowrap;text-shadow:0 0 22px rgba(255,20,30,.8),0 0 5px rgba(255,20,30,.95);opacity:0;transform:scale(.96);transition:opacity .45s ease,transform .45s ease}
 .haunt-overlay.leaving{animation:hauntShake .18s linear infinite}
@@ -3687,9 +3688,7 @@
 <div style="text-align:center;margin-top:56px;position:relative">
 <button class="observe-btn observe-btn-sponsor" id="masterBtn"><span class="dot"></span>總名冊</button>
 </div>
-<div style="text-align:center;margin-top:48px;position:relative">
 <button class="ominous-btn" id="ominousBtn" aria-label="？">?</button>
-</div>
 </section>
 <footer>
 <p>血池肉林 收容設施 ｜ 本報告僅供內部觀測使用</p>
@@ -4763,7 +4762,7 @@ const Auth=(function(){
     const block=(k,title)=>{ const a=grp(k); if(!a.length) return "";
       return '<div class="target-report killed"><div class="modal-title">'+title+(a.length>1?'（共 '+a.length+' 則）':'')+'</div>'
         +a.map(x=>'<div class="result-line" style="margin-bottom:8px">'+esc(x.msg).replace(/\n/g,"<br>")+'</div>').join("")+'</div>'; };
-    killOv.innerHTML='<div class="modal-box"><div class="reveal-box kill'+(killItems.some(x=>/^「資助者——H\.」/.test(String(x.msg||"")))?' h-eye':'')+'" id="killBox">'
+    killOv.innerHTML='<div class="modal-box"><div class="reveal-box kill" id="killBox">'
       +'<div class="modal-eyebrow">通知</div>'
       +block("kill","☠ 你的角色被擊殺")+block("mad","你的角色陷入瘋狂")
       +'<button class="confirm-btn" id="killOk">確認</button></div></div>';
@@ -4779,8 +4778,11 @@ const Auth=(function(){
   }
   function showKill(list){
     const have=new Set(killItems.map(x=>x.id));
-    list.forEach(x=>{ if(!have.has(x.id)) killItems.push(x); });
+    let newH=false;
+    list.forEach(x=>{ if(!have.has(x.id)){ killItems.push(x); if(/^「資助者——H\.」/.test(String(x.msg||""))) newH=true; } });
     if(!killItems.length) return;
+    // 被資助者 H. 擊殺／致瘋的人：只會看到 2D 眼睛畫面，不會看到滿滿眼睛的大視窗（那個只給 H. 本人）
+    if(newH){ try{ if(window.__triggerHaunt) window.__triggerHaunt("我會一直看著你",{eyes:true}); }catch(_){} }
     if(!killOv){ killOv=document.createElement("div"); killOv.className="modal-overlay open"; killOv.style.zIndex="100001"; document.body.appendChild(killOv); }
     drawKill();
     try{ if(navigator.vibrate) navigator.vibrate([120,60,120]); }catch(_){}
