@@ -3143,6 +3143,7 @@
   window.__triggerSan = function(){
     if(running) return;
     running = true;
+    try{ window.__sfx && window.__sfx.san(); }catch(e){}
     texts.innerHTML = "";
     ov.classList.remove("out");
     dark.classList.remove("go");
@@ -3260,16 +3261,19 @@
   }
 
   window.__openQuiz = function(){
+    try{ window.__sfx && window.__sfx.quizOpen(); }catch(e){}
     overlay.classList.add("show");
     renderQ1();
   };
 
   window.__quizYes = function(){
+    try{ window.__sfx && window.__sfx.quizClick(true); }catch(e){}
     box.innerHTML = '<div class="quiz-q">您符合本機構的收容標準。</div>';
     setTimeout(window.__quizFinish, 1800);
   };
 
   window.__quizNoQ1 = function(){
+    try{ window.__sfx && window.__sfx.quizClick(false); }catch(e){}
     box.innerHTML =
       '<div class="quiz-q">請問您是否希望離開此地？</div>' +
       '<button class="quiz-btn" onclick="window.__quizFinishEyes()">否</button>' +
@@ -3327,6 +3331,7 @@
   window.__triggerHaunt = function(text, opts){
     if(active) return;   // 4 秒倒數還沒結束，不能重新觸發，也不能被點掉
     active = true;
+    try{ if(window.__sfx){ if(opts && opts.eyes) window.__sfx.eyes(); else window.__sfx.haunt(); } }catch(e){}
     const phrase = text || "是你殺了赫斯提亞？";
     overlay.innerHTML = "";
     overlay.classList.toggle("eyes", !!(opts && opts.eyes));
@@ -11258,6 +11263,75 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     if(!row || e.target.closest("button,.log-edit-panel")) return;
     start();
   });
+})();
+</script>
+<script>
+/* 音效：全部是瀏覽器當場合成的（不下載任何音檔，不耗流量），只在彩蛋觸發的那幾秒才會執行 */
+(function(){
+  let ac = null, master = null;
+  function ctx(){
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null;
+    if(!ac){ ac = new AC(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); }
+    if(ac.state === "suspended") ac.resume();
+    return ac;
+  }
+  function tone(f0, f1, dur, type, vol, delay){
+    const a = ctx(); if(!a) return; const t = a.currentTime + (delay || 0);
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.08, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+  }
+  function noise(dur, vol, delay, hp, lp){
+    const a = ctx(); if(!a) return; const t = a.currentTime + (delay || 0);
+    const n = Math.max(1, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), g = a.createGain(), f1 = a.createBiquadFilter(), f2 = a.createBiquadFilter();
+    src.buffer = buf; f1.type = "highpass"; f1.frequency.value = hp || 200; f2.type = "lowpass"; f2.frequency.value = lp || 8000;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(f1); f1.connect(f2); f2.connect(g); g.connect(master); src.start(t);
+  }
+  const thump = (delay, vol) => { tone(70, 38, .28, "sine", vol || .9, delay); tone(110, 50, .18, "triangle", (vol || .9) * .4, delay); };
+  const sfx = {
+    // 000：SAN-1 一個一個冒出來，越來越快——滴答聲跟著加速，低頻嗡鳴一路往上，最後一聲悶響
+    san(){
+      const a = ctx(); if(!a) return;
+      const DUR = 4.4; let t = 0;
+      while(t < DUR){
+        const p = t / DUR;
+        noise(.03, .22 + .25 * p, t, 1500 + 2500 * p, 7000);
+        tone(900 + 1400 * p, 600 + 900 * p, .04, "square", .05, t);
+        t += .34 - .31 * Math.pow(p, .7);
+      }
+      tone(48, 190, DUR, "sawtooth", .12, 0);
+      tone(52, 200, DUR, "sine", .22, 0);
+      tone(1200, 3400, DUR, "sine", .03, 0);
+      thump(DUR, 1); noise(.7, .35, DUR, 60, 900);
+      tone(190, 40, .6, "sawtooth", .12, DUR);
+    },
+    // 問號按鈕：點開問卷時一聲低沉的警告
+    quizOpen(){ tone(90, 70, 1.1, "sawtooth", .12, 0); tone(95, 72, 1.1, "sine", .25, 0); noise(.5, .06, 0, 100, 700); thump(.05, .6); },
+    // 回答問題：「是」＝低沉下沉；「否」＝冰冷的滴聲
+    quizClick(yes){
+      if(yes){ tone(160, 40, .9, "sawtooth", .15, 0); thump(0, .9); noise(.5, .1, 0, 80, 900); }
+      else { tone(1400, 1400, .5, "sine", .08, 0); tone(1405, 1405, .5, "sine", .08, .02); thump(.35, .6); thump(.7, .5); }
+    },
+    // 「永遠留下來吧」：整面文字——低頻嗡鳴＋逼近的雜訊，結尾一聲重擊
+    haunt(){
+      tone(55, 110, 3.8, "sawtooth", .12, 0); tone(58, 116, 3.8, "sine", .25, 0);
+      for(let i = 0; i < 9; i++) noise(.4, .05 + i * .012, i * .42, 400 + i * 200, 3000 + i * 600);
+      for(let i = 0; i < 6; i++) tone(300 + Math.random() * 600, 100 + Math.random() * 200, .5, "sawtooth", .03, 1 + i * .45);
+      thump(3.8, 1); noise(.6, .3, 3.8, 60, 800);
+    },
+    // 「我會一直看著你」：滿屏的眼睛——心跳越來越快，高頻尖鳴
+    eyes(){
+      let t = 0, gap = .9; while(t < 3.9){ thump(t, .9); thump(t + .17, .55); t += gap; gap = Math.max(.34, gap * .85); }
+      tone(2400, 3200, 4, "sine", .022, 0);
+      noise(.15, .05, 2.6, 2500, 9000); noise(.2, .07, 3.4, 2500, 9000);
+      tone(60, 30, .9, "sine", .6, 3.8); noise(.5, .25, 3.8, 60, 700);
+    }
+  };
+  window.__sfx = sfx;
 })();
 </script>
 </body>
