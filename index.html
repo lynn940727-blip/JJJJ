@@ -11074,5 +11074,181 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 </script>
 <!-- ===================== /清算倒數 ===================== -->
 
+<style>
+/* 彩蛋：資助者 H. 的眼睛紀錄——點一下觸發亂碼與崩潰獨白 */
+.h-eyes{cursor:pointer}
+.hg-ov{position:fixed;inset:0;z-index:100000;background:#000;opacity:0;transition:opacity .35s ease;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+.hg-ov.on{opacity:1}
+.hg-ov.fade{transition:opacity 1s ease;opacity:0}
+.hg-layer{position:absolute;inset:0;overflow:hidden}
+.hg-ch{position:absolute;white-space:pre;line-height:1;font-weight:700;pointer-events:none;text-shadow:0 0 6px currentColor}
+.hg-hint{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;z-index:5;font:500 12px/1.4 var(--mono,monospace);letter-spacing:.2em;color:#ff7a86;text-shadow:0 0 6px #000,0 0 12px #000;opacity:.85;pointer-events:none;animation:hgBlink 1.6s ease-in-out infinite}
+@keyframes hgBlink{0%,100%{opacity:.35}50%{opacity:.95}}
+.hg-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(120,0,12,.28),rgba(0,0,0,0) 60%,rgba(0,0,0,.85));z-index:1}
+.hg-line{position:absolute;z-index:3;color:#ff1631;text-shadow:0 0 10px rgba(255,20,50,.85),0 0 2px #7a0010;pointer-events:none;animation:hgJit .22s steps(2) infinite}
+.hg-line .c{display:inline-block;opacity:0;animation:hgIn .25s steps(3) forwards}
+@keyframes hgIn{0%{opacity:0}30%{opacity:1}45%{opacity:.2}100%{opacity:1}}
+@keyframes hgJit{0%{transform:translate(var(--jx,0),var(--jy,0)) rotate(var(--r,0deg))}50%{transform:translate(calc(var(--jx,0px) * -1),calc(var(--jy,0px) * -1)) rotate(var(--r,0deg))}100%{transform:translate(0,0) rotate(var(--r,0deg))}}
+.hg-line.shake{animation-duration:.09s}
+.hg-eye{position:absolute;left:50%;top:44%;width:min(94vw,170vh);transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:2;pointer-events:none;filter:drop-shadow(0 0 28px rgba(255,10,40,.9))}
+.hg-eye.on{opacity:1;transform:translate(-50%,-50%) scale(1);transition:opacity .9s ease,transform 4s ease-out}
+.hg-eye .pu{transform-origin:50px 30px;animation:hgPup 1.3s ease-in-out infinite}
+@keyframes hgPup{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.55)}}
+.hg-ov.burst .hg-layer{animation:hgShake .08s steps(2) infinite}
+@keyframes hgShake{0%{transform:translate(-8px,5px) skewX(2deg)}50%{transform:translate(9px,-6px) skewX(-3deg)}100%{transform:translate(-5px,-4px)}}
+.hg-flash{position:absolute;inset:0;z-index:6;background:#ff1631;mix-blend-mode:screen;opacity:0;pointer-events:none}
+.hg-flash.go{animation:hgFl .12s steps(2) 6}
+@keyframes hgFl{0%{opacity:.85}50%{opacity:0}100%{opacity:.5}}
+</style>
+<script>
+(function(){
+  let active = false, timers = [], ov = null, glitchT = null, phase = 0, actx = null;
+  const T = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const BLOCKS = "█▓▒░▚▞▛▜▙▟■□▌▐▀▄#@%&§¤※$!?/\\|<>~^*+=ΩЖжЯΨΞ߷҉";
+  const CJK = "亂碼錯誤死殺血肉眼祂求救不要逃痛恨腐爛瘋狂囚籠門鎖罪夢醒哭笑裂碎蝕啃咬吞噬屍骸怨魘祟詛";
+  const FONTS = ["'Noto Serif TC',serif", "'Noto Sans TC',sans-serif", "'KaiTi','Kaiti TC','DFKai-SB','BiauKai',serif", "'Courier New',monospace", "'Microsoft JhengHei',sans-serif", "Georgia,serif", "Impact,'Arial Black',sans-serif", "'Comic Sans MS','Chalkboard SE',cursive"];
+  const REDS = ["#ff1631", "#ff2a3d", "#d3001c", "#ff4658", "#b30018", "#ff0a2a"];
+  const rch = () => Math.random() < .55 ? pick(BLOCKS.split("")) : pick(CJK.split(""));
+
+  function noise(ms, vol){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      if(!actx) actx = new AC();
+      if(actx.state === "suspended") actx.resume();
+      const n = Math.floor(actx.sampleRate * ms / 1000), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+      for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .3 ? 1 : .35);
+      const src = actx.createBufferSource(), g = actx.createGain();
+      src.buffer = buf; g.gain.value = vol || .12; src.connect(g); g.connect(actx.destination); src.start();
+    }catch(e){}
+  }
+  function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+  function spawnGarble(layer, n){
+    const W = innerWidth, H = innerHeight;
+    for(let i = 0; i < n; i++){
+      const s = document.createElement("span");
+      s.className = "hg-ch";
+      const len = 1 + Math.floor(Math.random() * 5);
+      let t = ""; for(let k = 0; k < len; k++) t += rch();
+      s.textContent = t;
+      const fs = rnd(11, 46);
+      s.style.cssText = "left:" + rnd(-20, W) + "px;top:" + rnd(-10, H) + "px;font-size:" + fs + "px;color:" + (Math.random() < .2 ? "#fff" : pick(REDS)) + ";font-family:" + pick(FONTS) + ";transform:rotate(" + rnd(-35, 35).toFixed(0) + "deg);opacity:" + rnd(.55, 1).toFixed(2);
+      layer.appendChild(s);
+    }
+    while(layer.childNodes.length > 1100) layer.removeChild(layer.firstChild);
+  }
+
+  function scribble(text, o){
+    // 一行一行寫出來，每個字大小、角度、字體、位置都略有不同，像精神崩潰的人寫的
+    const el = document.createElement("div");
+    el.className = "hg-line" + (o.shake ? " shake" : "");
+    const base = o.size;
+    el.style.cssText = "left:" + o.x + "%;top:" + o.y + "%;width:" + (o.w || 86) + "%;font-size:" + base + "px;line-height:1.35;text-align:" + (o.align || "left") +
+      ";--r:" + o.rot + "deg;--jx:" + rnd(1, 3).toFixed(1) + "px;--jy:" + rnd(1, 3).toFixed(1) + "px;font-family:" + (o.font || pick(FONTS)) + ";font-weight:" + (o.bold ? 800 : 500) + ";transform:rotate(" + o.rot + "deg)";
+    let html = "";
+    Array.from(text).forEach(function(ch, i){
+      const sc = rnd(.8, 1.35), rt = rnd(-9, 9), dy = rnd(-5, 5), ff = Math.random() < .18 ? ";font-family:" + pick(FONTS) : "", col = Math.random() < .12 ? ";color:#ff6a78" : (Math.random() < .08 ? ";color:#8a0012" : "");
+      html += '<span class="c" style="animation-delay:' + (i * (o.step || 55)) + 'ms;transform:translateY(' + dy.toFixed(1) + 'px) rotate(' + rt.toFixed(1) + 'deg) scale(' + sc.toFixed(2) + ')' + ff + col + '">' + (ch === " " ? "&nbsp;" : ch.replace("&", "&amp;").replace("<", "&lt;")) + '</span>';
+    });
+    el.innerHTML = html;
+    return el;
+  }
+
+  const EYE_SVG = '<svg class="hg-eye" id="hgEye" viewBox="0 0 100 60" fill="none"><defs><radialGradient id="hgI" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff5a68"/><stop offset=".55" stop-color="#ff1631"/><stop offset="1" stop-color="#6a0010"/></radialGradient><radialGradient id="hgS" cx="50%" cy="50%" r="60%"><stop offset=".5" stop-color="#2a0006"/><stop offset="1" stop-color="#0a0001"/></radialGradient></defs>' +
+    '<path d="M3 30 Q50 -8 97 30 Q50 68 3 30Z" fill="url(#hgS)" stroke="#ff1631" stroke-width="2" stroke-linejoin="round"/>' +
+    '<g stroke="#c3001a" stroke-width=".6" opacity=".8"><path d="M8 30 Q20 24 32 27"/><path d="M92 30 Q80 24 68 27"/><path d="M14 36 Q26 34 36 33"/><path d="M86 36 Q74 34 64 33"/><path d="M20 22 Q30 20 38 23"/><path d="M80 22 Q70 20 62 23"/></g>' +
+    '<circle cx="50" cy="30" r="17" fill="url(#hgI)" stroke="#ff4658" stroke-width=".8"/>' +
+    '<g stroke="#8a0012" stroke-width=".5" opacity=".7"><path d="M50 30 L36 24"/><path d="M50 30 L64 24"/><path d="M50 30 L35 34"/><path d="M50 30 L65 34"/><path d="M50 30 L50 15"/><path d="M50 30 L50 45"/></g>' +
+    '<ellipse class="pu" cx="50" cy="30" rx="6.5" ry="14" fill="#0b0002"/><circle cx="44" cy="22" r="2.4" fill="#fff" fill-opacity=".8"/></svg>';
+
+  function finish(){
+    clearTimeout(glitchT); timers.forEach(clearTimeout); timers = [];
+    if(!ov){ active = false; return; }
+    const o = ov; o.classList.add("fade"); o.classList.remove("on");
+    setTimeout(function(){ if(o.parentNode) o.parentNode.removeChild(o); if(ov === o){ ov = null; active = false; phase = 0; } }, 1050);
+  }
+
+  function start(){
+    if(active) return;
+    active = true; phase = 1;
+    ov = document.createElement("div");
+    ov.className = "hg-ov";
+    ov.innerHTML = '<div class="hg-layer" id="hgLayer"></div><div class="hg-vig"></div><div class="hg-flash" id="hgFlash"></div><div class="hg-hint" id="hgHint">（點一下就會結束……）</div>';
+    document.body.appendChild(ov);
+    requestAnimationFrame(function(){ ov.classList.add("on"); });
+    const layer = ov.querySelector("#hgLayer"), hint = ov.querySelector("#hgHint");
+    buzz([60, 40, 60]); noise(500, .06);
+
+    // 階段 1：亂碼，一開始慢慢冒，越來越快、擠滿整個畫面；沒人點就自己消失
+    const DUR = 5200, t0 = Date.now();
+    (function loop(){
+      if(phase !== 1) return;
+      const p = Math.min(1, (Date.now() - t0) / DUR);
+      spawnGarble(layer, 1 + Math.floor(Math.pow(p, 2.2) * 14));
+      if(p >= 1){
+        // 擠滿之後再停留一下就消失
+        phase = 9; hint.style.display = "none"; noise(350, .08);
+        T(finish, 900);
+        return;
+      }
+      glitchT = setTimeout(loop, 300 - 285 * Math.pow(p, 1.4));
+    })();
+    ov.addEventListener("click", function(){
+      if(phase === 1){ phase = 2; clearTimeout(glitchT); hint.style.display = "none"; story(layer); }
+      else if(phase === 3){ finish(); }
+    });
+  }
+
+  function story(layer){
+    // 階段 2：亂碼消失，滿滿的紅字
+    layer.innerHTML = "";
+    const flash = ov.querySelector("#hgFlash");
+    noise(260, .1); buzz([80, 30, 120]);
+    const add = el => layer.appendChild(el);
+    const sx = () => rnd(5, 30);
+    T(function(){ add(scribble("你知道祂嗎...？", {x: rnd(6, 18), y: 9, size: 34, rot: rnd(-6, 4), font: FONTS[2], step: 90})); }, 600);
+    T(function(){ add(scribble("不要走...", {x: rnd(40, 55), y: 24, size: 28, rot: rnd(-9, 9), font: FONTS[0], step: 160, w: 50})); }, 2100);
+    T(function(){ add(scribble("不要，不要——求求你，求求你，祂████", {x: rnd(5, 12), y: 38, size: 24, rot: rnd(-7, -2), font: FONTS[7], step: 60})); noise(180, .06); }, 3800);
+    T(function(){ add(scribble("我█不█實驗█████", {x: rnd(18, 34), y: 58, size: 30, rot: rnd(2, 8), font: FONTS[3], step: 110, bold: true})); }, 5800);
+    T(function(){ add(scribble("不要相信祂！不要相信祂！不要相信祂！", {x: 6, y: 72, w: 88, size: 36, rot: rnd(-4, 3), font: FONTS[6], step: 40, bold: true, shake: true})); noise(300, .1); buzz([100, 40, 100]); }, 7400);
+    // 劇烈亂碼
+    T(function(){
+      ov.classList.add("burst"); flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
+      layer.innerHTML = ""; noise(1100, .2); buzz([200, 50, 200, 50, 300]);
+      let n = 0; const id = setInterval(function(){ spawnGarble(layer, 40); if(++n > 12) clearInterval(id); }, 70); timers.push(id);
+    }, 10200);
+    // 大眼睛
+    T(function(){
+      ov.classList.remove("burst"); layer.innerHTML = "";
+      layer.insertAdjacentHTML("beforeend", EYE_SVG);
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ const e = layer.querySelector("#hgEye"); if(e) e.classList.add("on"); }); });
+      phase = 3;   // 眼睛出現後，可以點掉
+    }, 11400);
+    T(function(){
+      const el = scribble("祂一直...看著你妳旎擬█#@-——", {x: 4, y: 80, w: 92, size: 26, rot: rnd(-2, 2), font: FONTS[0], step: 120, align: "center", bold: true});
+      add(el);
+      // 後面那串字一直在壞掉
+      const cs = el.querySelectorAll(".c"), glyph = Array.from(cs).map(c => c.textContent);
+      const id = setInterval(function(){ const i = Math.floor(rnd(8, cs.length)); cs[i].textContent = Math.random() < .5 ? rch() : glyph[i]; }, 90); timers.push(id);
+    }, 12600);
+    T(function(){
+      flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
+      ov.classList.add("burst"); noise(1400, .22); buzz([300, 60, 300]);
+      layer.insertAdjacentHTML("beforeend", "");
+      add(scribble("錯誤——（雜音）", {x: 12, y: 8, w: 76, size: 30, rot: rnd(-3, 3), font: FONTS[3], step: 70, align: "center", bold: true, shake: true}));
+    }, 16200);
+    T(function(){ ov.classList.remove("burst"); }, 17800);
+    T(finish, 19000);
+  }
+
+  document.addEventListener("click", function(e){
+    const row = e.target.closest && e.target.closest("#logList .log-row.h-eyes");
+    if(!row || e.target.closest("button,.log-edit-panel")) return;
+    start();
+  });
+})();
+</script>
 </body>
 </html>
