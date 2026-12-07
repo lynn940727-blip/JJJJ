@@ -4864,6 +4864,14 @@ const Auth=(function(){
   }
   const localNick=()=>{ try{ return localStorage.getItem("bp_nick_"+(user&&user.uid))||""; }catch(e){ return ""; } };
   const cacheNick=v=>{ try{ if(user) localStorage.setItem("bp_nick_"+user.uid,v); }catch(e){} };
+  // 管理員身份：這台裝置記住上次的結果，一進站就先當管理員（只影響畫面；真正的權限由資料庫規則把關），資料庫回覆後再以真實結果為準
+  const localAdmin=()=>{ try{ return !!user&&localStorage.getItem("bp_adm_"+user.uid)==="1"; }catch(e){ return false; } };
+  const cacheAdmin=v=>{ try{ if(!user) return; if(v) localStorage.setItem("bp_adm_"+user.uid,"1"); else localStorage.removeItem("bp_adm_"+user.uid); }catch(e){} };
+  function refreshAdmin(){
+    if(!user) return Promise.resolve();
+    const uid=user.uid;
+    return db().ref("admins/"+uid).once("value").then(s=>{ if(!user||user.uid!==uid) return; admin=s.val()===true; cacheAdmin(admin); paint(); });
+  }
   const localFavs=()=>{ try{ return JSON.parse(localStorage.getItem("bp_favs_"+(user&&user.uid))||"[]"); }catch(e){ return []; } };
   function saveFavs(){
     if(!user) return;
@@ -4949,6 +4957,7 @@ const Auth=(function(){
   function load(){
     if(!user){ nick="";admin=false;favs=new Set();pend={};tutDone=null;if(pendRef){ try{ pendRef.off(); }catch(e){} pendRef=null; }watchInbox();loaded=true;paint();return Promise.resolve(); }
     loaded=false;
+    admin=localAdmin();   // 先用上次的結果，不用等資料庫
     const d=db();
     return Promise.all([
       d.ref("users/"+user.uid+"/favs").once("value").then(s=>{ const v=s.val(); favs=new Set(v?Object.keys(v):localFavs()); }).catch(()=>{ favs=new Set(localFavs()); }),
@@ -4956,13 +4965,13 @@ const Auth=(function(){
         // 資料庫沒有暱稱、只有這台裝置記著：規則要求資料庫有暱稱才能改別人的角色，否則一律 PERMISSION_DENIED → 自動補寫回去
         if(!dbNick && nick){ d.ref("users/"+user.uid).update({nick:nick}).catch(e=>console.warn("nick backfill failed",e)); }
       }).catch(e=>{ nick=localNick(); console.warn("nick read failed",e); }),
-      d.ref("admins/"+user.uid).once("value").then(s=>{ admin=s.val()===true;
+      d.ref("admins/"+user.uid).once("value").then(s=>{ admin=s.val()===true; cacheAdmin(admin);
         if(admin||!user||!user.email) return;
         const ik="adminInvites/"+String(user.email).toLowerCase().replace(/\./g,",");
         return d.ref(ik).once("value").then(v=>{ if(!v.exists()) return;
-          return d.ref("admins/"+user.uid).set(true).then(()=>{ admin=true; d.ref(ik).remove().catch(()=>{}); });
+          return d.ref("admins/"+user.uid).set(true).then(()=>{ admin=true; cacheAdmin(true); d.ref(ik).remove().catch(()=>{}); });
         }).catch(e=>console.warn("admin invite claim failed",e));
-      }).catch(()=>{admin=false;}),
+      }).catch(()=>{ admin=localAdmin(); setTimeout(()=>{ refreshAdmin().catch(()=>{}); },2500); }),   // 讀取失敗：沿用上次的結果，稍後自動再讀一次
       // 記下這個帳號的 Email（小寫），讓管理員能用 Email 找到「還沒有暱稱／角色」的人
       Promise.resolve().then(()=>{ const em=user&&user.email?String(user.email).toLowerCase():""; if(em) return d.ref("users/"+user.uid+"/email").set(em); }).catch(e=>console.warn("email save failed",e)),
       d.ref("claimRequests/"+user.uid).once("value").then(s=>{pend=s.val()||{};}).catch(()=>{pend={};}),
@@ -5401,12 +5410,17 @@ const Auth=(function(){
     markTutorialDone,
     favIds:()=>Array.from(favs), isFav:id=>favs.has(String(id)),
     get isAdmin(){return admin;},
+    refreshAdmin,
     onBack(){ if(!isOpen()) return false; if(view!=="home"&&nick){ view="home"; render(); } else hide(); return true; },
     uid:()=>user?user.uid:null, nick:()=>nick,
     myChars:()=>myChars().map(x=>({f:x.f,id:String(x.s.id),name:String(x.s.name||"")})),
     newOwner:()=>(user&&!admin)?user.uid:null,
     requireLogin(){ if(user&&nick) return true; openPanel(); return false; },
-    requireAdmin(){ if(!user){ openPanel(); return false; } if(!admin){ alert("需要管理員身份"); return false; } return true; },
+    requireAdmin(){
+      if(!authReady||(user&&!loaded&&!admin)){ alert("正在確認帳號身份，請稍等一兩秒再試。"); return false; }   // 還在確認身份：不要當成一般人
+      if(!user){ openPanel(); return false; }
+      if(!admin){ alert("需要管理員身份"); return false; }
+      return true; },
     canEdit(s){ if(!api.requireLogin()) return false;
       if(!api.tapOnTarget()) return false;   // 手指沒有真的按在頭像／編輯鍵上（例如 iOS 點卡片時重繪造成的誤觸）→ 直接忽略
       if(admin||(s&&s.owner===user.uid)) return true; alert("只有角色本人或管理員可以編輯"); return false; },
@@ -5680,7 +5694,9 @@ const Tutorial=(function(){
   return {start,get active(){return active;}};
 })();
 window.Tutorial=Tutorial;
-window.addEventListener("load",()=>Auth.init());
+(function(){ let started=false; const go=()=>{ if(started) return; started=true; Auth.init(); };   // 不用等整個網頁（圖片、字體）載完，DOM 一好就開始確認身份
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
+  window.addEventListener("load",go); })();
 window.addEventListener("load", () => SharedStore.mountLog());
 </script>
 
