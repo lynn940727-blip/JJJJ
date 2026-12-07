@@ -8917,7 +8917,7 @@ window.__openGhostFromSearch = function(){
   renderGrid();
   jumpToSubject(GHOST.id);
   clearTimeout(ghostKillT);
-  ghostKillT = setTimeout(showGhostKill, 3000);   // 點下去三秒後跳出擊殺提示
+  ghostKillT = setTimeout(showGhostKill, 2000);   // 點下去兩秒後跳出擊殺提示
 };
 
 window.__openSanFromSearch = function(){
@@ -11243,7 +11243,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     })();
     ov.addEventListener("click", function(){
       if(phase === 1){ phase = 2; clearTimeout(glitchT); hint.style.display = "none"; story(layer); }
-      else if(phase === 3){ finish(); }
+      // 眼睛出現之後（phase 3）點擊不會跳掉，要等演出自己結束
     });
   }
 
@@ -11280,7 +11280,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
       clearTimeout(glitchT);
       layer.insertAdjacentHTML("beforeend", EYE_SVG);
       requestAnimationFrame(function(){ requestAnimationFrame(function(){ const e = layer.querySelector("#hgEye"); if(e) e.classList.add("on"); }); });
-      phase = 3;   // 眼睛出現後，可以點掉
+      phase = 3;   // 眼睛出現後（點擊不會關掉，演出會自己結束）
     }, 8100);
     T(function(){
       const el = scribble("祂一直...看著你", {x: 4, y: 79, w: 92, size: Math.round(Math.max(26, Math.min(innerWidth * .92 / 8.5, innerHeight * .11))), rot: rnd(-2, 2), font: FONTS[0], step: 80, align: "center", bold: true});
