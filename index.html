@@ -11308,7 +11308,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
       flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
       ov.classList.add("burst"); noise(1400, .22); buzz([300, 60, 300]);
       layer.insertAdjacentHTML("beforeend", "");
-      add(scribble("錯誤——（雜音）", {x: 4, y: 8, w: 92, size: Math.round(Math.max(26, Math.min(innerWidth * .92 / 8.5, innerHeight * .11))), rot: rnd(-3, 3), font: FONTS[3], step: 60, align: "center", bold: true, shake: true}));
+      add(scribble("錯誤——", {x: 4, y: 8, w: 92, size: Math.round(Math.max(26, Math.min(innerWidth * .92 / 8.5, innerHeight * .11))), rot: rnd(-3, 3), font: FONTS[3], step: 60, align: "center", bold: true, shake: true}));
     }, 12800);
     T(function(){ ov.classList.remove("burst"); }, 14400);
     T(finish, 15600);
