@@ -6901,7 +6901,7 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       const st=document.createElement("style"); st.id="chenSuCss";
       const NOISE="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
       st.textContent=`
-#chenSuEgg{position:fixed;inset:0;z-index:100001;background:#000;overflow:hidden;font-family:"DFKai-SB","BiauKai","Kaiti TC","KaiTi",serif;color:#e6dcc2;opacity:0;transition:opacity 1.2s ease;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#chenSuEgg{position:fixed;inset:0;z-index:100001;background:#000;overflow:hidden;font-family:"DFKai-SB","BiauKai","Kaiti TC","KaiTi",serif;color:#e6dcc2;opacity:0;transition:opacity 1.2s ease;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-text-size-adjust:none;text-size-adjust:none}
 #chenSuEgg.on{opacity:1}
 #chenSuEgg button{appearance:none;-webkit-appearance:none;background:none;border:0;outline:0;margin:0;font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #chenSuEgg .cs-stage{position:absolute;inset:0;z-index:3}
@@ -6915,22 +6915,22 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
 #chenSuEgg .cs-grain{position:absolute;inset:-50%;z-index:6;pointer-events:none;opacity:.17;mix-blend-mode:overlay;background-image:${NOISE};animation:csGrain .7s steps(6) infinite}
 #chenSuEgg .cs-scan{position:absolute;inset:0;z-index:7;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}
 #chenSuEgg .cs-dark{position:absolute;inset:0;z-index:8;pointer-events:none;background:#000;opacity:0}
-#chenSuEgg .cs-title{font-size:clamp(24px,7vw,34px);letter-spacing:.1em;line-height:1.5;text-align:center;color:#c8101c;text-shadow:0 0 18px rgba(200,16,28,.65),2px 0 rgba(0,40,130,.35),-2px 0 rgba(255,60,60,.25);animation:csIn 2.4s ease .6s both,csFlick 5s steps(1,end) 3s infinite}
-#chenSuEgg .cs-go{display:block;width:auto;margin:48px auto 0;padding:11px 30px;font-size:clamp(17px,4.6vw,21px);letter-spacing:.4em;text-indent:.4em;text-align:center;color:#e6dcc2;border-top:1px solid rgba(200,16,28,.6)!important;border-bottom:1px solid rgba(200,16,28,.6)!important;text-shadow:0 0 14px rgba(0,0,0,.9);animation:csIn 2s ease 2.2s both}
+#chenSuEgg .cs-title{font-size:clamp(17px,4.8vw,23px);letter-spacing:.08em;line-height:1.6;text-wrap:balance;text-align:center;color:#c8101c;text-shadow:0 0 18px rgba(200,16,28,.65),2px 0 rgba(0,40,130,.35),-2px 0 rgba(255,60,60,.25);animation:csIn 2.4s ease .6s both,csFlick 5s steps(1,end) 3s infinite}
+#chenSuEgg .cs-go{display:block;width:auto;margin:34px auto 0;padding:8px 22px;font-size:clamp(14px,3.8vw,17px);letter-spacing:.3em;text-indent:.3em;text-align:center;color:#e6dcc2;border-top:1px solid rgba(200,16,28,.6)!important;border-bottom:1px solid rgba(200,16,28,.6)!important;text-shadow:0 0 14px rgba(0,0,0,.9);animation:csIn 2s ease 2.2s both}
 #chenSuEgg .cs-go:active,#chenSuEgg .cs-opt:active{color:#ff2d2d;background:rgba(150,0,10,.24);text-shadow:0 0 18px rgba(255,30,30,.85)}
 #chenSuEgg .cs-leave{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));padding:12px 0;font-size:13px;letter-spacing:.5em;text-indent:.5em;color:rgba(214,202,174,.32);animation:csIn 2s ease 3.5s both}
-#chenSuEgg .cs-text{font-size:clamp(20px,5.6vw,26px);line-height:2;letter-spacing:.07em;white-space:pre-wrap;text-align:left;color:#eadfc4;text-shadow:0 0 10px rgba(0,0,0,.95),0 0 24px rgba(160,0,10,.4)}
-#chenSuEgg .cs-ask{margin-top:38px;font-size:clamp(15px,4.2vw,18px);letter-spacing:.5em;text-indent:.5em;text-align:center;color:#a89c82;opacity:0;transition:opacity 1.4s ease}
-#chenSuEgg .cs-opts{display:flex;width:min(100%,260px);margin:14px auto 0;border-top:1px solid rgba(200,16,28,.6);border-bottom:1px solid rgba(200,16,28,.6);opacity:0;pointer-events:none;transition:opacity 1.4s ease}
+#chenSuEgg .cs-text{font-size:clamp(15px,4.2vw,19px);line-height:1.9;letter-spacing:.05em;white-space:pre-wrap;text-wrap:balance;text-align:left;color:#eadfc4;text-shadow:0 0 10px rgba(0,0,0,.95),0 0 24px rgba(160,0,10,.4)}
+#chenSuEgg .cs-ask{margin-top:30px;font-size:clamp(13px,3.5vw,15px);letter-spacing:.3em;text-indent:.3em;text-align:center;color:#a89c82;opacity:0;transition:opacity 1.4s ease}
+#chenSuEgg .cs-opts{display:flex;width:min(100%,190px);margin:12px auto 0;border-top:1px solid rgba(200,16,28,.6);border-bottom:1px solid rgba(200,16,28,.6);opacity:0;pointer-events:none;transition:opacity 1.4s ease}
 #chenSuEgg .cs-opts.on,#chenSuEgg .cs-ask.on{opacity:1}
 #chenSuEgg .cs-opts.on{pointer-events:auto}
-#chenSuEgg .cs-opt{flex:1;padding:10px 0;font-size:clamp(17px,4.8vw,21px);text-align:center;color:#eadfc4;text-shadow:0 0 14px rgba(0,0,0,.9)}
+#chenSuEgg .cs-opt{flex:1;padding:7px 0;font-size:clamp(14px,3.8vw,17px);text-align:center;color:#eadfc4;text-shadow:0 0 14px rgba(0,0,0,.9)}
 #chenSuEgg .cs-opt+.cs-opt{border-left:1px solid rgba(200,16,28,.6)!important}
 #chenSuEgg #chenNo{animation:csTrem .18s linear infinite}
 #chenSuEgg .cs-keys{text-align:center}
-#chenSuEgg .cs-key{font-size:clamp(24px,7.2vw,32px);line-height:1.75;letter-spacing:.1em;color:#ff2d2d;text-shadow:0 0 16px rgba(255,30,30,.65),2px 0 rgba(0,40,130,.35);text-wrap:balance;min-height:1.8em}
-#chenSuEgg .cs-key.last{font-size:clamp(21px,6vw,28px);color:#ff4a4a;margin-top:26px;text-shadow:0 0 24px rgba(255,40,40,.85),0 0 4px #000}
-#chenSuEgg .cs-hint{position:absolute;left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom));text-align:center;font-size:clamp(15px,4.2vw,19px);letter-spacing:.5em;text-indent:.5em;color:rgba(234,223,196,.75);opacity:0;transition:opacity 1.4s ease}
+#chenSuEgg .cs-key{font-size:clamp(18px,5.2vw,24px);line-height:1.75;letter-spacing:.1em;color:#ff2d2d;text-shadow:0 0 16px rgba(255,30,30,.65),2px 0 rgba(0,40,130,.35);text-wrap:balance;min-height:1.8em}
+#chenSuEgg .cs-key.last{font-size:clamp(16px,4.6vw,21px);color:#ff4a4a;margin-top:26px;text-shadow:0 0 24px rgba(255,40,40,.85),0 0 4px #000}
+#chenSuEgg .cs-hint{position:absolute;left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom));text-align:center;font-size:clamp(12px,3.3vw,14px);letter-spacing:.4em;text-indent:.4em;color:rgba(234,223,196,.75);opacity:0;transition:opacity 1.4s ease}
 #chenSuEgg .cs-hint.on{opacity:1;animation:csBlink 2.4s ease-in-out infinite alternate}
 @keyframes csIn{from{opacity:0}to{opacity:1}}
 @keyframes csj{from{transform:translate(0,0)}to{transform:translate(2px,-2px)}}
@@ -6969,7 +6969,75 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
         const dg=ac.createGain(); dg.gain.value=.11; lp.connect(dg); dg.connect(master);
         [48,49.4].forEach(f=>{ const o=ac.createOscillator(); o.type="sawtooth"; o.frequency.value=f; o.connect(lp); o.start(); });
         clearTimeout(sfxTimer); sfxTimer=setTimeout(ambient,3000);
+        decodeAll();
       }catch(_){ ac=null; }
+    }
+    // ---- 真人錄音：egg/心跳、egg/腳步、egg/呼吸（找得到就用，找不到自動退回合成音）----
+    // 想調整各錄音的大小聲，改這裡的數字（1 = 原音量）
+    const SV={"心跳":1,"腳步":1,"呼吸":1};
+    const SMP={}, SMP_RAW={}, SMP_EXT=[".mp3",".MP3",".wav",".m4a",".ogg"];
+    async function fetchSample(name){
+      for(const ext of SMP_EXT){
+        try{ const r=await fetch(encodeURI("egg/"+name+ext)); if(r.ok){ const b=await r.arrayBuffer(); if(b.byteLength>1000) return b; } }catch(_){}
+      }
+      return null;
+    }
+    function decodeAll(){
+      if(!ac) return;
+      Object.keys(SMP_RAW).forEach(n=>{
+        if(!SMP_RAW[n]||SMP[n]) return;
+        const raw=SMP_RAW[n]; SMP_RAW[n]=null;
+        try{
+          const pr=ac.decodeAudioData(raw.slice(0),b=>{ SMP[n]=b; },()=>{});
+          if(pr&&pr.then) pr.then(b=>{ SMP[n]=b; }).catch(()=>{});
+        }catch(_){}
+      });
+    }
+    ["心跳","腳步","呼吸"].forEach(n=>{ fetchSample(n).then(b=>{ if(b){ SMP_RAW[n]=b; decodeAll(); } }); });
+    function playSample(name,o){
+      o=o||{}; const b=SMP[name];
+      if(!ac||!master||!b) return null;
+      try{
+        const t=ac.currentTime, s=ac.createBufferSource(), g=ac.createGain(), rate=o.rate||1, v=(o.vol==null?1:o.vol);
+        s.buffer=b; s.playbackRate.value=rate;
+        let out=master;
+        if(o.pan!=null&&ac.createStereoPanner){ const pn=ac.createStereoPanner(); pn.pan.value=o.pan; pn.connect(master); out=pn; }
+        s.connect(g); g.connect(out);
+        let len=0;
+        if(o.loop){ s.loop=true; g.gain.value=0; s.start(t,rnd(0,b.duration)); }
+        else{
+          len=Math.min(o.max||1e9,b.duration/rate);
+          const fi=Math.min(.06,len/4), fo=Math.min(.6,len/3), vv=v*(SV[name]||1);
+          g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vv,t+fi);
+          g.gain.setValueAtTime(vv,t+len-fo); g.gain.linearRampToValueAtTime(0,t+len);
+          s.start(t); s.stop(t+len+.05);
+        }
+        return {s:s,g:g,len:len};
+      }catch(_){ return null; }
+    }
+    // 腳步聲：不重疊播放
+    let stepUntil=0;
+    function footsteps(v){
+      if(Date.now()<stepUntil) return;
+      const r=playSample("腳步",{vol:v,max:6,pan:rnd(-.8,.8)});
+      if(r){ stepUntil=Date.now()+r.len*1000+800; vib([30,90,30,90,30]); }
+    }
+    // 心跳與呼吸做成持續循環，依緊張程度調整大小聲與速度
+    let hbL=null, brL=null;
+    function sampleTick(){
+      if(!alive()||!running) return;
+      if(ac&&master){
+        const t=tension, now=ac.currentTime;
+        if(SMP["心跳"]){
+          if(!hbL) hbL=playSample("心跳",{loop:true});
+          if(hbL){ hbL.g.gain.setTargetAtTime((t>0&&!blk)?(.35+.65*t)*SV["心跳"]:0,now,.15); hbL.s.playbackRate.setTargetAtTime(.85+.55*t,now,.4); }
+        }
+        if(SMP["呼吸"]&&bLv>.08){
+          if(!brL) brL=playSample("呼吸",{loop:true});
+          if(brL){ brL.g.gain.setTargetAtTime(blk?0:(.25+.75*bLv)*SV["呼吸"],now,.2); brL.s.playbackRate.setTargetAtTime(.9+.25*bLv,now,.5); }
+        }
+      }
+      setTimeout(sampleTick,250);
     }
     // ---- 恐怖音效（全部即時合成）：呼吸、耳語、門軸吱嘎、敲擊、耳鳴。刻意壓低，不嚇人，只讓人覺得「房間裡有東西」----
     let nbuf=null;
@@ -6983,6 +7051,7 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
     }
     function breath(dur,v){
       if(!ac||!master) return;
+      if(SMP["呼吸"]){ playSample("呼吸",{vol:Math.min(1,v*1.8),max:dur}); return; }
       try{
         // 沙啞、帶氣音的短促喘息（不再是柔和的長音，避免聽起來像海浪）
         dur=Math.min(dur,1.3); v*=1.6;
@@ -7117,7 +7186,7 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
     }
     function breathLoop(){
       if(!alive()||!running) return;
-      if(ac&&master&&!blk) heavyBreath(bLv);
+      if(ac&&master&&!blk&&!SMP["呼吸"]) heavyBreath(bLv);
       bLv=Math.min(1,bLv+.045);
       bTimer=setTimeout(breathLoop,3000-1950*bLv);
     }
@@ -7127,7 +7196,8 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       const t=tension;
       if(ac&&!blk&&t>0){
         const r=Math.random();
-        if(r<.2){ whisper(rnd(.9,1.6),.3+.25*t); }
+        if(SMP["腳步"]&&r<.25){ footsteps(.55+.4*t); }
+        else if(r<.2){ whisper(rnd(.9,1.6),.3+.25*t); }
         else if(r<.4) creak(rnd(.9,1.8),.3+.3*t);
         else if(r<.62) whisper(rnd(.9,1.6),.3+.25*t);
         else if(r<.82){ knock(.45+.3*t); vib([22,70,22]); }
@@ -7150,7 +7220,7 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       if(!alive()||!running) return;
       const t=tension;
       if(t>0&&!blk){
-        thump(.5+.45*t,72,38); setTimeout(()=>thump(.3+.3*t,64,34),150-t*40);
+        if(!SMP["心跳"]){ thump(.5+.45*t,72,38); setTimeout(()=>thump(.3+.3*t,64,34),150-t*40); }
         anim(beatEl,[{opacity:0},{opacity:.3+.5*t,offset:.14},{opacity:.06,offset:.4},{opacity:.22+.4*t,offset:.55},{opacity:0}],{duration:540});
         if(!reduce&&t>.35&&navigator.vibrate){ try{ navigator.vibrate([28,100,18]); }catch(_){} }
       }
@@ -7312,7 +7382,7 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
     }
     // 2. 信封表面＋「是否打開」
     async function surface(){
-      scene('<div class="cs-text" id="csT"></div><div class="cs-ask" id="csAsk">是　否　打　開</div>'
+      scene('<div class="cs-text" id="csT"></div><div class="cs-ask" id="csAsk">是否打開？</div>'
         +'<div class="cs-opts" id="csOp"><button type="button" class="cs-opt" id="chenYes">是</button><button type="button" class="cs-opt" id="chenNo">否</button></div>');
       Q("#chenYes").onclick=()=>{ if(busy) return; busy=true; letter(); };
       Q("#chenNo").onclick=()=>{ if(busy) return; busy=true; noChoice(); };
@@ -7321,14 +7391,14 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       await sleep(2600); tension=.45;
       if(!alive()) return;
       Q("#csAsk").classList.add("on"); Q("#csOp").classList.add("on");
-      creak(1.2,.4); vib([20,80,20]);
+      creak(1.2,.4); vib([20,80,20]); footsteps(.6);
     }
     // 1. 一封未被寄出的信
     scene('<div class="cs-title">【一封未被寄出的信】</div><button type="button" class="cs-go" id="csGo">拿起信封</button><button type="button" class="cs-leave" id="csLv">離　開</button>');
     Q("#csLv").onclick=()=>close(false);
     Q("#csGo").onclick=()=>{
       if(busy) return; busy=true;
-      audioOn(); tension=.15; heartbeat(); fx(); vib(30); bLv=.05; bTimer=setTimeout(breathLoop,1800);
+      audioOn(); tension=.15; heartbeat(); sampleTick(); fx(); vib(30); bLv=.05; bTimer=setTimeout(breathLoop,1800);
       anim(zoom,[{transform:"scale(1)"},{transform:"scale(1.14)"}],{duration:70000,fill:"forwards",easing:"linear"});
       try{ if(typeof flashScreen==="function") flashScreen(); }catch(_){}
       busy=false; surface();
