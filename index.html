@@ -2792,6 +2792,7 @@
 .uli-hint.show{opacity:.34}
 .uli-skip{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:44px;height:44px;padding:0;background:none;border:0;color:#fff;opacity:.3;font-family:var(--sans);font-size:17px;line-height:1;cursor:pointer;transition:opacity .2s ease}
 .uli-skip:hover{opacity:.7}
+#logList .log-row[data-k="__ghost"]{cursor:pointer}
 /* 赫斯提亞彩蛋 */
 .hestia-overlay{position:fixed;inset:0;z-index:10070;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility .5s ease}
 .hestia-overlay.show{opacity:1;visibility:visible;pointer-events:auto}
@@ -3422,7 +3423,7 @@
           T(typeLev, 2800);
         }
       });
-    } else if(stage === 6){
+    } else if(stage === 6 || stage === 7){
       close();
     }
   }
@@ -3446,6 +3447,30 @@
     T(() => { line.classList.remove("on"); line.classList.add("off"); }, 2900);
     T(() => showImg(0), 3600);
   };
+  // 行動紀錄裡那一行「利維坦擊殺烏利烏利」：點一下，慢慢浮現烏利六（跟點 H. 那行的彩蛋一樣的觸發方式）
+  window.__openUliSix = function(){
+    if(running) return;
+    running = true; onDone = null;
+    reset(); stage = 7; busy = true;
+    const pr = findImg(["烏利六","烏利6"]);
+    ov.classList.add("show"); void ov.offsetWidth; ov.classList.add("vis");
+    T(() => {
+      pr.then(url => {
+        if(!running) return;
+        img.className = "uli-img"; img.style.transition = ""; img.style.opacity = ""; img.style.setProperty("--sx", "0%");
+        miss.className = "uli-miss";
+        if(url){ img.src = url; void img.offsetWidth; img.classList.add("on"); }
+        else { miss.textContent = "（找不到圖片：egg/烏利六）"; void miss.offsetWidth; miss.classList.add("on"); }
+        vib(35);
+        T(() => { busy = false; }, 1200);   // 浮現之後，點一下畫面或右上角 ✕ 就關閉
+      });
+    }, 500);
+  };
+  document.addEventListener("click", e => {
+    const row = e.target.closest && e.target.closest('#logList .log-row[data-k="__ghost"]');
+    if(!row || e.target.closest("button")) return;
+    window.__openUliSix();
+  });
   ov.addEventListener("click", advance);
   skip.addEventListener("click", e => { e.stopPropagation(); close(); });
 })();
