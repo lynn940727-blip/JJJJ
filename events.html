@@ -6896,39 +6896,95 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
   // 彩蛋：投稿內容出現「陳粟」（匿名／實名／角色都一樣）就跳出視窗，樣式跟擊殺通知相同
   function chenSuEgg(){
     if(document.getElementById("chenSuEgg")) return;
+    if(!document.getElementById("chenSuCss")){
+      const st=document.createElement("style"); st.id="chenSuCss";
+      st.textContent=
+        '#chenSuEgg .cs-paper{display:flex;flex-direction:column;min-height:min(380px,62vh);padding:6px 4px;font-family:"DFKai-SB","BiauKai","Kaiti TC","KaiTi",serif;color:#d2c6aa;text-align:left}'
+       +'#chenSuEgg .cs-title{font-size:21px;letter-spacing:.12em;color:#c8101c;margin:auto 0;text-align:center;text-shadow:0 0 12px rgba(181,2,15,.45)}'
+       +'#chenSuEgg .cs-text{font-size:18px;line-height:2.1;white-space:pre-wrap;text-wrap:balance;letter-spacing:.06em;margin-top:18px}'
+       +'#chenSuEgg .cs-foot{margin-top:auto;padding-top:18px;transition:opacity 1s ease}'
+       +'#chenSuEgg .cs-q{font-size:14px;letter-spacing:.35em;color:#a89c82;margin-bottom:10px}'
+       +'#chenSuEgg .cs-row{display:flex;gap:10px}#chenSuEgg .cs-row .confirm-btn{flex:1}'
+       +'#chenSuEgg .cs-flood{font-size:15px;line-height:1.75;color:#7d1019;word-break:break-all;letter-spacing:.04em}'
+       +'#chenSuEgg .cs-flood span{display:inline-block}'
+       +'#chenSuEgg .cs-flood span.j{color:#a3121e;animation:csj .13s infinite alternate}'
+       +'#chenSuEgg .cs-key{font-size:23px;line-height:1.6;color:#ff2d2d;text-align:center;margin:14px 0 0;letter-spacing:.1em;text-shadow:0 0 14px rgba(255,30,30,.55)}'
+       +'#chenSuEgg .cs-key.k2{font-size:20px;margin:2px 0 14px;color:#ff4a4a}'
+       +'@keyframes csj{from{transform:translate(0,0)}to{transform:translate(1.5px,-1px)}}'
+       +'@keyframes csh{0%{transform:translateX(0)}25%{transform:translateX(-3px) rotate(-.3deg)}75%{transform:translateX(3px) rotate(.3deg)}100%{transform:translateX(0)}}'
+       +'@keyframes csr{0%{opacity:0}25%{opacity:1}75%{opacity:1}100%{opacity:0}}'
+       +'@media (prefers-reduced-motion:reduce){#chenSuEgg .cs-flood span.j{animation:none}}';
+      document.head.appendChild(st);
+    }
     const ov2=document.createElement("div");
     ov2.id="chenSuEgg"; ov2.className="modal-overlay open"; ov2.style.zIndex="100001";
     ov2.innerHTML='<div class="modal-box"><div class="reveal-box kill" id="chenSuBox"></div></div>';
     document.body.appendChild(ov2);
     const box=()=>ov2.querySelector("#chenSuBox");
-    const close=()=>{ ov2.remove(); };
     const alive=()=>ov2.isConnected;
-    const set=h=>{ box().innerHTML=h; };
-    const LETTER_A="不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以", LETTER_B="不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以不可以";
-    const RED=txt=>'<div class="target-report killed"><div class="result-line" style="line-height:1.9;word-break:break-all;max-height:55vh;overflow:auto">'+txt+'</div></div>';
-    // 4. 信的內容（選「是」，或選「否」之後手不受控地打開，都會來到這裡）
-    function letter(){
-      set(RED(LETTER_A+" 我做鬼也不會放過妳，我們會……永遠在一起直到世界的消散 "+LETTER_B)+'<button class="confirm-btn" id="chenClose">闔上信</button>');
-      box().querySelector("#chenClose").onclick=close;
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    // 關上信之後留一點殘留：頁面閃一下，浮出一行字
+    const close=(residue)=>{
+      ov2.remove();
+      if(!residue) return;
+      try{ if(typeof flashScreen==="function") flashScreen(); }catch(_){}
+      const r=document.createElement("div");
+      r.textContent="信被放回了原處。可是你總覺得，它還在看著你。";
+      r.style.cssText="position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;pointer-events:none;font-family:'DFKai-SB','BiauKai','Kaiti TC','KaiTi',serif;font-size:19px;letter-spacing:.15em;line-height:2;color:#b5020f;background:radial-gradient(ellipse at center,rgba(0,0,0,.15),rgba(0,0,0,.85));animation:csr 3.6s ease forwards";
+      document.body.appendChild(r);
+      setTimeout(()=>r.remove(),3700);
+    };
+    const set=h=>{ box().innerHTML='<div class="cs-paper" id="csPaper">'+h+'</div>'; return box().querySelector("#csPaper"); };
+    const typeInto=async(el,txt,ms)=>{ for(const ch of txt){ if(!alive()) return false; el.textContent+=ch; await sleep(ms); } return true; };
+    const flood=async(el,n,t0,t1)=>{
+      for(let i=0;i<n;i++){
+        if(!alive()) return false;
+        const s=document.createElement("span"); s.textContent="不可以";
+        if(i>n*0.45){ s.className="j"; s.style.animationDelay=(Math.random()*.12).toFixed(3)+"s"; }
+        el.appendChild(s);
+        await sleep(t0+(t1-t0)*(i/Math.max(1,n-1)));
+      }
+      return true;
+    };
+    // 4. 信的內容：「不可以」逐漸加快、發抖，中間那句單獨放大
+    async function letter(){
+      set('<div class="cs-flood" id="csF"></div><div class="cs-key" id="csK1"></div><div class="cs-key k2" id="csK2"></div><div class="cs-flood" id="csF2"></div>'
+        +'<div class="cs-foot" id="csFoot" style="opacity:0;pointer-events:none"><button class="confirm-btn" id="chenClose" style="width:100%">闔上信</button></div>');
+      const q=s=>ov2.querySelector(s);
+      box().querySelector("#chenClose").onclick=()=>close(true);
+      if(!await flood(q("#csF"),22,170,18)) return;
+      await sleep(550);
+      if(!await typeInto(q("#csK1"),"我做鬼也不會放過妳，我們會……",120)) return;
+      await sleep(950);
+      if(!await typeInto(q("#csK2"),"永遠在一起直到世界的消散",150)) return;
+      await sleep(750);
+      if(!await flood(q("#csF2"),22,28,10)) return;
+      await sleep(700);
+      const f=q("#csFoot"); if(f){ f.style.opacity="1"; f.style.pointerEvents="auto"; }
     }
-    // 3. 選「否」：沒得選，自動打開
-    function noChoice(){
-      set(RED("你別無選擇，手不受控的打開了信"));
-      setTimeout(()=>{ if(alive()) letter(); },2400);
+    // 3. 選「否」：沒得選，手不受控地打開
+    async function noChoice(){
+      const p=set('<div class="cs-text" id="csT" style="margin:auto 0"></div>');
+      p.style.animation="csh .09s linear 14";
+      if(!await typeInto(p.querySelector("#csT"),"你別無選擇，手不受控的打開了信",95)) return;
+      await sleep(1000);
+      if(alive()) letter();
     }
     // 2. 信封表面＋「是否打開」
-    function surface(){
-      set(RED("我已經許久沒見到你了，你說死亡能把我們分開嗎……")
-        +'<div id="chenAsk" style="opacity:0;transition:opacity .9s ease"><div class="modal-title" style="margin:6px 0 12px">是否打開</div>'
-        +'<div style="display:flex;gap:10px"><button class="confirm-btn" id="chenYes" style="flex:1">是</button><button class="confirm-btn" id="chenNo" style="flex:1">否</button></div></div>');
-      box().querySelector("#chenYes").onclick=letter;
-      box().querySelector("#chenNo").onclick=noChoice;
-      setTimeout(()=>{ const q=alive()&&ov2.querySelector("#chenAsk"); if(q) q.style.opacity="1"; },1200);
+    async function surface(){
+      const p=set('<div class="cs-text" id="csT"></div>'
+        +'<div class="cs-foot" id="chenAsk" style="opacity:0;pointer-events:none"><div class="cs-q">是否打開</div>'
+        +'<div class="cs-row"><button class="confirm-btn" id="chenYes">是</button><button class="confirm-btn" id="chenNo">否</button></div></div>');
+      p.querySelector("#chenYes").onclick=letter;
+      p.querySelector("#chenNo").onclick=noChoice;
+      if(!await typeInto(p.querySelector("#csT"),"我已經許久沒見到你了，\n你說死亡能把我們分開嗎……",100)) return;
+      await sleep(700);
+      const a=alive()&&ov2.querySelector("#chenAsk"); if(a){ a.style.opacity="1"; a.style.pointerEvents="auto"; }
     }
     // 1. 一封未被寄出的信
-    set('<div class="target-report killed"><div class="modal-title">【一封未被寄出的信】</div></div><button class="confirm-btn" id="chenSuOk">拿起信封</button>');
+    set('<div class="cs-title">【一封未被寄出的信】</div><div class="cs-foot"><button class="confirm-btn" id="chenSuOk" style="width:100%">拿起信封</button></div>');
     box().querySelector("#chenSuOk").onclick=surface;
-    ov2.onclick=e=>{ if(e.target===ov2) close(); };
+    ov2.onclick=e=>{ if(e.target===ov2) close(false); };
     requestAnimationFrame(()=>setTimeout(()=>{ const b=box(); if(b) b.classList.add("show"); try{ if(typeof flashScreen==="function") flashScreen(); }catch(_){} },60));
   }
   send.addEventListener("click",()=>{
