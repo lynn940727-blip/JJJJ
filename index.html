@@ -2767,19 +2767,19 @@
 .sms-ok:hover{background:rgba(194,68,82,0.32)}
 
 /* 烏利烏利：行動紀錄（小型視覺小說） */
-.uli-overlay{position:fixed;inset:0;z-index:100020;background:#000;display:none;opacity:0;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:opacity 1.2s ease}
+.uli-overlay{position:fixed;inset:0;z-index:100020;background:#000;display:none;opacity:0;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:opacity .8s ease}
 .uli-overlay.show{display:block}
 .uli-overlay.vis{opacity:1}
-.uli-line{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 8vw;font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(20px,min(5.4vw,4.6vh),52px);letter-spacing:.14em;line-height:1.8;color:#d9d4d0;opacity:0;transition:opacity 1.8s ease;pointer-events:none}
+.uli-line{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 8vw;font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(20px,min(5.4vw,4.6vh),52px);letter-spacing:.14em;line-height:1.8;color:#d9d4d0;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
 .uli-line.on{opacity:1}
-.uli-line.off{opacity:0;transition:opacity 1s ease}
+.uli-line.off{opacity:0;transition:opacity .8s ease}
 .uli-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1s ease;transform-origin:50% 50%;transform:translateX(var(--sx,0%));pointer-events:none;user-select:none;-webkit-user-select:none}
 .uli-img.on{opacity:1;animation:uliZoom 16s ease-out forwards}
 .uli-img.out{opacity:0;transition:opacity .6s ease}
 @keyframes uliZoom{from{transform:translateX(var(--sx,0%)) scale(1)}to{transform:translateX(var(--sx,0%)) scale(1.035)}}
 .uli-miss{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 8vw;font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:#6b6460;opacity:0;transition:opacity 1s ease;pointer-events:none}
 .uli-miss.on{opacity:1}
-.uli-lev-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 2.4s ease;pointer-events:none;user-select:none;-webkit-user-select:none}
+.uli-lev-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease;pointer-events:none;user-select:none;-webkit-user-select:none}
 .uli-lev-img.on{opacity:1}
 .uli-lev-img.fade{opacity:0;transition:opacity 2.6s ease}
 /* 利維坦的台詞：橫放在他腰部的位置（top 由程式量出來），後面墊一層柔和的陰影，字才不會跟立繪糊在一起 */
@@ -3287,7 +3287,7 @@
     img.className = "uli-img"; img.removeAttribute("src"); img.style.transition = "";
     miss.className = "uli-miss"; miss.textContent = "";
     lev.className = "uli-lev"; levText.textContent = "";
-    levImg.className = "uli-lev-img"; levImg.removeAttribute("src"); lev.style.top = "";
+    levImg.className = "uli-lev-img"; levImg.removeAttribute("src"); lev.style.top = ""; levText.style.fontSize = "";
     hint.classList.remove("show");
   }
 
@@ -3296,7 +3296,7 @@
     T(() => { busy = false; if(withHint){ hint.classList.add("show"); T(() => hint.classList.remove("show"), 3200); } }, ms);
   }
 
-  // 量出利維坦立繪的位置，算出「腰部」在畫面上的高度（立繪從帽頂到斧尖的約三分之一處），台詞就放在那裡
+  // 量出利維坦立繪的位置，算出「腰部」在畫面上的高度（立繪從帽頂到斧尖的約一半處），台詞就放在那裡
   function waistTop(url){
     return new Promise(res => {
       const im = new Image();
@@ -3313,7 +3313,7 @@
             if(cnt >= 2){ if(t < 0) t = y; b = y; }
           }
           if(t < 0) return res(null);
-          const frac = (t + 0.34 * (b - t)) / ch;
+          const frac = (t + 0.48 * (b - t)) / ch;   // 立繪由上往下約 48%：腰部下方、立繪中段
           const W = ov.clientWidth, H = ov.clientHeight, dispH = nh * Math.min(W / nw, H / nh);
           res((H - dispH) / 2 + frac * dispH);
         }catch(e){ res(null); }
@@ -3369,6 +3369,14 @@
     });
   }
 
+  // 台詞一行放不下（很窄的螢幕）時，自動把字縮到剛好放得下
+  function fitLev(){
+    levText.style.fontSize = ""; levText.style.display = "inline-block"; levText.textContent = LEV;
+    const maxW = ov.clientWidth * 0.92, w = levText.offsetWidth;
+    if(w > maxW){ const fs = parseFloat(getComputedStyle(levText).fontSize); levText.style.fontSize = (fs * maxW / w) + "px"; }
+    levText.textContent = ""; levText.style.display = "";
+  }
+
   function typeLev(){
     let n = 0;
     (function step(){
@@ -3381,7 +3389,7 @@
         busy = false;   // 這時點一下可以直接關閉
         return;
       }
-      T(step, LEV[n - 1] === "，" ? 900 : 150);   // 逗號後停頓
+      T(step, LEV[n - 1] === "，" ? 750 : 120);   // 逗號後停頓
     })();
   }
 
@@ -3392,7 +3400,7 @@
       img.classList.add("out");
       T(() => showImg(stage), 750);   // stage 已是下一張的 index
     } else if(stage === 4){
-      img.style.transition = "opacity 1.8s ease"; img.style.opacity = "0";
+      img.style.transition = "opacity 1.1s ease"; img.style.opacity = "0";
       miss.classList.remove("on");
       stage = 5;
       // 全黑、安靜 → 利維坦立繪慢慢浮現 → 台詞橫放在他腰部（沒有立繪就置中的純文字）
@@ -3401,15 +3409,17 @@
         if(url){
           waistTop(url).then(y => {
             if(!running) return;
-            lev.style.top = (y == null ? ov.clientHeight * 0.4 : y) + "px";
+            lev.style.top = (y == null ? ov.clientHeight * 0.5 : y) + "px";
+            fitLev();
             levImg.src = url;
-            T(() => { levImg.classList.add("on"); }, 3000);
-            T(() => { lev.classList.add("on"); }, 5400);
-            T(typeLev, 6000);
+            T(() => { levImg.classList.add("on"); }, 1400);
+            T(() => { lev.classList.add("on"); }, 3000);
+            T(typeLev, 3400);
           });
         } else {
-          T(() => { lev.classList.add("on"); }, 3200);
-          T(typeLev, 4600);
+          fitLev();
+          T(() => { lev.classList.add("on"); }, 2000);
+          T(typeLev, 2800);
         }
       });
     } else if(stage === 6){
@@ -3432,9 +3442,9 @@
     loads = NAMES.map(findImg);   // 一打開就先把四張抓好
     ov.classList.add("show"); void ov.offsetWidth; ov.classList.add("vis");
     // 第一句很短：不用點，浮現、停留、淡出之後自己接到漫畫
-    T(() => { line.textContent = "明明人類是如此脆弱的生物"; void line.offsetWidth; line.classList.add("on"); }, 1000);
-    T(() => { line.classList.remove("on"); line.classList.add("off"); }, 4000);
-    T(() => showImg(0), 5100);
+    T(() => { line.textContent = "明明人類是如此脆弱的生物"; void line.offsetWidth; line.classList.add("on"); }, 500);
+    T(() => { line.classList.remove("on"); line.classList.add("off"); }, 2900);
+    T(() => showImg(0), 3600);
   };
   ov.addEventListener("click", advance);
   skip.addEventListener("click", e => { e.stopPropagation(); close(); });
