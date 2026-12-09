@@ -7329,10 +7329,10 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
     if(!window.Auth||!Auth.requireLogin()) return;
     const t=ta.value.trim();
     if(!t){ ta.focus(); return; }
-    // 彩蛋：整則內容「只有」陳粟或好友（一字不差）才觸發，而且不會真的送出
-    if(!editKey&&(t==="陳粟"||t==="好友")){
+    // 彩蛋：整則貼文內容「只有」陳粟（一字不差）才觸發，而且不會真的送出
+    if(!editKey&&t==="陳粟"){
       closeForm(); ta.value=""; cnt.textContent="0 / 200";
-      if(t==="陳粟") chenSuEgg(); else friendEgg();
+      chenSuEgg();
       return;
     }
     const d=getDb(); if(!d) return alert("暫時無法連線");
@@ -7674,6 +7674,12 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
     if(!window.Auth||!Auth.requireLogin()) return;
     const t=cTa.value.trim();
     if(!t||!curPost){ cTa.focus(); return; }
+    // 彩蛋：在貼文底下留言，整則留言「只有」好友（一字不差）才觸發，而且不會真的送出
+    if(t==="好友"){
+      cTa.value=""; fitComposer(); cTa.blur();
+      friendEgg();
+      return;
+    }
     const d=getDb(); if(!d) return alert("暫時無法連線");
     if(Date.now()-lastC<4000){ alert("留言太頻繁了，請稍後再試"); return; }
     const uid=uidNow(); if(!uid) return;
