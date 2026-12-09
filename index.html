@@ -2776,21 +2776,36 @@
 .uli-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1s ease;transform-origin:50% 50%;transform:translateX(var(--sx,0%));pointer-events:none;user-select:none;-webkit-user-select:none}
 .uli-img.on{opacity:1;animation:uliZoom 16s ease-out forwards}
 .uli-img.out{opacity:0;transition:opacity .6s ease}
-@keyframes uliZoom{from{transform:translateX(var(--sx,0%)) scale(1)}to{transform:translateX(var(--sx,0%)) scale(1.07)}}
+@keyframes uliZoom{from{transform:translateX(var(--sx,0%)) scale(1)}to{transform:translateX(var(--sx,0%)) scale(1.035)}}
 .uli-miss{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 8vw;font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:#6b6460;opacity:0;transition:opacity 1s ease;pointer-events:none}
 .uli-miss.on{opacity:1}
-.uli-lev{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 7vw;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
-.uli-lev.on{opacity:1}
-.uli-lev-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 2.4s ease;pointer-events:none;user-select:none;-webkit-user-select:none}
+.uli-lev-img{position:absolute;left:0;top:0;width:100%;height:76%;object-fit:contain;object-position:50% 45%;opacity:0;transition:opacity 2.4s ease;pointer-events:none;user-select:none;-webkit-user-select:none}
 .uli-lev-img.on{opacity:1}
 .uli-lev-img.fade,.uli-shade.fade{opacity:0;transition:opacity 2.6s ease}
-.uli-shade{position:absolute;left:0;right:0;bottom:0;height:58%;background:linear-gradient(to top,rgba(0,0,0,.94) 0%,rgba(0,0,0,.78) 38%,rgba(0,0,0,0) 100%);opacity:0;transition:opacity 2.4s ease;pointer-events:none}
+.uli-shade{position:absolute;left:0;right:0;top:54%;height:24%;background:linear-gradient(to bottom,rgba(0,0,0,0),#000);opacity:0;transition:opacity 2.4s ease;pointer-events:none}
 .uli-shade.on{opacity:1}
-.uli-lev.has-img{top:auto;bottom:calc(6vh + env(safe-area-inset-bottom,0px));transform:none}
-.uli-lev.has-img .uli-lev-text{text-shadow:0 0 14px rgba(0,0,0,.9),0 0 22px rgba(130,170,210,.28)}
+/* 利維坦：直式（手機）＝上面立繪、下面對話區；橫式（平板／電腦）＝左立繪、右對話 */
+.uli-lev{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 9vw;text-align:left;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+.uli-lev.has-img{top:auto;bottom:calc(5vh + env(safe-area-inset-bottom,0px));transform:none}
+.uli-lev.on{opacity:1}
 .uli-lev.fade{opacity:0;transition:opacity 2.6s ease}
-.uli-lev-name{font-family:var(--mono);font-size:clamp(12px,min(3vw,2.2vh),20px);letter-spacing:.32em;color:#7d93a8;margin-bottom:clamp(18px,3vh,34px)}
-.uli-lev-text{font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(20px,min(5.2vw,4.4vh),48px);letter-spacing:.16em;line-height:1.9;color:#dfe8f0;text-shadow:0 0 18px rgba(130,170,210,.28);min-height:3.8em}
+.uli-lev-name{display:inline-block;border-left:2px solid #5d7389;padding-left:12px}
+.uli-lev-rank{display:block;font-family:var(--mono);font-size:clamp(11px,min(3vw,1.9vh),15px);letter-spacing:.34em;color:#6f8499}
+.uli-lev-nm{display:block;margin-top:6px;font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(20px,min(5.4vw,3.6vh),34px);letter-spacing:.42em;color:#b9c8d6}
+.uli-lev-rule{height:1px;width:0;background:linear-gradient(to right,#7d93a8,rgba(125,147,168,0));margin:clamp(14px,2.4vh,28px) 0;transition:width 1.4s ease .2s}
+.uli-lev.on .uli-lev-rule{width:min(62%,300px)}
+.uli-lev-text{font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(22px,min(6.4vw,4.4vh),38px);letter-spacing:.1em;line-height:1.75;color:#dfe8f0;text-shadow:0 0 18px rgba(130,170,210,.25);min-height:3.5em;white-space:pre-line}
+.uli-free{position:relative;display:inline-block;transition:color 1s ease .3s}
+.uli-free::after{content:"";position:absolute;left:-6%;right:-6%;top:54%;height:2px;background:#dfe8f0;transform:scaleX(0);transform-origin:left center;transition:transform .9s cubic-bezier(.7,0,.2,1)}
+.uli-free.cut{color:#6f8499}
+.uli-free.cut::after{transform:scaleX(1)}
+@media (min-aspect-ratio:5/4){
+  .uli-lev-img{width:50%;height:100%;object-position:50% 50%}
+  .uli-shade{top:0;bottom:0;height:auto;left:32%;right:auto;width:18%;background:linear-gradient(to right,rgba(0,0,0,0),#000)}
+  .uli-lev.has-img{left:50%;right:0;top:50%;bottom:auto;transform:translateY(-50%);padding:0 7vw 0 3vw}
+  .uli-lev-text{font-size:clamp(26px,min(3.4vw,6.2vh),60px)}
+  .uli-lev-nm{font-size:clamp(22px,2.6vw,40px)}
+}
 .uli-hint{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--sans);font-size:clamp(12px,1.8vh,16px);letter-spacing:.14em;color:#fff;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 .uli-hint.show{opacity:.42}
 .uli-skip{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:44px;height:44px;padding:0;background:none;border:0;color:#fff;opacity:.3;font-family:var(--sans);font-size:17px;line-height:1;cursor:pointer;transition:opacity .2s ease}
@@ -3174,7 +3189,7 @@
 <div class="san-overlay" id="sanOverlay"><div class="san-dark" id="sanDark"></div><div class="san-texts" id="sanTexts"></div></div>
 
 <div class="hestia-overlay" id="hestiaOverlay"><img class="hestia-img" id="hestiaImg" alt=""><button class="hestia-btn" id="hestiaBtn">赫斯提亞歡迎回家</button><div class="hestia-hint" id="hestiaHint">點擊繼續</div></div>
-<div class="uli-overlay" id="uliOverlay"><div class="uli-line" id="uliLine"></div><img class="uli-img" id="uliImg" alt=""><div class="uli-miss" id="uliMiss"></div><img class="uli-lev-img" id="uliLevImg" alt=""><div class="uli-shade" id="uliShade"></div><div class="uli-lev" id="uliLev"><div class="uli-lev-name">秩序維護單位——利維坦</div><div class="uli-lev-text" id="uliLevText"></div></div><div class="uli-hint" id="uliHint">點擊繼續</div><button class="uli-skip" id="uliSkip" aria-label="關閉">✕</button></div>
+<div class="uli-overlay" id="uliOverlay"><div class="uli-line" id="uliLine"></div><img class="uli-img" id="uliImg" alt=""><div class="uli-miss" id="uliMiss"></div><img class="uli-lev-img" id="uliLevImg" alt=""><div class="uli-shade" id="uliShade"></div><div class="uli-lev" id="uliLev"><div class="uli-lev-name"><span class="uli-lev-rank">秩序維護單位</span><span class="uli-lev-nm">利維坦</span></div><div class="uli-lev-rule"></div><div class="uli-lev-text" id="uliLevText"></div></div><div class="uli-hint" id="uliHint">點擊繼續</div><button class="uli-skip" id="uliSkip" aria-label="關閉">✕</button></div>
 
 <div class="sms-overlay" id="smsOverlay"><div class="sms-card"><div class="sms-head"><span class="sms-icon"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span><span>簡訊</span><span class="sms-time">現在</span></div><div class="sms-text" id="smsText"></div><button class="sms-ok" id="smsOk">確認</button></div></div>
 
@@ -3262,8 +3277,8 @@
         hint = document.getElementById("uliHint"), skip = document.getElementById("uliSkip");
   const NAMES = [["烏利一","烏利1"],["烏利二","烏利2"],["烏利三","烏利3"],["烏利四","烏利4"],["烏利五","烏利5"]];   // 烏利五＝利維坦立繪
   const EXTS = ["jpg","jpeg","png","webp","JPG","JPEG","PNG","WEBP"];
-  const LEV = "像你這個樣子，也不配得到自由";
-  const SHIFT = [0, 9, 9, 0];   // 各張圖往右移多少（% 螢幕寬度）：烏利二、三原本構圖偏左，移到右邊一點
+  const LEV = "像你這個樣子，\n也不配得到自由";
+  const SHIFT = [0, 4.6, 4.6, 0];   // 找不到內容位置時的備用值（% 螢幕寬度）。烏利二、三平常會自動量出內容的位置、置中
   let timers = [], loads = [], stage = 0, busy = true, onDone = null, running = false;
   const T = (f, ms) => { const id = setTimeout(f, ms); timers.push(id); return id; };
   const vib = p => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} };
@@ -3299,17 +3314,49 @@
     T(() => { busy = false; if(withHint){ hint.classList.add("show"); T(() => hint.classList.remove("show"), 3200); } }, ms);
   }
 
+  // 量出圖片裡「非黑色內容」的左右範圍，算出要移多少才會剛好在畫面正中間（跨裝置、跨螢幕都準）
+  function centerShift(url){
+    return new Promise(res => {
+      const im = new Image();
+      im.onload = () => {
+        try{
+          const nw = im.naturalWidth, nh = im.naturalHeight, cw = 240, ch = Math.max(1, Math.round(nh * cw / nw));
+          const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+          const g = c.getContext("2d"); g.drawImage(im, 0, 0, cw, ch);
+          const d = g.getImageData(0, 0, cw, ch).data;
+          let l = -1, r = -1;
+          for(let x = 0; x < cw; x++){
+            let cnt = 0;
+            for(let y = 0; y < ch; y++){ const k = (y * cw + x) * 4; if(d[k] + d[k+1] + d[k+2] > 180) cnt++; }
+            if(cnt >= 3){ if(l < 0) l = x; r = x; }
+          }
+          if(l < 0) return res(null);
+          const cx = ((l + r + 1) / 2) / cw;
+          const W = ov.clientWidth, H = ov.clientHeight, dispW = nw * Math.min(W / nw, H / nh);
+          res((0.5 - cx) * dispW / W * 100);
+        }catch(e){ res(null); }   // 例如直接用檔案開啟、讀不到像素：用備用值
+      };
+      im.onerror = () => res(null);
+      im.src = url;
+    });
+  }
+
   function showImg(i){
     stage = i + 1;
     loads[i].then(url => {
       if(!running) return;
-      img.className = "uli-img"; img.style.transition = ""; img.style.opacity = "";
-      img.style.setProperty("--sx", SHIFT[i] + "%");
-      miss.className = "uli-miss";
-      if(url){ img.src = url; void img.offsetWidth; img.classList.add("on"); }
-      else { miss.textContent = "（找不到圖片：egg/" + NAMES[i][0] + "）"; void miss.offsetWidth; miss.classList.add("on"); }
-      if(i > 0) vib(i === 3 ? [50, 40, 110] : 35);
-      ready(i === 0 ? 1800 : 1200, i === 0);
+      const calc = (url && (i === 1 || i === 2)) ? centerShift(url) : Promise.resolve(null);
+      calc.then(sh => {
+        if(!running) return;
+        const v = (sh == null) ? SHIFT[i] : Math.max(-25, Math.min(25, sh));
+        img.className = "uli-img"; img.style.transition = ""; img.style.opacity = "";
+        img.style.setProperty("--sx", v.toFixed(2) + "%");
+        miss.className = "uli-miss";
+        if(url){ img.src = url; void img.offsetWidth; img.classList.add("on"); }
+        else { miss.textContent = "（找不到圖片：egg/" + NAMES[i][0] + "）"; void miss.offsetWidth; miss.classList.add("on"); }
+        if(i > 0) vib(i === 3 ? [50, 40, 110] : 35);
+        ready(i === 0 ? 1800 : 1200, i === 0);
+      });
     });
   }
 
@@ -3321,11 +3368,15 @@
       levText.textContent = LEV.slice(0, n);
       if(n >= LEV.length){
         stage = 6;
-        T(() => { lev.classList.add("fade"); levImg.classList.add("fade"); shade.classList.add("fade"); T(close, 3000); }, 3200);   // 停一下，再慢慢暗下去
+        // 打完後，「自由」兩個字被一條線慢慢劃掉，停一下，再整個暗下去
+        levText.innerHTML = '像你這個樣子，<br>也不配得到<span class="uli-free">自由</span>';
+        T(() => { const f = levText.querySelector(".uli-free"); if(f) f.classList.add("cut"); vib(40); }, 900);
+        T(() => { lev.classList.add("fade"); levImg.classList.add("fade"); shade.classList.add("fade"); T(close, 3000); }, 4800);
         busy = false;   // 這時點一下可以直接關閉
         return;
       }
-      T(step, LEV[n - 1] === "，" ? 900 : 150);   // 逗號後停頓
+      const ch = LEV[n - 1];
+      T(step, ch === "，" ? 900 : ch === "\n" ? 150 : 150);   // 逗號後停頓
     })();
   }
 
