@@ -2770,44 +2770,26 @@
 .uli-overlay{position:fixed;inset:0;z-index:100020;background:#000;display:none;opacity:0;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:opacity 1.2s ease}
 .uli-overlay.show{display:block}
 .uli-overlay.vis{opacity:1}
-.uli-line{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 8vw;font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(20px,min(5.4vw,4.6vh),52px);letter-spacing:.14em;line-height:1.8;color:#d9d4d0;opacity:0;transition:opacity 2.6s ease;pointer-events:none}
+.uli-line{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 8vw;font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(20px,min(5.4vw,4.6vh),52px);letter-spacing:.14em;line-height:1.8;color:#d9d4d0;opacity:0;transition:opacity 1.8s ease;pointer-events:none}
 .uli-line.on{opacity:1}
-.uli-line.off{opacity:0;transition:opacity 1.4s ease}
+.uli-line.off{opacity:0;transition:opacity 1s ease}
 .uli-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1s ease;transform-origin:50% 50%;transform:translateX(var(--sx,0%));pointer-events:none;user-select:none;-webkit-user-select:none}
 .uli-img.on{opacity:1;animation:uliZoom 16s ease-out forwards}
 .uli-img.out{opacity:0;transition:opacity .6s ease}
 @keyframes uliZoom{from{transform:translateX(var(--sx,0%)) scale(1)}to{transform:translateX(var(--sx,0%)) scale(1.035)}}
 .uli-miss{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 8vw;font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:#6b6460;opacity:0;transition:opacity 1s ease;pointer-events:none}
 .uli-miss.on{opacity:1}
-.uli-lev-img{position:absolute;left:0;top:0;width:100%;height:76%;object-fit:contain;object-position:50% 45%;opacity:0;transition:opacity 2.4s ease;pointer-events:none;user-select:none;-webkit-user-select:none}
+.uli-lev-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 2.4s ease;pointer-events:none;user-select:none;-webkit-user-select:none}
 .uli-lev-img.on{opacity:1}
-.uli-lev-img.fade,.uli-shade.fade{opacity:0;transition:opacity 2.6s ease}
-.uli-shade{position:absolute;left:0;right:0;top:54%;height:24%;background:linear-gradient(to bottom,rgba(0,0,0,0),#000);opacity:0;transition:opacity 2.4s ease;pointer-events:none}
-.uli-shade.on{opacity:1}
-/* 利維坦：直式（手機）＝上面立繪、下面對話區；橫式（平板／電腦）＝左立繪、右對話 */
-.uli-lev{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 9vw;text-align:left;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
-.uli-lev.has-img{top:auto;bottom:calc(5vh + env(safe-area-inset-bottom,0px));transform:none}
+.uli-lev-img.fade{opacity:0;transition:opacity 2.6s ease}
+/* 利維坦的台詞：橫放在他腰部的位置（top 由程式量出來），後面墊一層柔和的陰影，字才不會跟立繪糊在一起 */
+.uli-lev{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 4vw;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
 .uli-lev.on{opacity:1}
 .uli-lev.fade{opacity:0;transition:opacity 2.6s ease}
-.uli-lev-name{display:inline-block;border-left:2px solid #5d7389;padding-left:12px}
-.uli-lev-rank{display:block;font-family:var(--mono);font-size:clamp(11px,min(3vw,1.9vh),15px);letter-spacing:.34em;color:#6f8499}
-.uli-lev-nm{display:block;margin-top:6px;font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(20px,min(5.4vw,3.6vh),34px);letter-spacing:.42em;color:#b9c8d6}
-.uli-lev-rule{height:1px;width:0;background:linear-gradient(to right,#7d93a8,rgba(125,147,168,0));margin:clamp(14px,2.4vh,28px) 0;transition:width 1.4s ease .2s}
-.uli-lev.on .uli-lev-rule{width:min(62%,300px)}
-.uli-lev-text{font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(22px,min(6.4vw,4.4vh),38px);letter-spacing:.1em;line-height:1.75;color:#dfe8f0;text-shadow:0 0 18px rgba(130,170,210,.25);min-height:3.5em;white-space:pre-line}
-.uli-free{position:relative;display:inline-block;transition:color 1s ease .3s}
-.uli-free::after{content:"";position:absolute;left:-6%;right:-6%;top:54%;height:2px;background:#dfe8f0;transform:scaleX(0);transform-origin:left center;transition:transform .9s cubic-bezier(.7,0,.2,1)}
-.uli-free.cut{color:#6f8499}
-.uli-free.cut::after{transform:scaleX(1)}
-@media (min-aspect-ratio:5/4){
-  .uli-lev-img{width:50%;height:100%;object-position:50% 50%}
-  .uli-shade{top:0;bottom:0;height:auto;left:32%;right:auto;width:18%;background:linear-gradient(to right,rgba(0,0,0,0),#000)}
-  .uli-lev.has-img{left:50%;right:0;top:50%;bottom:auto;transform:translateY(-50%);padding:0 7vw 0 3vw}
-  .uli-lev-text{font-size:clamp(26px,min(3.4vw,6.2vh),60px)}
-  .uli-lev-nm{font-size:clamp(22px,2.6vw,40px)}
-}
-.uli-hint{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--sans);font-size:clamp(12px,1.8vh,16px);letter-spacing:.14em;color:#fff;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
-.uli-hint.show{opacity:.42}
+.uli-lev::before{content:"";position:absolute;left:0;right:0;top:50%;height:3.4em;transform:translateY(-50%);background:radial-gradient(ellipse at center,rgba(0,0,0,.82) 0%,rgba(0,0,0,.66) 42%,rgba(0,0,0,0) 74%);filter:blur(8px);z-index:-1;font-size:clamp(20px,min(5.6vw,4.6vh),44px)}
+.uli-lev-text{position:relative;font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(20px,min(5.6vw,4.6vh),44px);letter-spacing:.08em;line-height:1.5;white-space:nowrap;color:#e6edf3;text-shadow:0 0 6px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.9),0 0 26px rgba(130,170,210,.22);min-height:1.5em}
+.uli-hint{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--sans);font-size:clamp(10px,1.3vh,12px);letter-spacing:.12em;color:#fff;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+.uli-hint.show{opacity:.34}
 .uli-skip{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:44px;height:44px;padding:0;background:none;border:0;color:#fff;opacity:.3;font-family:var(--sans);font-size:17px;line-height:1;cursor:pointer;transition:opacity .2s ease}
 .uli-skip:hover{opacity:.7}
 /* 赫斯提亞彩蛋 */
@@ -3189,7 +3171,7 @@
 <div class="san-overlay" id="sanOverlay"><div class="san-dark" id="sanDark"></div><div class="san-texts" id="sanTexts"></div></div>
 
 <div class="hestia-overlay" id="hestiaOverlay"><img class="hestia-img" id="hestiaImg" alt=""><button class="hestia-btn" id="hestiaBtn">赫斯提亞歡迎回家</button><div class="hestia-hint" id="hestiaHint">點擊繼續</div></div>
-<div class="uli-overlay" id="uliOverlay"><div class="uli-line" id="uliLine"></div><img class="uli-img" id="uliImg" alt=""><div class="uli-miss" id="uliMiss"></div><img class="uli-lev-img" id="uliLevImg" alt=""><div class="uli-shade" id="uliShade"></div><div class="uli-lev" id="uliLev"><div class="uli-lev-name"><span class="uli-lev-rank">秩序維護單位</span><span class="uli-lev-nm">利維坦</span></div><div class="uli-lev-rule"></div><div class="uli-lev-text" id="uliLevText"></div></div><div class="uli-hint" id="uliHint">點擊繼續</div><button class="uli-skip" id="uliSkip" aria-label="關閉">✕</button></div>
+<div class="uli-overlay" id="uliOverlay"><div class="uli-line" id="uliLine"></div><img class="uli-img" id="uliImg" alt=""><div class="uli-miss" id="uliMiss"></div><img class="uli-lev-img" id="uliLevImg" alt=""><div class="uli-lev" id="uliLev"><div class="uli-lev-text" id="uliLevText"></div></div><div class="uli-hint" id="uliHint">點擊繼續</div><button class="uli-skip" id="uliSkip" aria-label="關閉">✕</button></div>
 
 <div class="sms-overlay" id="smsOverlay"><div class="sms-card"><div class="sms-head"><span class="sms-icon"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span><span>簡訊</span><span class="sms-time">現在</span></div><div class="sms-text" id="smsText"></div><button class="sms-ok" id="smsOk">確認</button></div></div>
 
@@ -3273,11 +3255,11 @@
 /* 烏利烏利的行動紀錄：黑底一句話 → 漫畫四張（egg/烏利一～烏利四）→ 利維坦那句話 */
 (function(){
   const ov = document.getElementById("uliOverlay"), line = document.getElementById("uliLine"), img = document.getElementById("uliImg"),
-        miss = document.getElementById("uliMiss"), lev = document.getElementById("uliLev"), levImg = document.getElementById("uliLevImg"), shade = document.getElementById("uliShade"), levText = document.getElementById("uliLevText"),
+        miss = document.getElementById("uliMiss"), lev = document.getElementById("uliLev"), levImg = document.getElementById("uliLevImg"), levText = document.getElementById("uliLevText"),
         hint = document.getElementById("uliHint"), skip = document.getElementById("uliSkip");
   const NAMES = [["烏利一","烏利1"],["烏利二","烏利2"],["烏利三","烏利3"],["烏利四","烏利4"],["烏利五","烏利5"]];   // 烏利五＝利維坦立繪
   const EXTS = ["jpg","jpeg","png","webp","JPG","JPEG","PNG","WEBP"];
-  const LEV = "像你這個樣子，\n也不配得到自由";
+  const LEV = "像你這個樣子，也不配得到自由";
   const SHIFT = [0, 4.6, 4.6, 0];   // 找不到內容位置時的備用值（% 螢幕寬度）。烏利二、三平常會自動量出內容的位置、置中
   let timers = [], loads = [], stage = 0, busy = true, onDone = null, running = false;
   const T = (f, ms) => { const id = setTimeout(f, ms); timers.push(id); return id; };
@@ -3305,13 +3287,40 @@
     img.className = "uli-img"; img.removeAttribute("src"); img.style.transition = "";
     miss.className = "uli-miss"; miss.textContent = "";
     lev.className = "uli-lev"; levText.textContent = "";
-    levImg.className = "uli-lev-img"; levImg.removeAttribute("src"); shade.className = "uli-shade";
+    levImg.className = "uli-lev-img"; levImg.removeAttribute("src"); lev.style.top = "";
     hint.classList.remove("show");
   }
 
   // 每看一張才要點一下：只有第一張會淡淡提示一次（不閃爍、幾秒後自己消失），之後不再出現
   function ready(ms, withHint){
     T(() => { busy = false; if(withHint){ hint.classList.add("show"); T(() => hint.classList.remove("show"), 3200); } }, ms);
+  }
+
+  // 量出利維坦立繪的位置，算出「腰部」在畫面上的高度（立繪從帽頂到斧尖的約三分之一處），台詞就放在那裡
+  function waistTop(url){
+    return new Promise(res => {
+      const im = new Image();
+      im.onload = () => {
+        try{
+          const nw = im.naturalWidth, nh = im.naturalHeight, cw = 200, ch = Math.max(1, Math.round(nh * cw / nw));
+          const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+          const g = c.getContext("2d"); g.drawImage(im, 0, 0, cw, ch);
+          const d = g.getImageData(0, 0, cw, ch).data;
+          let t = -1, b = -1;
+          for(let y = 0; y < ch; y++){
+            let cnt = 0;
+            for(let x = 0; x < cw; x++){ const k = (y * cw + x) * 4; if(d[k + 3] > 40 && d[k] + d[k+1] + d[k+2] > 90) cnt++; }
+            if(cnt >= 2){ if(t < 0) t = y; b = y; }
+          }
+          if(t < 0) return res(null);
+          const frac = (t + 0.34 * (b - t)) / ch;
+          const W = ov.clientWidth, H = ov.clientHeight, dispH = nh * Math.min(W / nw, H / nh);
+          res((H - dispH) / 2 + frac * dispH);
+        }catch(e){ res(null); }
+      };
+      im.onerror = () => res(null);
+      im.src = url;
+    });
   }
 
   // 量出圖片裡「非黑色內容」的左右範圍，算出要移多少才會剛好在畫面正中間（跨裝置、跨螢幕都準）
@@ -3368,15 +3377,11 @@
       levText.textContent = LEV.slice(0, n);
       if(n >= LEV.length){
         stage = 6;
-        // 打完後，「自由」兩個字被一條線慢慢劃掉，停一下，再整個暗下去
-        levText.innerHTML = '像你這個樣子，<br>也不配得到<span class="uli-free">自由</span>';
-        T(() => { const f = levText.querySelector(".uli-free"); if(f) f.classList.add("cut"); vib(40); }, 900);
-        T(() => { lev.classList.add("fade"); levImg.classList.add("fade"); shade.classList.add("fade"); T(close, 3000); }, 4800);
+        T(() => { lev.classList.add("fade"); levImg.classList.add("fade"); T(close, 3000); }, 3400);   // 停一下，再慢慢暗下去
         busy = false;   // 這時點一下可以直接關閉
         return;
       }
-      const ch = LEV[n - 1];
-      T(step, ch === "，" ? 900 : ch === "\n" ? 150 : 150);   // 逗號後停頓
+      T(step, LEV[n - 1] === "，" ? 900 : 150);   // 逗號後停頓
     })();
   }
 
@@ -3390,14 +3395,18 @@
       img.style.transition = "opacity 1.8s ease"; img.style.opacity = "0";
       miss.classList.remove("on");
       stage = 5;
-      // 全黑、安靜 → 利維坦立繪慢慢浮現 → 名字與台詞（沒有立繪就維持純文字）
+      // 全黑、安靜 → 利維坦立繪慢慢浮現 → 台詞橫放在他腰部（沒有立繪就置中的純文字）
       loads[4].then(url => {
         if(!running) return;
         if(url){
-          levImg.src = url; lev.classList.add("has-img");
-          T(() => { levImg.classList.add("on"); shade.classList.add("on"); }, 3000);
-          T(() => { lev.classList.add("on"); }, 5600);
-          T(typeLev, 6900);
+          waistTop(url).then(y => {
+            if(!running) return;
+            lev.style.top = (y == null ? ov.clientHeight * 0.4 : y) + "px";
+            levImg.src = url;
+            T(() => { levImg.classList.add("on"); }, 3000);
+            T(() => { lev.classList.add("on"); }, 5400);
+            T(typeLev, 6000);
+          });
         } else {
           T(() => { lev.classList.add("on"); }, 3200);
           T(typeLev, 4600);
@@ -3423,9 +3432,9 @@
     loads = NAMES.map(findImg);   // 一打開就先把四張抓好
     ov.classList.add("show"); void ov.offsetWidth; ov.classList.add("vis");
     // 第一句很短：不用點，浮現、停留、淡出之後自己接到漫畫
-    T(() => { line.textContent = "明明人類是如此脆弱的生物"; void line.offsetWidth; line.classList.add("on"); }, 1200);
-    T(() => { line.classList.remove("on"); line.classList.add("off"); }, 5600);
-    T(() => showImg(0), 7400);
+    T(() => { line.textContent = "明明人類是如此脆弱的生物"; void line.offsetWidth; line.classList.add("on"); }, 1000);
+    T(() => { line.classList.remove("on"); line.classList.add("off"); }, 4000);
+    T(() => showImg(0), 5100);
   };
   ov.addEventListener("click", advance);
   skip.addEventListener("click", e => { e.stopPropagation(); close(); });
