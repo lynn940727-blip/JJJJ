@@ -6915,21 +6915,21 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
 #chenSuEgg .cs-grain{position:absolute;inset:-50%;z-index:6;pointer-events:none;opacity:.17;mix-blend-mode:overlay;background-image:${NOISE};animation:csGrain .7s steps(6) infinite}
 #chenSuEgg .cs-scan{position:absolute;inset:0;z-index:7;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}
 #chenSuEgg .cs-dark{position:absolute;inset:0;z-index:8;pointer-events:none;background:#000;opacity:0}
-#chenSuEgg .cs-title{font-size:clamp(32px,9.6vw,46px);letter-spacing:.12em;line-height:1.5;text-align:center;color:#c8101c;text-shadow:0 0 18px rgba(200,16,28,.65),2px 0 rgba(0,40,130,.35),-2px 0 rgba(255,60,60,.25);animation:csIn 2.4s ease .6s both,csFlick 5s steps(1,end) 3s infinite}
-#chenSuEgg .cs-go{display:block;width:100%;margin-top:72px;padding:26px 0;font-size:clamp(30px,8.6vw,40px);letter-spacing:.55em;text-indent:.55em;text-align:center;color:#e6dcc2;border-top:1px solid rgba(200,16,28,.6)!important;border-bottom:1px solid rgba(200,16,28,.6)!important;text-shadow:0 0 14px rgba(0,0,0,.9);animation:csIn 2s ease 2.2s both}
+#chenSuEgg .cs-title{font-size:clamp(24px,7vw,34px);letter-spacing:.1em;line-height:1.5;text-align:center;color:#c8101c;text-shadow:0 0 18px rgba(200,16,28,.65),2px 0 rgba(0,40,130,.35),-2px 0 rgba(255,60,60,.25);animation:csIn 2.4s ease .6s both,csFlick 5s steps(1,end) 3s infinite}
+#chenSuEgg .cs-go{display:block;width:auto;margin:48px auto 0;padding:11px 30px;font-size:clamp(17px,4.6vw,21px);letter-spacing:.4em;text-indent:.4em;text-align:center;color:#e6dcc2;border-top:1px solid rgba(200,16,28,.6)!important;border-bottom:1px solid rgba(200,16,28,.6)!important;text-shadow:0 0 14px rgba(0,0,0,.9);animation:csIn 2s ease 2.2s both}
 #chenSuEgg .cs-go:active,#chenSuEgg .cs-opt:active{color:#ff2d2d;background:rgba(150,0,10,.24);text-shadow:0 0 18px rgba(255,30,30,.85)}
-#chenSuEgg .cs-leave{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));padding:12px 0;font-size:15px;letter-spacing:.5em;text-indent:.5em;color:rgba(214,202,174,.32);animation:csIn 2s ease 3.5s both}
-#chenSuEgg .cs-text{font-size:clamp(27px,7.6vw,36px);line-height:2.05;letter-spacing:.08em;white-space:pre-wrap;text-align:left;color:#eadfc4;text-shadow:0 0 10px rgba(0,0,0,.95),0 0 24px rgba(160,0,10,.4)}
-#chenSuEgg .cs-ask{margin-top:54px;font-size:clamp(22px,6vw,28px);letter-spacing:.6em;text-indent:.6em;text-align:center;color:#a89c82;opacity:0;transition:opacity 1.4s ease}
-#chenSuEgg .cs-opts{display:flex;margin-top:18px;border-top:1px solid rgba(200,16,28,.6);border-bottom:1px solid rgba(200,16,28,.6);opacity:0;pointer-events:none;transition:opacity 1.4s ease}
+#chenSuEgg .cs-leave{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));padding:12px 0;font-size:13px;letter-spacing:.5em;text-indent:.5em;color:rgba(214,202,174,.32);animation:csIn 2s ease 3.5s both}
+#chenSuEgg .cs-text{font-size:clamp(20px,5.6vw,26px);line-height:2;letter-spacing:.07em;white-space:pre-wrap;text-align:left;color:#eadfc4;text-shadow:0 0 10px rgba(0,0,0,.95),0 0 24px rgba(160,0,10,.4)}
+#chenSuEgg .cs-ask{margin-top:38px;font-size:clamp(15px,4.2vw,18px);letter-spacing:.5em;text-indent:.5em;text-align:center;color:#a89c82;opacity:0;transition:opacity 1.4s ease}
+#chenSuEgg .cs-opts{display:flex;width:min(100%,260px);margin:14px auto 0;border-top:1px solid rgba(200,16,28,.6);border-bottom:1px solid rgba(200,16,28,.6);opacity:0;pointer-events:none;transition:opacity 1.4s ease}
 #chenSuEgg .cs-opts.on,#chenSuEgg .cs-ask.on{opacity:1}
 #chenSuEgg .cs-opts.on{pointer-events:auto}
-#chenSuEgg .cs-opt{flex:1;padding:16px 0;font-size:clamp(30px,8.6vw,40px);text-align:center;color:#eadfc4;text-shadow:0 0 14px rgba(0,0,0,.9)}
+#chenSuEgg .cs-opt{flex:1;padding:10px 0;font-size:clamp(17px,4.8vw,21px);text-align:center;color:#eadfc4;text-shadow:0 0 14px rgba(0,0,0,.9)}
 #chenSuEgg .cs-opt+.cs-opt{border-left:1px solid rgba(200,16,28,.6)!important}
 #chenSuEgg #chenNo{animation:csTrem .18s linear infinite}
 #chenSuEgg .cs-keys{text-align:center}
-#chenSuEgg .cs-key{font-size:clamp(34px,10.5vw,48px);line-height:1.8;letter-spacing:.1em;color:#ff2d2d;text-shadow:0 0 16px rgba(255,30,30,.65),2px 0 rgba(0,40,130,.35);text-wrap:balance;min-height:1.8em}
-#chenSuEgg .cs-key.last{font-size:clamp(28px,8vw,40px);color:#ff4a4a;margin-top:26px;text-shadow:0 0 24px rgba(255,40,40,.85),0 0 4px #000}
+#chenSuEgg .cs-key{font-size:clamp(24px,7.2vw,32px);line-height:1.75;letter-spacing:.1em;color:#ff2d2d;text-shadow:0 0 16px rgba(255,30,30,.65),2px 0 rgba(0,40,130,.35);text-wrap:balance;min-height:1.8em}
+#chenSuEgg .cs-key.last{font-size:clamp(21px,6vw,28px);color:#ff4a4a;margin-top:26px;text-shadow:0 0 24px rgba(255,40,40,.85),0 0 4px #000}
 #chenSuEgg .cs-hint{position:absolute;left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom));text-align:center;font-size:clamp(15px,4.2vw,19px);letter-spacing:.5em;text-indent:.5em;color:rgba(234,223,196,.75);opacity:0;transition:opacity 1.4s ease}
 #chenSuEgg .cs-hint.on{opacity:1;animation:csBlink 2.4s ease-in-out infinite alternate}
 @keyframes csIn{from{opacity:0}to{opacity:1}}
@@ -6984,11 +6984,14 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
     function breath(dur,v){
       if(!ac||!master) return;
       try{
-        const t=ac.currentTime, s=nsrc(), f=ac.createBiquadFilter(), g=ac.createGain();
-        f.type="bandpass"; f.Q.value=.8;
-        f.frequency.setValueAtTime(480,t); f.frequency.linearRampToValueAtTime(900,t+dur*.4); f.frequency.linearRampToValueAtTime(420,t+dur);
-        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+dur*.4); g.gain.linearRampToValueAtTime(0,t+dur);
-        s.connect(f); f.connect(g); g.connect(panOut()); s.start(t); s.stop(t+dur+.05);
+        // 沙啞、帶氣音的短促喘息（不再是柔和的長音，避免聽起來像海浪）
+        dur=Math.min(dur,1.3); v*=1.6;
+        const t=ac.currentTime, s=nsrc(), f=ac.createBiquadFilter(), g=ac.createGain(), out=panOut(), st=.035, steps=Math.round(dur/st);
+        f.type="bandpass"; f.Q.value=5; f.frequency.setValueAtTime(1700,t); f.frequency.linearRampToValueAtTime(2900,t+dur*.45); f.frequency.linearRampToValueAtTime(1300,t+dur);
+        g.gain.setValueAtTime(0,t);
+        for(let i=1;i<steps;i++){ g.gain.linearRampToValueAtTime(v*Math.sin(Math.PI*i/steps)*rnd(.15,1),t+i*st); }
+        g.gain.linearRampToValueAtTime(0,t+dur);
+        s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t+dur+.05);
       }catch(_){}
     }
     function whisper(dur,v){
@@ -7036,16 +7039,99 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
         g.connect(panOut());
       }catch(_){}
     }
+    function distort(k){
+      const ws=ac.createWaveShaper(), n=256, c=new Float32Array(n);
+      for(let i=0;i<n;i++){ const x=i*2/n-1; c[i]=(1+k)*x/(1+k*Math.abs(x)); }
+      ws.curve=c; return ws;
+    }
+    // 失真的尖嘯（像被掐住的尖叫）
+    function screech(dur,v){
+      if(!ac||!master) return;
+      try{
+        const t=ac.currentTime, g=ac.createGain(), ws=distort(40), f=ac.createBiquadFilter(), out=panOut();
+        f.type="bandpass"; f.Q.value=2.5; f.frequency.setValueAtTime(2200,t); f.frequency.exponentialRampToValueAtTime(700,t+dur);
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.03); g.gain.linearRampToValueAtTime(v*.7,t+dur*.6); g.gain.linearRampToValueAtTime(0,t+dur);
+        [1,1.06,1.414,.5].forEach((m,i)=>{
+          const o=ac.createOscillator(), lf=ac.createOscillator(), lg=ac.createGain();
+          o.type=i===3?"square":"sawtooth";
+          o.frequency.setValueAtTime(1100*m,t); o.frequency.exponentialRampToValueAtTime(380*m,t+dur);
+          lf.frequency.value=rnd(18,34); lg.gain.value=40*m; lf.connect(lg); lg.connect(o.frequency);
+          o.connect(ws); o.start(t); o.stop(t+dur+.05); lf.start(t); lf.stop(t+dur+.05);
+        });
+        ws.connect(f); f.connect(g); g.connect(out);
+      }catch(_){}
+    }
+    // 重擊：低頻衝擊＋一記噪音爆響
+    function impact(v){
+      if(!ac||!master) return;
+      try{
+        const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+        o.type="sine"; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(28,t+.5);
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.008); g.gain.exponentialRampToValueAtTime(.001,t+.9);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t+1);
+        const s=nsrc(), lp=ac.createBiquadFilter(), ng=ac.createGain();
+        lp.type="lowpass"; lp.frequency.setValueAtTime(3000,t); lp.frequency.exponentialRampToValueAtTime(120,t+.35);
+        ng.gain.setValueAtTime(v*.9,t); ng.gain.exponentialRampToValueAtTime(.001,t+.4);
+        s.connect(lp); lp.connect(ng); ng.connect(master); s.start(t); s.stop(t+.45);
+      }catch(_){}
+    }
+    // 不和諧的上升音（壓迫感越來越強）
+    function riser(dur,v){
+      if(!ac||!master) return;
+      try{
+        const t=ac.currentTime, g=ac.createGain(), f=ac.createBiquadFilter();
+        f.type="lowpass"; f.frequency.setValueAtTime(300,t); f.frequency.exponentialRampToValueAtTime(5000,t+dur);
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+dur*.9); g.gain.linearRampToValueAtTime(0,t+dur);
+        [[60,400],[63.5,424],[85,566]].forEach(a=>{ const o=ac.createOscillator(); o.type="sawtooth"; o.frequency.setValueAtTime(a[0],t); o.frequency.exponentialRampToValueAtTime(a[1],t+dur); o.connect(f); o.start(t); o.stop(t+dur+.05); });
+        f.connect(g); g.connect(master);
+      }catch(_){}
+    }
+    // 打開信的瞬間：重擊＋尖嘯＋耳鳴
+    function stinger(){ impact(1.1); screech(1.5,.55); setTimeout(()=>{ if(alive()) ring(4,.1); },250); }
+    // 越來越重的呼吸聲：一吸一吐，間隔越來越短、越來越大聲、越來越粗重沙啞，彷彿有東西慢慢貼近耳邊
+    let bLv=0, bTimer=0;
+    function heavyBreath(l){
+      if(!ac||!master) return;
+      try{
+        const t0=ac.currentTime, inD=.75-.32*l, exD=1-.34*l, v=.22+.78*l;
+        let out=master;
+        try{ if(ac.createStereoPanner){ const pn=ac.createStereoPanner(); pn.pan.value=rnd(-.35,.35); pn.connect(master); out=pn; } }catch(_){}
+        const pass=(t,d,vol,f0,f1,peak)=>{
+          const st=.03, n=Math.max(4,Math.round(d/st));
+          const layers=[[f0,f1,2.2,1]];
+          if(l>.25) layers.push([f0*.38,f1*.38,1.1,.9*l+.2]);   // 胸腔的粗重共鳴
+          if(l>.55) layers.push([3100,2400,5,.45*l]);          // 喘到發出嘶嘶聲
+          layers.forEach(L=>{
+            const s2=nsrc(), f=ac.createBiquadFilter(), g=ac.createGain();
+            f.type="bandpass"; f.Q.value=L[2]; f.frequency.setValueAtTime(L[0],t); f.frequency.linearRampToValueAtTime(L[1],t+d);
+            g.gain.setValueAtTime(0,t);
+            for(let i=1;i<n;i++){ const p=i/n, env=Math.pow(Math.sin(Math.PI*Math.pow(p,peak)),.8); g.gain.linearRampToValueAtTime(vol*L[3]*env*rnd(.45,1),t+i*st); }
+            g.gain.linearRampToValueAtTime(0,t+d);
+            s2.connect(f); f.connect(g); g.connect(out); s2.start(t); s2.stop(t+d+.05);
+          });
+        };
+        pass(t0,inD,v*.8,1100-300*l,2200,.8);              // 吸氣：漸強、突然收尾
+        pass(t0+inD+.07,exD,v,1900,800-250*l,1.25);        // 吐氣：一開始最響，慢慢洩出
+        setTimeout(()=>vib([Math.round(10+22*l),70,Math.round(10+22*l)]),Math.round(inD*1000));
+      }catch(_){}
+    }
+    function breathLoop(){
+      if(!alive()||!running) return;
+      if(ac&&master&&!blk) heavyBreath(bLv);
+      bLv=Math.min(1,bLv+.045);
+      bTimer=setTimeout(breathLoop,3000-1950*bLv);
+    }
     // 在背景隨機穿插，越緊張越密
     function ambient(){
       if(!alive()||!running) return;
       const t=tension;
       if(ac&&!blk&&t>0){
         const r=Math.random();
-        if(r<.28){ breath(rnd(1.8,3),.22+.2*t); vib([10,50,10]); }
-        else if(r<.5) creak(rnd(.9,1.8),.3+.3*t);
-        else if(r<.72) whisper(rnd(.9,1.6),.3+.25*t);
-        else if(r<.9){ knock(.45+.3*t); vib([22,70,22]); }
+        if(r<.2){ whisper(rnd(.9,1.6),.3+.25*t); }
+        else if(r<.4) creak(rnd(.9,1.8),.3+.3*t);
+        else if(r<.62) whisper(rnd(.9,1.6),.3+.25*t);
+        else if(r<.82){ knock(.45+.3*t); vib([22,70,22]); }
+        else if(r<.92) screech(rnd(.6,1),.1+.12*t);
         else ring(rnd(3,5),.05+.05*t);
       }
       sfxTimer=setTimeout(ambient,rnd(3200,7500)*(1-t*.45));
@@ -7120,7 +7206,7 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       return Math.min(420,Math.ceil(per*rows*1.12));
     };
     const cleanup=()=>{
-      running=false; clearTimeout(beatTimer); clearTimeout(fxTimer); clearTimeout(sfxTimer);
+      running=false; clearTimeout(beatTimer); clearTimeout(fxTimer); clearTimeout(sfxTimer); clearTimeout(bTimer);
       try{ if(navigator.vibrate) navigator.vibrate(0); }catch(_){}
       document.removeEventListener("keydown",onKey);
       if(ac){ setVol(0,.12); const c=ac; setTimeout(()=>{ try{ c.close(); }catch(_){} },700); }
@@ -7132,7 +7218,7 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       try{ if(typeof flashScreen==="function") flashScreen(); }catch(_){}
       const r=document.createElement("div");
       r.textContent="信被放回了原處。可是你總覺得，它還在看著你。";
-      r.style.cssText="position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;pointer-events:none;font-family:'DFKai-SB','BiauKai','Kaiti TC','KaiTi',serif;font-size:clamp(22px,6.2vw,30px);letter-spacing:.15em;line-height:2;color:#c8101c;text-shadow:0 0 14px rgba(181,2,15,.6);background:radial-gradient(ellipse at center,rgba(0,0,0,.94),#000 85%);animation:csr 4.6s ease forwards";
+      r.style.cssText="position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;pointer-events:none;font-family:'DFKai-SB','BiauKai','Kaiti TC','KaiTi',serif;font-size:clamp(22px,6.2vw,30px);letter-spacing:.15em;line-height:2;color:#c8101c;text-shadow:0 0 14px rgba(181,2,15,.6),0 2px 8px rgba(0,0,0,.9);background:radial-gradient(ellipse at center,rgba(0,0,0,.18) 0%,rgba(0,0,0,.55) 100%);animation:csr 4.6s ease forwards";
       if(!document.getElementById("chenSuResCss")){ const s2=document.createElement("style"); s2.id="chenSuResCss"; s2.textContent="@keyframes csr{0%{opacity:0}25%{opacity:1}75%{opacity:1}100%{opacity:0}}"; document.head.appendChild(s2); }
       document.body.appendChild(r);
       setTimeout(()=>r.remove(),4700);
@@ -7162,13 +7248,25 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
     document.addEventListener("keydown",onKey);
     ov2.onclick=()=>{ if(done) close(true); };
 
+    // 打開信的瞬間：整個畫面劇烈停電閃爍、紅光閃動、畫面撕裂（不用白光，避免過度刺眼；系統開啟「減少動態效果」時只暗閃一下）
+    const openFlicker=()=>{
+      if(reduce){ anim(dark,[{opacity:0},{opacity:.55},{opacity:0}],{duration:500}); return; }
+      const E="steps(1,end)", kd=[], kb=[], sk=[];
+      for(let i=0;i<18;i++){ kd.push({opacity:i%2?rnd(0,.1):rnd(.75,1),easing:E}); kb.push({opacity:i%3===1?rnd(.6,1):0,easing:E}); }
+      kd.push({opacity:0}); kb.push({opacity:0});
+      for(let i=0;i<10;i++) sk.push({transform:"translate("+rnd(-12,12)+"px,"+rnd(-6,6)+"px) skewX("+rnd(-5,5)+"deg)",easing:E});
+      sk.push({transform:"none"});
+      anim(dark,kd,{duration:1500}); anim(beatEl,kb,{duration:1500}); anim(stage,sk,{duration:1500});
+      vib([60,40,30,40,120]);
+    };
     // 4. 信的內容
     async function letter(){
       tension=.55; try{ if(typeof flashScreen==="function") flashScreen(); }catch(_){}
-      vib([50,40,50]); creak(1.8,.5);
+      vib([50,40,50]); stinger(); openFlicker(); bLv=Math.max(bLv,.5);
       scene("");
       flood.classList.remove("dim"); flood.innerHTML="";
       // 4-1 「不可以」從空白慢慢加速，塞滿整個螢幕，越來越抖
+      riser(10,.15);
       if(!await fillFlood(floodCount(),230,5,.4)) return;
       await sleep(450);
       // 4-2 猛然全黑、全部安靜
@@ -7190,19 +7288,19 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       if(!await typeInto(Q("#csK3"),"永遠在一起直到世界的消散",230)) return;
       await sleep(1000); if(!alive()) return;
       // 4-4 最後一擊：低音、紅閃、劇烈晃動，「不可以」從背後再淹上來
-      thump(1.2,52,26); setTimeout(()=>thump(.9,46,24),170);
+      thump(1.2,52,26); setTimeout(()=>thump(.9,46,24),170); screech(1.6,.7);
       try{ if(!reduce&&navigator.vibrate) navigator.vibrate([80,60,140,60,220]); }catch(_){}
       anim(beatEl,[{opacity:0},{opacity:1},{opacity:.35},{opacity:0}],{duration:1000});
       shake(800,14);
       flood.classList.add("dim");
       if(!await fillFlood(floodCount(),26,4,0)) return;
-      tension=.28; setVol(.7,.5);
+      tension=.28; setVol(.7,.5); bLv=1;
       await sleep(900); if(!alive()) return;
       done=true; const h=Q("#csHint"); if(h) h.classList.add("on");
     }
     // 3. 選「否」：沒得選，手不受控地打開
     async function noChoice(){
-      tension=.7;
+      tension=.7; bLv=Math.max(bLv,.4);
       vib([40,60,40,60,90]); creak(1.6,.55); setTimeout(()=>{ if(alive()) whisper(1.2,.5); },700);
       scene('<div class="cs-text" id="csT"></div>');
       const iv=setInterval(()=>{ if(!alive()) clearInterval(iv); else { shake(260,6); vib(14); } },300);
@@ -7219,9 +7317,8 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       Q("#chenYes").onclick=()=>{ if(busy) return; busy=true; letter(); };
       Q("#chenNo").onclick=()=>{ if(busy) return; busy=true; noChoice(); };
       tension=.3;
-      setTimeout(()=>{ if(alive()) breath(2.4,.28); },600);
-      if(!await typeInto(Q("#csT"),"我已經許久沒見到你了，\n你說死亡能把我們分開嗎……",130)) return;
-      await sleep(900); tension=.45;
+      const t1=Q("#csT"); t1.textContent="我已經許久沒見到你了，\n你說死亡能把我們分開嗎……"; anim(t1,[{opacity:0},{opacity:1}],{duration:1800,easing:"ease"});
+      await sleep(2600); tension=.45;
       if(!alive()) return;
       Q("#csAsk").classList.add("on"); Q("#csOp").classList.add("on");
       creak(1.2,.4); vib([20,80,20]);
@@ -7231,7 +7328,7 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
     Q("#csLv").onclick=()=>close(false);
     Q("#csGo").onclick=()=>{
       if(busy) return; busy=true;
-      audioOn(); tension=.15; heartbeat(); fx(); vib(30);
+      audioOn(); tension=.15; heartbeat(); fx(); vib(30); bLv=.05; bTimer=setTimeout(breathLoop,1800);
       anim(zoom,[{transform:"scale(1)"},{transform:"scale(1.14)"}],{duration:70000,fill:"forwards",easing:"linear"});
       try{ if(typeof flashScreen==="function") flashScreen(); }catch(_){}
       busy=false; surface();
@@ -7329,10 +7426,10 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
     if(!window.Auth||!Auth.requireLogin()) return;
     const t=ta.value.trim();
     if(!t){ ta.focus(); return; }
-    // 彩蛋：整則貼文內容「只有」陳粟（一字不差）才觸發，而且不會真的送出
-    if(!editKey&&t==="陳粟"){
+    // 彩蛋：投稿內容「只有」好友（一字不差）才觸發好友彩蛋，而且不會真的送出
+    if(!editKey&&t==="好友"){
       closeForm(); ta.value=""; cnt.textContent="0 / 200";
-      chenSuEgg();
+      friendEgg();
       return;
     }
     const d=getDb(); if(!d) return alert("暫時無法連線");
@@ -7674,10 +7771,10 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
     if(!window.Auth||!Auth.requireLogin()) return;
     const t=cTa.value.trim();
     if(!t||!curPost){ cTa.focus(); return; }
-    // 彩蛋：在貼文底下留言，整則留言「只有」好友（一字不差）才觸發，而且不會真的送出
-    if(t==="好友"){
+    // 彩蛋：在貼文底下留言，整則留言「只有」陳粟（一字不差）才觸發，而且不會真的送出
+    if(t==="陳粟"){
       cTa.value=""; fitComposer(); cTa.blur();
-      friendEgg();
+      chenSuEgg();
       return;
     }
     const d=getDb(); if(!d) return alert("暫時無法連線");
