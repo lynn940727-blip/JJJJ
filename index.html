@@ -11686,27 +11686,28 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 #logList .log-row[data-k="__ghost005"]{cursor:pointer}
 .vn5{position:fixed;inset:0;z-index:100025;display:none;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;background:var(--bg);-webkit-tap-highlight-color:transparent}
 .vn5.show{display:block}
-.vn5-bg{position:absolute;inset:-3%;background:#0b1110 center/cover no-repeat;filter:brightness(.62) saturate(.75);animation:vn5Drift 18s ease-in-out infinite alternate}
+.vn5{opacity:0;transition:opacity 1.2s ease}
+.vn5.vis{opacity:1}
+.vn5-bg{position:absolute;inset:-3%;background:#0b1110 center/cover no-repeat;filter:brightness(.62) saturate(.75);opacity:0;transition:opacity 2.2s ease;animation:vn5Drift 18s ease-in-out infinite alternate}
+.vn5.vis.bgok .vn5-bg{opacity:1}
 .vn5-fog{position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(ellipse 40% 22% at 25% 70%,rgba(190,215,210,.20),transparent 70%),radial-gradient(ellipse 45% 25% at 75% 45%,rgba(190,215,210,.14),transparent 70%);animation:vn5Fog 11s ease-in-out infinite alternate}
 .vn5-dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.7)),linear-gradient(transparent 55%,rgba(10,7,6,.95))}
-.vn5-shade{position:absolute;left:50%;bottom:22%;width:min(72vw,420px);fill:#010302;filter:blur(9px);opacity:0;transform:translateX(-30%) scale(.55);transform-origin:50% 100%;transition:opacity 2.6s ease,transform 3.6s ease,filter 3.6s ease;pointer-events:none}
-.vn5.near .vn5-shade{opacity:.88;transform:translateX(-40%) scale(1);filter:blur(5px)}
-.vn5-hand{position:absolute;left:17%;top:34%;width:min(26vw,150px);fill:rgba(3,8,7,.9);filter:blur(1.5px) drop-shadow(0 0 10px rgba(190,215,210,.5));opacity:0;transform:scale(1.5) rotate(-12deg);pointer-events:none}
-.vn5.near .vn5-hand{animation:vn5Slap .18s ease-in 2.8s forwards}
+.vn5-shade{position:absolute;left:50%;bottom:24%;width:min(46vw,260px);transform:translateX(-50%);fill:#010302;filter:blur(7px);opacity:0;transition:opacity 3.5s ease;pointer-events:none}
+.vn5.near .vn5-shade{opacity:.45}
 .vn5-flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .vn5.flash .vn5-flash{animation:vn5Flash .55s steps(1) 1}
 @keyframes vn5Drift{to{transform:scale(1.05)}}
 @keyframes vn5Fog{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
-@keyframes vn5Slap{to{opacity:1;transform:scale(1) rotate(-12deg)}}
 @keyframes vn5Flash{0%{opacity:.92}20%{opacity:.1}40%{opacity:.85}65%{opacity:0}}
-.vn5-box{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));width:min(92vw,680px);min-height:148px;padding:22px 18px 28px;background:linear-gradient(rgba(10,14,13,.86),rgba(10,7,6,.95));border-top:1px solid var(--clinical-dim);border-bottom:1px solid var(--clinical-dim);font-family:var(--serif);color:var(--bone);line-height:1.9;font-size:17px}
-.vn5-mad{color:var(--c-warn);font-size:1.35em;font-weight:700;letter-spacing:.1em}
-.vn5-who{position:absolute;top:-14px;left:14px;padding:1px 12px;background:#0a0e0d;border:1px solid currentColor;font-family:var(--mono);font-size:13px;letter-spacing:.14em}
-.vn5-who:empty{display:none}
-.vn5-act{color:var(--bone-dim);font-size:13px;margin-bottom:4px}
-.vn5-l{color:var(--c-warn)}
-.vn5-m{color:#6ca6c9}
-.vn5-next{position:absolute;right:14px;bottom:6px;font-size:12px;color:var(--bone-dim)}
+.vn5-box{position:absolute;left:0;right:0;bottom:0;height:calc(280px + env(safe-area-inset-bottom,0px));padding:88px max(28px,calc(50% - 310px)) 0;background:linear-gradient(transparent,rgba(17,11,8,.82) 30%,rgba(10,7,6,.97) 70%);font-family:var(--serif);color:var(--bone);line-height:2;font-size:17px;letter-spacing:.04em}
+.vn5-who{font-size:14px;font-weight:700;letter-spacing:.32em;min-height:2em}
+.vn5-who:not(:empty)::after{content:"";display:block;width:150px;height:1px;margin:2px 0 10px;background:linear-gradient(90deg,currentColor,transparent)}
+.vn5-act{color:var(--bone-dim);font-size:13px;opacity:.9;margin-bottom:4px}
+.vn5-l{color:#b8646a}
+.vn5-m{color:#8299ad}
+.vn5-mad{color:var(--c-warn);font-size:1.3em;font-weight:700;letter-spacing:.12em}
+.vn5-next{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:7px;height:7px;margin-left:-3px;border:1px solid var(--bone-dim);transform:rotate(45deg);animation:vn5Breath 2.4s ease-in-out infinite}
+@keyframes vn5Breath{0%,100%{opacity:.2}50%{opacity:.85}}
 .vn5-close{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:44px;height:44px;background:none;border:0;color:var(--bone-dim);font-size:18px;cursor:pointer}
 .vn5-end{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;font-family:var(--serif);letter-spacing:.4em;color:var(--bone-dim);opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 .vn5.end .vn5-end{opacity:1}
@@ -11715,10 +11716,9 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
   <div class="vn5-bg"></div>
   <svg class="vn5-shade" viewBox="0 0 200 320" aria-hidden="true"><path d="M100 18c-27 0-42 22-40 52 1 20 9 33 17 40-2 14-10 19-30 27-24 10-31 34-34 70L6 320h188l-7-113c-3-36-10-60-34-70-20-8-28-13-30-27 8-7 16-20 17-40 2-30-13-52-40-52z"/></svg>
   <div class="vn5-fog"></div>
-  <svg class="vn5-hand" viewBox="0 0 100 130" aria-hidden="true"><path d="M30 128C24 108 8 92 4 74c-2-9 7-11 13-4l11 14-7-58c-1-9 10-11 12-2l9 41 1-55c0-10 13-10 13 0l3 54 9-48c2-9 14-7 12 2l-6 52 12-28c4-8 14-4 11 4L80 92c-3 14-10 22-11 36z"/></svg>
   <div class="vn5-dark"></div>
   <div class="vn5-flash"></div>
-  <div class="vn5-box"><div class="vn5-who"></div><div class="vn5-act"></div><div class="vn5-say"></div><div class="vn5-next">▼</div></div>
+  <div class="vn5-box"><div class="vn5-who"></div><div class="vn5-act"></div><div class="vn5-say"></div><div class="vn5-next"></div></div>
   <div class="vn5-end"></div>
   <button class="vn5-close" type="button" aria-label="關閉">✕</button>
 </div>
@@ -11751,7 +11751,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     (function next(){
       const url = list.shift(); if(!url){ bgDone = false; return; }
       const im = new Image();
-      im.onload = () => { $("bg").style.backgroundImage = 'url("' + encodeURI(url) + '")'; };
+      im.onload = () => { $("bg").style.backgroundImage = 'url("' + encodeURI(url) + '")'; void ov.offsetWidth; ov.classList.add("bgok"); };
       im.onerror = next;
       im.src = url;
     })();
@@ -11778,21 +11778,32 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
       if(n >= parts.length){ clearInterval(timer); typing = false; }
     }, 45);
   }
-  function close(){ clearInterval(timer); ov.classList.remove("show", "near", "end", "flash"); }
+  let endTimers = [];
+  function stopEnd(){ endTimers.forEach(clearTimeout); endTimers = []; }
+  function close(){ clearInterval(timer); stopEnd(); ov.classList.remove("show", "vis", "near", "end", "flash"); }
+  // 轉黑 → 停一下 → 整層淡出、自己退出
+  function finish(){
+    clearInterval(timer);
+    ov.classList.add("end");
+    endTimers = [setTimeout(() => ov.classList.remove("vis"), 2000), setTimeout(close, 3300)];
+  }
   function advance(){
     if(Date.now() < readyAt) return;
-    if(ov.classList.contains("end")){ close(); return; }
+    if(ov.classList.contains("end")) return;
     if(typing){ clearInterval(timer); typing = false; $("say").innerHTML = full.replace(/\{[LMP]\}/g, k => NAME[k]).replace("「瘋子」", '<span class="vn5-mad">「瘋子」</span>'); return; }
     if(++i < S.length) show();
-    else { ov.classList.add("end"); readyAt = Date.now() + 1200; }
+    else finish();
   }
   document.addEventListener("click", e => {
     const row = e.target.closest && e.target.closest('#logList .log-row[data-k="__ghost005"]');
     if(!row) return;
     if(document.activeElement) document.activeElement.blur();
     i = 0; readyAt = Date.now() + 300;
-    ov.classList.remove("end");
+    stopEnd();
+    ov.classList.remove("end", "near", "vis");
     ov.classList.add("show");
+    void ov.offsetWidth;
+    ov.classList.add("vis");
     loadBg();
     show();
   });
