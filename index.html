@@ -11686,11 +11686,23 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 #logList .log-row[data-k="__ghost005"]{cursor:pointer}
 .vn5{position:fixed;inset:0;z-index:100025;display:none;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;background:var(--bg);-webkit-tap-highlight-color:transparent}
 .vn5.show{display:block}
-.vn5-door{position:absolute;left:50%;top:8%;bottom:30%;width:min(78vw,440px);transform:translateX(-50%);border:2px solid var(--line);background:linear-gradient(90deg,transparent 49.6%,var(--line) 49.6% 50.4%,transparent 50.4%),radial-gradient(ellipse at 50% 70%,rgba(127,154,151,.34),rgba(76,94,92,.14) 55%,rgba(19,15,14,.9));box-shadow:0 0 70px rgba(127,154,151,.14),inset 0 0 50px #000}
-.vn5-shade{position:absolute;left:58%;bottom:0;width:30%;height:72%;border-radius:48% 48% 8% 8%/30% 30% 4% 4%;background:#000;filter:blur(16px);opacity:0;transform:scale(.6);transform-origin:50% 100%;transition:opacity 3s ease,transform 4s ease}
-.vn5.near .vn5-shade{opacity:.85;transform:scale(1)}
-.vn5-box{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));width:min(92vw,680px);min-height:172px;padding:18px 18px 30px;background:rgba(19,15,14,.95);border:1px solid var(--blood-dim);font-family:var(--serif);color:var(--bone);line-height:1.9;font-size:16px}
-.vn5-who{font-family:var(--mono);font-size:13px;letter-spacing:.14em;margin-bottom:6px;min-height:1.9em}
+.vn5-bg{position:absolute;inset:-3%;background:#0b1110 center/cover no-repeat;filter:brightness(.62) saturate(.75);animation:vn5Drift 18s ease-in-out infinite alternate}
+.vn5-fog{position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(ellipse 40% 22% at 25% 70%,rgba(190,215,210,.20),transparent 70%),radial-gradient(ellipse 45% 25% at 75% 45%,rgba(190,215,210,.14),transparent 70%);animation:vn5Fog 11s ease-in-out infinite alternate}
+.vn5-dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.7)),linear-gradient(transparent 55%,rgba(10,7,6,.95))}
+.vn5-shade{position:absolute;left:50%;bottom:22%;width:min(72vw,420px);fill:#010302;filter:blur(9px);opacity:0;transform:translateX(-30%) scale(.55);transform-origin:50% 100%;transition:opacity 2.6s ease,transform 3.6s ease,filter 3.6s ease;pointer-events:none}
+.vn5.near .vn5-shade{opacity:.88;transform:translateX(-40%) scale(1);filter:blur(5px)}
+.vn5-hand{position:absolute;left:17%;top:34%;width:min(26vw,150px);fill:rgba(3,8,7,.9);filter:blur(1.5px) drop-shadow(0 0 10px rgba(190,215,210,.5));opacity:0;transform:scale(1.5) rotate(-12deg);pointer-events:none}
+.vn5.near .vn5-hand{animation:vn5Slap .18s ease-in 2.8s forwards}
+.vn5-flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.vn5.flash .vn5-flash{animation:vn5Flash .55s steps(1) 1}
+@keyframes vn5Drift{to{transform:scale(1.05)}}
+@keyframes vn5Fog{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+@keyframes vn5Slap{to{opacity:1;transform:scale(1) rotate(-12deg)}}
+@keyframes vn5Flash{0%{opacity:.92}20%{opacity:.1}40%{opacity:.85}65%{opacity:0}}
+.vn5-box{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));width:min(92vw,680px);min-height:148px;padding:22px 18px 28px;background:linear-gradient(rgba(10,14,13,.86),rgba(10,7,6,.95));border-top:1px solid var(--clinical-dim);border-bottom:1px solid var(--clinical-dim);font-family:var(--serif);color:var(--bone);line-height:1.9;font-size:17px}
+.vn5-mad{color:var(--c-warn);font-size:1.35em;font-weight:700;letter-spacing:.1em}
+.vn5-who{position:absolute;top:-14px;left:14px;padding:1px 12px;background:#0a0e0d;border:1px solid currentColor;font-family:var(--mono);font-size:13px;letter-spacing:.14em}
+.vn5-who:empty{display:none}
 .vn5-act{color:var(--bone-dim);font-size:13px;margin-bottom:4px}
 .vn5-l{color:var(--c-warn)}
 .vn5-m{color:#6ca6c9}
@@ -11700,9 +11712,14 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 .vn5.end .vn5-end{opacity:1}
 </style>
 <div class="vn5" id="vn5">
-  <div class="vn5-door"><div class="vn5-shade"></div></div>
+  <div class="vn5-bg"></div>
+  <svg class="vn5-shade" viewBox="0 0 200 320" aria-hidden="true"><path d="M100 18c-27 0-42 22-40 52 1 20 9 33 17 40-2 14-10 19-30 27-24 10-31 34-34 70L6 320h188l-7-113c-3-36-10-60-34-70-20-8-28-13-30-27 8-7 16-20 17-40 2-30-13-52-40-52z"/></svg>
+  <div class="vn5-fog"></div>
+  <svg class="vn5-hand" viewBox="0 0 100 130" aria-hidden="true"><path d="M30 128C24 108 8 92 4 74c-2-9 7-11 13-4l11 14-7-58c-1-9 10-11 12-2l9 41 1-55c0-10 13-10 13 0l3 54 9-48c2-9 14-7 12 2l-6 52 12-28c4-8 14-4 11 4L80 92c-3 14-10 22-11 36z"/></svg>
+  <div class="vn5-dark"></div>
+  <div class="vn5-flash"></div>
   <div class="vn5-box"><div class="vn5-who"></div><div class="vn5-act"></div><div class="vn5-say"></div><div class="vn5-next">▼</div></div>
-  <div class="vn5-end">暗場</div>
+  <div class="vn5-end"></div>
   <button class="vn5-close" type="button" aria-label="關閉">✕</button>
 </div>
 <script>
@@ -11711,42 +11728,61 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
   const $ = c => ov.querySelector(".vn5-" + c);
   // who: l = 研究員001、m = 研究員002、"" = 旁白；名字只在對白裡出現（{L}、{M} 會上色）
   const S = [
-    ["", "", "機構長廊，通往溫室的玻璃門前。夜。"],
-    ["", "", "玻璃蒙著厚重的霧氣，研究員002正要推門。"],
-    ["l", "眉梢微挑", "{M}？這個時辰，你怎麼會在這裡？"],
-    ["m", "漫不經心地理了理袖口", "去溫室一趟。要一起嗎，{L}？"],
-    ["l", "", "我在門外等你就好。"],
-    ["m", "", "難得有人陪我值夜班，卻連進去都不敢……？"],
+    ["", "", "夜晚，機構長廊，通往溫室的玻璃門前。"],
+    ["", "", "玻璃上凝結著厚重的水霧，研究員002伸手，正要推門。"],
+    ["l", "眉梢微挑", "{M}？這麼晚了，你怎麼還在這裡？"],
+    ["m", "向門後點了點頭", "有東西要送進去。一起去吧，{L}？"],
+    ["l", "", "不了，我在這裡等你。"],
+    ["m", "挑了挑眉，似笑非笑地看著他", ""],
     ["l", "搖了搖頭", "你不知道。裡頭有些東西，你絕不會想去招惹。"],
-    ["m", "面露疑惑", ""],
-    ["l", "沉默，朝門內看了一眼，確認霧氣後頭沒有動靜", ""],
-    ["l", "壓低聲音，彷彿唯恐被什麼聽見", "先前襲擊主持人的那個……「瘋子」。"],
-    ["", "", "玻璃另一側，一道身影緩緩靠近霧面。兩人都沒有察覺。"]
+    ["m", "", "什麼東西？"],
+    ["l", "沉默片刻，朝玻璃門內看了一眼", ""],
+    ["l", "刻意壓低聲音", "先前襲擊主持人的那個……{P}「瘋子」。"],
+    ["", "", "玻璃另一側，一道身影緩緩靠近霧面。"]
   ];
   const WHO = {l: "研究員001", m: "研究員002"};
-  const NAME = {"{L}": '<span class="vn5-l">Leon</span>', "{M}": '<span class="vn5-m">Maurice</span>'};
+  const NAME = {"{L}": '<span class="vn5-l">Leon</span>', "{M}": '<span class="vn5-m">Maurice</span>', "{P}": ""};
+  // 溫室背景圖：第一次打開才下載
+  let bgDone = false;
+  function loadBg(){
+    if(bgDone) return; bgDone = true;
+    const list = [];
+    ["egg","agg"].forEach(d => ["png","jpg","jpeg","webp","PNG","JPG"].forEach(x => list.push(d + "/信標一." + x)));
+    (function next(){
+      const url = list.shift(); if(!url){ bgDone = false; return; }
+      const im = new Image();
+      im.onload = () => { $("bg").style.backgroundImage = 'url("' + encodeURI(url) + '")'; };
+      im.onerror = next;
+      im.src = url;
+    })();
+  }
   let i = 0, timer = null, typing = false, full = "", readyAt = 0;
   function show(){
     const [w, act, say] = S[i];
+    ov.classList.remove("flash");
     $("who").textContent = WHO[w] || "";
     $("who").className = "vn5-who" + (w ? " vn5-" + w : "");
     $("act").textContent = act ? "（" + act + "）" : "";
     ov.classList.toggle("near", i === S.length - 1);
     full = say;
-    const parts = say.split(/(\{[LM]\})/).flatMap(p => NAME[p] ? [NAME[p]] : Array.from(p));
+    const parts = say.split(/(\{[LMP]\}|「瘋子」)/).flatMap(p =>
+      p === "{P}" ? Array(24).fill("").concat("{F}") :
+      p === "「瘋子」" ? ['<span class="vn5-mad">「瘋子」</span>'] :
+      p in NAME ? [NAME[p]] : Array.from(p));
     let n = 0;
     $("say").innerHTML = ""; typing = true;
     clearInterval(timer);
     timer = setInterval(() => {
-      $("say").innerHTML = parts.slice(0, ++n).join("");
+      if(parts[n] === "{F}"){ ov.classList.add("flash"); }
+      $("say").innerHTML = parts.slice(0, ++n).join("").replace("{F}", "");
       if(n >= parts.length){ clearInterval(timer); typing = false; }
     }, 45);
   }
-  function close(){ clearInterval(timer); ov.classList.remove("show", "near", "end"); }
+  function close(){ clearInterval(timer); ov.classList.remove("show", "near", "end", "flash"); }
   function advance(){
     if(Date.now() < readyAt) return;
     if(ov.classList.contains("end")){ close(); return; }
-    if(typing){ clearInterval(timer); typing = false; $("say").innerHTML = full.replace(/\{[LM]\}/g, k => NAME[k]); return; }
+    if(typing){ clearInterval(timer); typing = false; $("say").innerHTML = full.replace(/\{[LMP]\}/g, k => NAME[k]).replace("「瘋子」", '<span class="vn5-mad">「瘋子」</span>'); return; }
     if(++i < S.length) show();
     else { ov.classList.add("end"); readyAt = Date.now() + 1200; }
   }
@@ -11757,6 +11793,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
     i = 0; readyAt = Date.now() + 300;
     ov.classList.remove("end");
     ov.classList.add("show");
+    loadBg();
     show();
   });
   ov.addEventListener("click", advance);
