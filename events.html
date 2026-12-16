@@ -6234,9 +6234,9 @@ body.cs-open .menu-panel{z-index:100015}
 #drRes .rs-blk .bk-tx{position:absolute;left:0;right:0;top:calc(50% + min(24vw,15vh) + 26px);text-align:center;font:500 10px var(--mono,monospace);text-indent:.55em;color:#c9a45c;opacity:0;animation:bkTx 1.3s ease-out 1.7s both}
 #drRes .rs-blk .bk-tx small{display:block;margin-top:9px;font-size:8px;letter-spacing:.4em;text-indent:.4em;color:rgba(168,159,146,.7)}
 #drRes .rs-blk .bk-m{position:absolute;width:3px;height:3px;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff6d6,#e9c97e 55%,#b8913f);box-shadow:0 0 6px 1px rgba(233,201,126,.75);animation:bkMote 2.6s ease-out var(--dl) both}
-#drRes .rs-blk .bk-glow{position:absolute;left:0;right:0;top:50%;height:96vh;opacity:0;background:radial-gradient(ellipse 62% 50% at 50% 50%,rgba(255,246,214,.98) 0%,rgba(233,201,126,.6) 26%,rgba(181,2,15,.22) 54%,transparent 76%);animation:bkGlow .65s cubic-bezier(.5,0,.85,.45) calc(var(--d) - .65s) both}
-#drRes.ur .rs-flashw{background:radial-gradient(circle at 50% 46%,rgba(255,244,210,.95) 0%,rgba(233,201,126,.45) 38%,rgba(122,14,14,.3) 75%);animation:rsUrFlash .9s ease-out var(--d) both}
-#drRes .rs-flashw{position:absolute;inset:0;z-index:25;background:radial-gradient(circle at 50% 46%,rgba(230,221,207,.9) 0%,rgba(168,159,146,.35) 38%,rgba(122,14,14,.25) 75%);opacity:0;pointer-events:none;animation:rsSoft .7s ease-out var(--d) both}
+#drRes .rs-blk .bk-glow{display:none;position:absolute;left:0;right:0;top:50%;height:96vh;opacity:0;background:radial-gradient(ellipse 62% 50% at 50% 50%,rgba(255,246,214,.98) 0%,rgba(233,201,126,.6) 26%,rgba(181,2,15,.22) 54%,transparent 76%);animation:bkGlow .65s cubic-bezier(.5,0,.85,.45) calc(var(--d) - .65s) both}
+#drRes.ur .rs-flashw{background:radial-gradient(circle at 50% 46%,rgba(201,164,92,.22) 0%,rgba(122,14,14,.14) 38%,transparent 72%);animation:rsUrFlash .9s ease-out var(--d) forwards}
+#drRes .rs-flashw{position:absolute;inset:0;z-index:25;background:radial-gradient(circle at 50% 46%,rgba(230,221,207,.9) 0%,rgba(168,159,146,.35) 38%,rgba(122,14,14,.25) 75%);opacity:0;pointer-events:none;animation:rsSoft .7s ease-out var(--d) forwards}
 #drRes.pen .rs-rv,#drRes.pen .rs-flashw,#drRes.pen .rs-btns{display:none}
 #drRes.go .rs-pre{pointer-events:none}
 #drRes::before{content:"";position:absolute;inset:0;z-index:29;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
