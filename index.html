@@ -4734,7 +4734,7 @@ const SharedStore = (function(){
       }
       // 彩蛋：搜尋欄打 005 → 最上面多出一筆信標擊殺赫斯提亞的紀錄（只在畫面上顯示，不存資料庫，也不能撤銷或刪除）
       if(q === "005" && (!g || g === "實驗體")){
-        out.unshift({k: "__ghost005", t: fmt({ts: new Date("2026-12-12T00:05:00+08:00").getTime()}).t, g: "實驗體", msg: "「實驗體005——信標」擊殺「赫斯提亞」。", dead: true, u: false, own: ""});
+        out.unshift({k: "__ghost005", t: fmt({ts: new Date("2026-09-07T13:46:00+08:00").getTime()}).t, g: "實驗體", msg: "「實驗體005——信標」擊殺「赫斯提亞」。", dead: true, u: false, own: ""});
       }
       const ACTOR_COLOR = {"資助者":"#8c84ce", "醫療清潔部隊":"#6ca6c9", "實驗體":"#c23c45"};
       const colorOf = txt =>
@@ -11704,6 +11704,7 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
 .vn5-who:not(:empty)::after{content:"";display:block;width:150px;height:1px;margin:2px 0 10px;background:linear-gradient(90deg,currentColor,transparent)}
 .vn5-act{color:var(--bone-dim);font-size:13px;opacity:.9;margin-bottom:4px}
 .vn5-l{color:#b8646a}
+.vn5-say .vn5-l{color:#ff4d5e;text-shadow:0 0 6px rgba(255,40,60,.75),0 0 12px rgba(230,25,45,.4)}
 .vn5-m{color:#8299ad}
 .vn5-mad{color:var(--c-warn);font-size:1.3em;font-weight:700;letter-spacing:.12em}
 .vn5-next{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:7px;height:7px;margin-left:-3px;border:1px solid var(--bone-dim);transform:rotate(45deg);animation:vn5Breath 2.4s ease-in-out infinite}
