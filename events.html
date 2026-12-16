@@ -6816,7 +6816,7 @@ body.ar-open .menu-panel{z-index:100015}
   <div id="drTenOv">
     <button type="button" id="tnSkip">SKIP</button>
     <div class="tn-n" id="tnN"></div>
-    <div class="tn-all"><div class="tn-hd"><small>EVENT ⁄ 05</small><h3>覓跡結果</h3><i></i></div><div id="tnGrid"></div><div class="tn-btns"><button type="button" id="tnAgain">再抽十次</button><button type="button" id="tnOk">確認</button></div></div>
+    <div class="tn-all"><div class="tn-hd"><small>EVENT ⁄ 05</small><h3>覓跡結果</h3><i></i></div><div id="tnGrid"></div><div class="tn-btns"><button type="button" id="tnAgain"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>再次覓跡</span></button><button type="button" id="tnOk">確認</button></div></div>
   </div>
   <div id="drImgErr" style="display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;padding:8px 10px;border:1px solid #b0141f;border-radius:8px;background:rgba(10,7,6,.95);color:#e6ddcf;font:500 11px/1.5 monospace;word-break:break-all"></div>
   <div class="dr-toast" id="drToast"></div>
@@ -6933,6 +6933,21 @@ body.ar-open .menu-panel{z-index:100015}
   $("drResImg").addEventListener("load",function(){this.style.display="";});
   $("drResOk").addEventListener("click",resClose);
   $("drResAgain").addEventListener("click",draw);
+  /* 預先載入立繪，抽到時不用等 */
+  var PRE=null;
+  function preload(){
+    if(PRE)return;
+    PRE=IMG.map(function(p,i){
+      var bases=[B(p)];if(ALT[B(p)])bases.push(ALT[B(p)]);
+      var im=new Image(),k=0,path=p;
+      /* 找到能讀的路徑後記下來，之後抽卡不再重試錯誤路徑 */
+      im.onload=function(){IMG[i]=path;if(im.decode)im.decode().catch(function(){});};
+      im.onerror=function(){if(++k<bases.length*EXT.length){path=bases[Math.floor(k/EXT.length)]+EXT[k%EXT.length];im.src=U(path);}};
+      im.src=U(path);return im;
+    });
+  }
+  var en=document.getElementById("drawEnterBtn");if(en)en.addEventListener("click",preload);
+  $("drOne").addEventListener("pointerdown",preload);$("drTen").addEventListener("pointerdown",preload);
   $("drOne").addEventListener("click",function(){tl=null;if(cur===0)draw();else toast("覓跡尚未開放");});
   $("drAlbum").addEventListener("click",function(){toast("卡冊尚未開放");});
   $("drTen").addEventListener("click",function(){if(cur!==0){toast("覓跡尚未開放");return;}tl=roll();ti=0;draw();});
@@ -6954,7 +6969,7 @@ body.ar-open .menu-panel{z-index:100015}
     /* [left%, top%, width%, z]：依稀有度由主角往外，左右刻意不對稱 */
     var SL=[[33,30,34,20],[12,42,26,19],[63,35,25,18],[0,31,21,17],[78,48,22,17],[40,2,22,6],[20,9,21,5],[61,0,21,5],[2,1,19,4],[80,11,20,4]];
     $("tnGrid").innerHTML=tl.slice().sort(function(x,y){return rank(y)-rank(x);}).map(function(c,i){var q=SL[i];var h=card(c,' style="left:'+q[0]+'%;top:'+q[1]+'%;width:'+q[2]+'%;z-index:'+q[3]+';animation-delay:'+((9-i)*.06).toFixed(2)+'s"');return i>4?h.replace('class="tn-c ','class="tn-c bk '):h;}).join("");
-    $("drTenOv").className="on all";
+    $("drTenOv").className="on all";$("tnOk").classList.toggle("hot",tl.some(function(c){return rank(c)>=2;}));
   }
   $("tnSkip").addEventListener("click",tenAll);
   $("tnOk").addEventListener("click",resClose);
@@ -9100,6 +9115,17 @@ body:has(#drTenOv.on) #menuToggle{visibility:hidden}
 #drRes.go.sr .rs-bg,#drRes.go.sr .rs-frame,#drRes.go.sr .rs-word,#drRes.go.sr .rs-char,#drRes.go.sr .rs-disc,#drRes.go.sr .rs-ring,#drRes.go.sr .rs-ur,#drRes.go.sr .rs-code,#drRes.go.sr .rs-plate,#drRes.go.sr .rs-btns,#drRes.go.sr .rs-rar,#drRes.go.sr .rs-ruler,#drRes.go.sr .rs-vt,#drRes.go.sr .rs-rv::before{animation-delay:.45s!important}
 #drRes.go.sr .rs-cv{display:block;animation-duration:.45s}
 #drRes.go.sr .rs-flashw{display:block}
+/* 十抽結果按鈕：米白＋灰；有 SSR／UR 時確認鈕轉紅 */
+#drTenOv .tn-btns{gap:12px;width:min(84vw,390px)}
+#drTenOv .tn-btns button{flex:1;min-width:0;height:40px;display:flex;align-items:center;justify-content:center;border:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+#drTenOv .tn-btns #tnAgain{flex:1.25;background:linear-gradient(90deg,#c4bbae,#e6ddcf 40%);color:#140c0a;padding:0 8px;gap:4px}
+#drTenOv .tn-btns #tnAgain span{flex:1;text-align:center;white-space:nowrap}
+#drTenOv #tnAgain .cu{display:flex;align-items:center;gap:3px;font-style:normal}
+#drTenOv #tnAgain .ic{width:18px;height:18px}
+#drTenOv #tnAgain .cu b{font-size:10px;letter-spacing:0}
+#drTenOv .tn-btns #tnOk{background:#4b515b;color:#fff}
+#drTenOv .tn-btns #tnOk.hot{background:#970000}
+#drTenOv #tnAgain .rg{stroke:#b5020f;stroke-width:2.2}
 </style>
 </body>
 </html>
