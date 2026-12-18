@@ -6785,7 +6785,7 @@ body.ar-open .menu-panel{z-index:100015}
     <div class="dr-tools"><button type="button" id="drMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.4"/></svg>卡池詳情<small>DETAIL</small></button><button type="button" id="drAlbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 8.5h5"/></svg>卡冊<small>ALBUM</small></button></div>
   </div>
   <div id="drModal" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡池詳情"><div class="dr-mh"><div><small id="drMEn"></small><b>卡池詳情</b></div><button type="button" id="drMClose" aria-label="關閉">✕</button></div><div class="dr-mb" id="drDet"></div></div></div>
-  <div id="drAlbumM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡冊"><div class="dr-mh"><div><small>COLLECTION</small><b>卡冊</b></div><span class="al-cnt" id="alCnt"></span><button type="button" id="alClose" aria-label="關閉">✕</button></div><div class="al-bar"><i id="alBar"></i></div><div class="al-mb" id="alGrid"></div></div></div>
+  <div id="drAlbumM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡冊"><div class="al-h"><span class="al-en">COLLECTION</span><div class="al-sub"><span class="al-zh">卡冊</span><i class="al-bk"></i><span class="al-cnt" id="alCnt"></span></div><button type="button" id="alClose" aria-label="關閉">✕</button></div><div class="al-bar"><div class="al-trk"><i id="alBar"></i></div><span class="al-pct" id="alPct">0%</span></div><div class="al-mb" id="alGrid"></div></div></div>
   <div id="alEd" class="dr-modal" aria-hidden="true"><div class="ed-box" role="dialog" aria-label="編輯裁切"><div class="ed-h"><div><small>ADMIN ／ CROP</small><b id="edName"></b></div><button type="button" id="edX" aria-label="關閉">✕</button></div><div class="ed-stage" id="edStage"><div class="ed-frame" id="edFrame"><img id="edImg" alt=""><div class="ed-mask"></div></div></div><div class="ed-ctl"><div class="ed-hint">拖曳移動　雙指／滑桿縮放　框內就是卡冊會看到的範圍</div><input type="range" id="edS" min="0.4" max="6" step="0.01"><div class="ed-btns"><button type="button" id="edReset">重設</button><button type="button" id="edSave" class="pri">儲存</button></div></div></div></div>
     <div class="dr-act"><div class="dr-bar"><div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div></div></div>
   <div id="drRes" aria-hidden="true">
@@ -6986,13 +6986,14 @@ body.ar-open .menu-panel{z-index:100015}
     $("alGrid").innerHTML=rows.map(function(r,ri){
       var f=r.length<3;
       return '<div class="al-row k'+r.length+'">'+(f?'<div class="al-f l"></div>':'')+r.map(function(x,xi){
-        var i=idx++,mt=((xi+ri)%2?"margin-top:10px;":""),dl='--d:'+((N-1-Math.min(i,N-1))*.07).toFixed(2)+'s;';
+        var i=idx++,mt="",dl='--d:'+((N-1-Math.min(i,N-1))*.07).toFixed(2)+'s;';
         if(!x.c)return '<div class="al-t blank" style="'+dl+mt+'"><div class="al-p"><span>VACANT</span></div><div class="al-n"><b>&nbsp;</b><small>&nbsp;</small></div></div>';
         var c=x.c,on=o[c.n]>0;if(on)have++;
         return '<div class="al-t '+rar(c)+(on?"":" off")+'" data-n="'+c.n+'" style="'+dl+mt+'"><div class="al-p"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'" style="'+cropCss(cropOf(c))+'"></div><div class="al-n"><b>'+c.n+'</b><small>'+rar(c)+' ／ '+(on?"ACQUIRED":"NOT FOUND")+'</small></div></div>';
       }).join("")+(f?'<div class="al-f r"></div>':'')+'</div>';
     }).join("");
-    $("alCnt").textContent=have+" / "+N;
+    $("alCnt").innerHTML='<span class="al-cl">ACQUIRED</span><span class="al-cv"><em>'+String(have).padStart(2,"0")+'</em><u>／ '+String(N).padStart(2,"0")+'</u></span>';
+    $("alPct").textContent=Math.round(have/N*100)+"%";$("alBar").parentNode.style.setProperty("--n",N);$("alBar").classList.toggle("full",have===N&&N>0);
     $("alBar").style.width="0";setTimeout(function(){$("alBar").style.width=(have/N*100)+"%";},30);
   }
   function alOpen(){var m=$("drAlbumM");cropSync();alRender();m.classList.add("on");m.setAttribute("aria-hidden","false");}
@@ -9258,16 +9259,34 @@ body:has(#drTenOv.on) #menuToggle{visibility:hidden}
 /* 卡冊 */
 #drawOv #drAlbumM{padding:0;align-items:stretch}
 #drawOv #drAlbumM .dr-mbox{max-width:520px;width:100%;height:100%;max-height:100%;margin:0 auto;border-left:0;border-right:0}
-#drawOv .dr-mh .al-cnt{margin-left:auto;margin-right:12px;font:700 11px/1 var(--mono,monospace);letter-spacing:.16em;color:#e3c27a}
-#drawOv .al-bar{height:2px;background:#1d1512}
-#drawOv .al-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6a2c,#e3c27a);box-shadow:0 0 8px rgba(227,194,122,.6);transition:width .8s ease .25s}
+/* ===== 卡冊：海報式大標＋原本的黑・暗紅・舊金（與抽卡頁同一套色） ===== */
+#drawOv #drAlbumM .dr-mbox{background:radial-gradient(ellipse 120% 30% at 50% 0%,rgba(122,14,14,.3) 0%,transparent 70%),#0d0908;overflow:hidden}
+#drawOv .al-h{position:relative;flex:none;padding:0 16px 10px;text-align:left}
+#drawOv .al-h::before{content:"";display:block;width:40%;height:10px;margin:14px 0 10px -16px;background:var(--c-crit,#b5020f)}
+#drawOv .al-en{display:block;width:125%;white-space:nowrap;transform:scaleX(.8);transform-origin:0 50%;font-family:var(--serif,serif);font-weight:700;font-size:min(13.5vw,70px);line-height:.95;letter-spacing:.02em;color:var(--c-crit,#b5020f);text-shadow:0 3px 0 var(--blood-dim,#4a1010),0 10px 26px rgba(122,14,14,.45)}
+#drawOv .al-sub{display:flex;align-items:center;gap:12px;margin-top:10px}
+#drawOv .al-zh{flex:none;font:700 38px/1 var(--serif,serif);letter-spacing:.24em;color:var(--bone,#e6ddcf);text-shadow:0 2px 0 var(--blood-dim,#4a1010),0 8px 22px rgba(122,14,14,.4)}
+#drawOv .al-bk{flex:1;min-width:16px;height:12px;background:var(--c-crit,#b5020f)}
+#drawOv .al-cnt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#drawOv .al-cl{font:500 8px/1 var(--mono,monospace);letter-spacing:.32em;color:var(--bone-dim,#a89f92)}
+#drawOv .al-cv{display:flex;align-items:baseline;gap:5px;font:700 11px/1 var(--mono,monospace);letter-spacing:.08em;color:#8f7a4e}
+#drawOv .al-cv em{font:700 30px/1 var(--serif,serif);font-style:normal;letter-spacing:.04em;color:#e3c27a;text-shadow:0 0 14px rgba(227,194,122,.45)}
+#drawOv .al-cv u{text-decoration:none}
+#drawOv #alClose{position:absolute;top:10px;right:12px;z-index:3;width:34px;height:34px;padding:0;border:1px solid rgba(181,2,15,.6);background:#0d0908;color:var(--bone,#e6ddcf);font-size:15px;line-height:1;cursor:pointer}
+/* 進度條：每張卡一格，舊金色 */
+#drawOv .al-bar{flex:none;display:flex;align-items:center;gap:12px;padding:4px 16px 14px;background:none;border:0;border-bottom:1px solid var(--line,#2b201d)}
+#drawOv .al-trk{--n:10;position:relative;flex:1;height:12px;border:1px solid rgba(227,194,122,.5);background:#0a0605}
+#drawOv .al-trk::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/var(--n) - 2px),#0d0908 calc(100%/var(--n) - 2px),#0d0908 calc(100%/var(--n)))}
+#drawOv .al-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6a2c,#e3c27a);transition:width .8s ease .25s}
+#drawOv .al-bar i.full{background:linear-gradient(90deg,#7a0e0e,var(--c-crit,#b5020f) 60%,#e0212d)}
+#drawOv .al-pct{flex:none;min-width:40px;text-align:right;font:700 13px/1 var(--mono,monospace);letter-spacing:.06em;color:#e3c27a}
 #drawOv .al-mb{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:16px 14px 32px;display:flex;flex-direction:column;gap:12px}
 #drawOv .al-row{display:flex;gap:10px;width:100%;align-items:flex-start}
 /* 卡片：黑色厚邊＋細線外框，上方立繪、下方名字條 */
-#drawOv .al-t{--rc:#4b7ab8;flex:1 1 0;min-width:0;position:relative;aspect-ratio:1/1.5;display:flex;flex-direction:column;padding:5px;background:#000;border:1px solid var(--rc);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:alIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+#drawOv .al-t{--rc:#4b7ab8;flex:0 0 calc((100% - 20px)/3);min-width:0;position:relative;aspect-ratio:1/1.5;display:flex;flex-direction:column;padding:5px;background:#000;border:1px solid var(--rc);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:alIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
 #drawOv .al-t.SR{--rc:#b9bfc7}
-#drawOv .al-t.SSR{--rc:#e3c27a;flex-grow:1.03;box-shadow:0 0 16px rgba(227,194,122,.25)}
-#drawOv .al-t.UR{--rc:#e0212d;flex-grow:1.06;box-shadow:0 0 20px rgba(224,33,45,.4)}
+#drawOv .al-t.SSR{--rc:#e3c27a;box-shadow:0 0 16px rgba(227,194,122,.25)}
+#drawOv .al-t.UR{--rc:#e0212d;box-shadow:0 0 20px rgba(224,33,45,.4)}
 #drawOv .al-p{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#1d2a3c,#090c11 78%)}
 #drawOv .al-t.SR .al-p{background:radial-gradient(circle at 50% 45%,#2c3037,#0b0c0e 78%)}
 #drawOv .al-t.SSR .al-p{background:radial-gradient(circle at 50% 45%,#3a2d18,#0d0905 78%)}
@@ -9277,21 +9296,37 @@ body:has(#drTenOv.on) #menuToggle{visibility:hidden}
 #drawOv .al-n{padding:7px 2px 3px;text-align:center;background:#000}
 #drawOv .al-n b{display:block;font:700 13px/1.15 var(--serif,serif);letter-spacing:.14em;text-indent:.14em;color:#f0e8dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #drawOv .al-t.SSR .al-n b,#drawOv .al-t.UR .al-n b{font-size:14px}
-#drawOv .al-n small{display:block;margin-top:4px;font:400 6px/1 var(--mono,monospace);letter-spacing:.24em;color:var(--rc)}
+#drawOv .al-n small{display:block;white-space:nowrap;overflow:hidden;margin-top:4px;font:400 6px/1 var(--mono,monospace);letter-spacing:.24em;color:var(--rc)}
 /* 沒抽到：保留一點顏色，壓暗 */
-#drawOv .al-t.off{box-shadow:none;filter:saturate(.4) brightness(.55)}
+#drawOv .al-t.off{box-shadow:none;filter:none}
+#drawOv .al-t.off .al-p{filter:saturate(.4) brightness(.55)}
+#drawOv .al-t.off .al-n b{color:#a39b90}
+#drawOv .al-t.off .al-n small{opacity:.9}
+#drawOv .al-t.UR.off{--rc:#e0212d;box-shadow:0 0 12px rgba(224,33,45,.35),inset 0 0 0 1px rgba(224,33,45,.25)}
 #drawOv .al-t.off .al-p::before{opacity:.4}
 /* 空白卡與邊緣缺口：只留細框 */
-#drawOv .al-t.blank{--rc:#3a1214}
-#drawOv .al-t.blank .al-p{background:#0a0505;display:flex;align-items:center;justify-content:center}
+#drawOv .al-t.blank{--rc:#7a1520;background:#120406}
+#drawOv .al-t.blank .al-p{background:#4a0c13;display:flex;align-items:center;justify-content:center}
 #drawOv .al-t.blank .al-p::before{display:none}
-#drawOv .al-t.blank .al-p span{font:400 7px/1 var(--mono,monospace);letter-spacing:.3em;color:#4a2a2d}
+#drawOv .al-t.blank .al-p span{font:400 7px/1 var(--mono,monospace);letter-spacing:.3em;color:#8a3a42}
 #drawOv .al-t.blank .al-n b,#drawOv .al-t.blank .al-n small{visibility:hidden}
-#drawOv .al-f{flex:.5 1 0;align-self:stretch;min-width:0;position:relative;padding:5px;background:#000;border:1px solid #3a1214}
-#drawOv .al-f::before{content:"";display:block;width:100%;height:100%;background:#0a0505}
+#drawOv .al-f{flex:1 1 0;align-self:stretch;min-width:0;position:relative;padding:5px;background:#120406;border:1px solid #8a1824}
+#drawOv .al-f::before{content:"";display:block;width:100%;height:100%;background:#4a0c13}
 #drawOv .al-row.k1 .al-f{flex:1 1 0}
-#drawOv .al-f.l{transform:translateX(-46%)}
-#drawOv .al-f.r{transform:translateX(46%)}
+#drawOv .al-f.l{transform:none}
+#drawOv .al-f.r{transform:none}
+/* 卡冊卡片：保留原本的稀有度配色；加厚黑邊，名字做成實心標籤條 */
+#drawOv #drAlbumM .al-mb{padding:6px 14px 32px}
+#drawOv #drAlbumM .al-t{padding:7px}
+#drawOv #drAlbumM .al-n{padding:7px 0 0;background:none}
+#drawOv #drAlbumM .al-n b{padding:5px 2px 4px;background:var(--rc);color:#0d0908;font-weight:900}
+#drawOv #drAlbumM .al-t.off .al-n b{background:#1c1412;color:#a39b90}
+/* 空白卡與邊緣補位：實心主紅 */
+#drawOv #drAlbumM .al-t.blank{--rc:#7a0e0e;background:#0d0908}
+#drawOv #drAlbumM .al-t.blank .al-p{background:var(--c-crit,#b5020f)}
+#drawOv #drAlbumM .al-t.blank .al-p span{color:#6a0009}
+#drawOv #drAlbumM .al-f{padding:7px;background:#0d0908;border:1px solid #7a0e0e}
+#drawOv #drAlbumM .al-f::before{background:var(--c-crit,#b5020f)}
 /* 管理員長按 4 秒的進度條 */
 #drawOv .al-t.hold::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;background:#e3c27a;box-shadow:0 0 8px #e3c27a;animation:alHold 4s linear forwards}
 @keyframes alHold{from{width:0}to{width:100%}}
