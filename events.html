@@ -6714,7 +6714,7 @@ body.ar-open .menu-panel{z-index:100015}
     w.classList.add("on");clearTimeout(wipT);wipT=setTimeout(function(){w.classList.remove("on");},2400);
   }
   document.getElementById("archiveEnterBtn").addEventListener("click",function(){if(isAdm())open();else wip();});
-  window.__arForceClose=close;
+  window.__arForceClose=close;window.__arWip=wip;
   var pw=document.getElementById("archivePw");
   function upd(){document.getElementById("archivePwv").textContent=pw.value;pw.parentNode.classList.toggle("has",pw.value.length>0);}
   var uid=document.getElementById("archiveUid");
@@ -6951,7 +6951,7 @@ body.ar-open .menu-panel{z-index:100015}
       im.src=U(path);return im;
     });
   }
-  var en=document.getElementById("drawEnterBtn");if(en)en.addEventListener("click",preload);
+  var en=document.getElementById("drawEnterBtn");if(en)en.addEventListener("click",function(){if(isAd())preload();});
   $("drOne").addEventListener("pointerdown",preload);$("drTen").addEventListener("pointerdown",preload);
   $("drOne").addEventListener("click",function(){tl=null;if(cur===0)draw();else toast("覓跡尚未開放");});
   /* ---------- 卡冊 ---------- */
@@ -7087,7 +7087,8 @@ body.ar-open .menu-panel{z-index:100015}
   show(0);
   ap=setInterval(function(){if(ov.classList.contains("on")&&!ov.classList.contains("out")&&Date.now()-lastAct>10000){dir=1;grp=(grp+1)%3;lastAct=Date.now();show(cur,1);}},1000);
   window.__drawForceClose=close;
-  document.getElementById("drawEnterBtn").addEventListener("click",open);
+  /* 只有管理員能進抽卡啟動，其他人顯示「施工中」 */
+  document.getElementById("drawEnterBtn").addEventListener("click",function(){if(isAd())open();else if(window.__arWip)window.__arWip();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("alEd").classList.contains("on"))edClose();else if($("drAlbumM").classList.contains("on"))alClose();else if($("drModal").classList.contains("on"))mClose();else if($("drRes").classList.contains("on"))resClose();else close();}});
 })();</script>
 <footer>
