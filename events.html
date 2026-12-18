@@ -6138,7 +6138,7 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-mh small{display:block;font:500 9px var(--mono,monospace);letter-spacing:.26em;color:var(--c-crit,#b5020f)}
 #drawOv .dr-mh b{display:block;margin-top:4px;font:700 17px var(--serif,serif);letter-spacing:.14em}
 #drawOv .dr-mh button{flex:none;width:34px;height:34px;margin:-6px -8px 0 0;border:0;background:none;color:var(--bone-dim,#a89f92);font-size:16px;cursor:pointer}
-#drawOv .dr-mb{padding:14px 16px 18px;overflow-y:auto;font-size:13px;line-height:1.8;color:var(--bone-dim,#a89f92)}
+#drawOv .dr-mb{white-space:pre-line;padding:14px 16px 18px;overflow-y:auto;font-size:13px;line-height:1.8;color:var(--bone-dim,#a89f92)}
 #drawOv .dr-act{position:sticky;bottom:0;z-index:5;margin:auto -16px 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg,#0a0706) 72%,rgba(10,7,6,0))}
 #drawOv .dr-bar{display:flex;align-items:stretch;gap:12px}
 #drawOv .dr-btns{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
@@ -6785,6 +6785,7 @@ body.ar-open .menu-panel{z-index:100015}
     <div class="dr-tools"><button type="button" id="drMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.4"/></svg>卡池詳情<small>DETAIL</small></button><button type="button" id="drAlbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 8.5h5"/></svg>卡冊<small>ALBUM</small></button></div>
   </div>
   <div id="drModal" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡池詳情"><div class="dr-mh"><div><small id="drMEn"></small><b>卡池詳情</b></div><button type="button" id="drMClose" aria-label="關閉">✕</button></div><div class="dr-mb" id="drDet"></div></div></div>
+  <div id="drAlbumM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡冊"><div class="dr-mh"><div><small>COLLECTION</small><b>卡冊</b></div><span class="al-cnt" id="alCnt"></span><button type="button" id="alClose" aria-label="關閉">✕</button></div><div class="al-bar"><i id="alBar"></i></div><div class="al-mb" id="alGrid"></div></div></div>
     <div class="dr-act"><div class="dr-bar"><div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div></div></div>
   <div id="drRes" aria-hidden="true">
     <div class="rs-pre" id="drPad">
@@ -6828,7 +6829,7 @@ body.ar-open .menu-panel{z-index:100015}
   var DIR="npccards/";var ALT={};["利維坦","DOLLY","藍","安布菈","白瓷","信標","060"].forEach(function(n){ALT[DIR+n]="\u200bnpccards/"+n;});
   var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標","060"].map(function(n){return DIR+n+".png";});
   var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",r:"R",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",en:"SR",w:"BLUE",r:"SR",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38}];
-  var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放，不限定實驗體。保底與自選規則待公布。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
+  var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放。\n\n【獲得機率】\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n【保底規則】\n・連續 40 次未獲得 UR，下一次 UR 機率提升至 2%。\n・若仍未獲得，之後每次再提高 1%，直至 100% 必定獲得。\n・獲得 UR 後，機率與累計次數歸零。\n・十連檢索至少獲得一張 SR 以上。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：指定實驗體機率提升，活動期間限定。保底規則待公布。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
   function U(p){return encodeURI(p);}
@@ -6880,7 +6881,7 @@ body.ar-open .menu-panel{z-index:100015}
     $("drResSh").innerHTML=h;
   }
   function draw(){
-    var c=tl?tl[ti]:pick(),r=$("drRes"),ri=$("drResImg");
+    var c=tl?tl[ti]:(function(){var x=pick();own(x);return x;})(),r=$("drRes"),ri=$("drResImg");
     resClose();
     var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("rr",rar==="R");r.classList.toggle("ur",rar==="UR");
     $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-00"+(c.i+1);
@@ -6949,20 +6950,47 @@ body.ar-open .menu-panel{z-index:100015}
   var en=document.getElementById("drawEnterBtn");if(en)en.addEventListener("click",preload);
   $("drOne").addEventListener("pointerdown",preload);$("drTen").addEventListener("pointerdown",preload);
   $("drOne").addEventListener("click",function(){tl=null;if(cur===0)draw();else toast("覓跡尚未開放");});
-  $("drAlbum").addEventListener("click",function(){toast("卡冊尚未開放");});
+  /* ---------- 卡冊 ---------- */
+  function owned(){try{return JSON.parse(localStorage.getItem("drOwned"))||{};}catch(e){return {};}}
+  function own(c){var o=owned();o[c.n]=(o[c.n]||0)+1;try{localStorage.setItem("drOwned",JSON.stringify(o));}catch(e){}}
+  function alOpen(){
+    var o=owned(),have=0,m=$("drAlbumM");
+    var list=CH.slice().sort(function(a,b){return rank(b)-rank(a);}),N=list.length;
+    $("alGrid").innerHTML=list.map(function(c,idx){
+      var on=o[c.n]>0;if(on)have++;
+      return '<div class="al-t '+rar(c)+(on?"":" off")+'" style="--d:'+((N-1-idx)*.07).toFixed(2)+'s"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"><i>'+rar(c)+'</i>'+(on?'<u>×'+o[c.n]+'</u>':"")+'<b>'+c.n+'<small>'+(on?"ACQUIRED":"NOT FOUND")+'</small></b></div>';
+    }).join("");
+    $("alCnt").textContent=have+" / "+N;
+    $("alBar").style.width="0";setTimeout(function(){$("alBar").style.width=(have/N*100)+"%";},30);
+    m.classList.add("on");m.setAttribute("aria-hidden","false");
+  }
+  function alClose(){var m=$("drAlbumM");m.classList.remove("on");m.setAttribute("aria-hidden","true");}
+  $("drAlbum").addEventListener("click",alOpen);
+  $("alClose").addEventListener("click",alClose);
+  $("drAlbumM").addEventListener("click",function(e){if(e.target===this)alClose();});
   $("drTen").addEventListener("click",function(){if(cur!==0){toast("覓跡尚未開放");return;}tl=roll();ti=0;draw();});
   /* ---------- 十連抽 ---------- */
   var tl=null,ti=0;
   function rar(c){return c.r||"UR";}
   function rank(c){return {R:0,SR:1,SSR:2,UR:3}[rar(c)];}
   function pick(min){
-    var odds=[["UR",3],["SSR",12],["SR",35],["R",50]].slice(0,min?3:4),sum=0,i,x;
+    /* UR 1%；連續 40 抽沒出 UR，第 41 抽起機率提升為 2%，之後每抽 +1% 直到 100% */
+    var n=pity(),ur=n>=40?Math.min(100,n-38):1,k=(100-ur)/99;
+    var odds=[["UR",ur],["SSR",4*k],["SR",25*k],["R",70*k]].slice(0,min?3:4),sum=0,i,x;
     for(i=0;i<odds.length;i++)sum+=odds[i][1];
+    if(ur>=100){odds=[["UR",100]];sum=100;}
     x=Math.random()*sum;for(i=0;i<odds.length-1&&(x-=odds[i][1])>=0;i++);
     var pool=CH.filter(function(c){return rar(c)===odds[i][0];});
+    /* 十抽保底重抽不重複計數 */
+    if(odds[i][0]==="UR")pity(0);else if(!min)pity(n+1);
     return pool[Math.floor(Math.random()*pool.length)];
   }
-  function roll(){var a=[],i;for(i=0;i<10;i++)a.push(pick());if(!a.some(function(c){return rank(c)>0;}))a[9]=pick(true);return a;}
+  var pn=0;
+  function pity(v){
+    try{if(v===undefined)return +localStorage.getItem("drPity")||0;localStorage.setItem("drPity",v);}catch(e){}
+    if(v!==undefined)pn=v;return pn;
+  }
+  function roll(){var a=[],i;for(i=0;i<10;i++)a.push(pick());if(!a.some(function(c){return rank(c)>0;}))a[9]=pick(true);a.forEach(own);return a;}
   function card(c,extra){return '<div class="tn-c '+rar(c)+(c.n==="060"?" wide":"")+'"'+(extra||"")+'><u>LABORATORY</u><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"><em>'+rar(c)+'</em><b>'+c.n+'</b></div>';}
   function tenAll(){
     resClose();
@@ -6978,7 +7006,7 @@ body.ar-open .menu-panel{z-index:100015}
   ap=setInterval(function(){if(ov.classList.contains("on")&&!ov.classList.contains("out")&&Date.now()-lastAct>10000){dir=1;grp=(grp+1)%3;lastAct=Date.now();show(cur,1);}},1000);
   window.__drawForceClose=close;
   document.getElementById("drawEnterBtn").addEventListener("click",open);
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("drModal").classList.contains("on"))mClose();else if($("drRes").classList.contains("on"))resClose();else close();}});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("drAlbumM").classList.contains("on"))alClose();else if($("drModal").classList.contains("on"))mClose();else if($("drRes").classList.contains("on"))resClose();else close();}});
 })();</script>
 <footer>
   <p>血池肉林 收容設施 ｜ 本報告僅供內部觀測使用</p>
@@ -9109,13 +9137,15 @@ body:has(#drTenOv.on) #menuToggle{visibility:hidden}
 #drTenOv #tnGrid .tn-c.SSR{--g:#8c1010;box-shadow:inset 0 0 0 3px #070403,inset 0 0 0 4px rgba(201,164,92,.6),0 0 16px rgba(227,194,122,.6),0 8px 18px rgba(0,0,0,.8)}
 #drTenOv #tnGrid .tn-c.UR{--g:#c21f1f;box-shadow:inset 0 0 0 3px #070403,inset 0 0 0 4px #e0212d,0 0 22px rgba(224,33,45,.85),0 8px 18px rgba(0,0,0,.8)}
 #tnGrid .tn-c u{position:absolute;left:-4%;top:6%;width:108%;aspect-ratio:1;border-radius:50%;font-size:0;background:repeating-conic-gradient(rgba(201,164,92,.8) 0 .8deg,transparent .8deg 6deg);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 96%,transparent 97%);mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 96%,transparent 97%)}
+/* 放射線加長，避開左上稀有度標籤 */
+#tnGrid .tn-c u{left:-20%;width:140%;margin-top:-16%;-webkit-mask:radial-gradient(closest-side,transparent 59%,#000 61%,#000 91%,transparent 93%),linear-gradient(135deg,transparent 29%,#000 34%);-webkit-mask-composite:source-in;mask:radial-gradient(closest-side,transparent 59%,#000 61%,#000 91%,transparent 93%),linear-gradient(135deg,transparent 29%,#000 34%);mask-composite:intersect}
 #tnGrid .tn-c.R u{opacity:.35}
 #drTenOv #tnGrid .tn-c img{inset:0;width:100%;height:100%;transform:scale(1.75);transform-origin:50% 4%;filter:drop-shadow(0 0 1px rgba(230,221,207,.7))}
 #drTenOv #tnGrid .tn-c.wide img{object-fit:contain;object-position:50% 40%;transform:none}
 #drTenOv #tnGrid .tn-c.bk img{filter:brightness(.78) drop-shadow(0 0 1px rgba(230,221,207,.45))}
 #tnGrid .tn-c::before{content:"";position:absolute;inset:64% 0 0;z-index:1;pointer-events:none;background:linear-gradient(transparent,rgba(7,4,3,.92) 70%)}
 #drTenOv #tnGrid .tn-c em{z-index:2;left:7px;right:auto;top:6px;bottom:auto;font:700 17px/1 var(--serif,serif);letter-spacing:.08em;padding-bottom:3px;border-bottom:1px solid var(--k);color:var(--k);text-shadow:0 1px 4px #000}
-#drTenOv #tnGrid .tn-c.UR em{left:6px;top:6px;padding:3px 3px 3px 5px;border:1px solid #e3c27a;border-bottom:1px solid #e3c27a;background:rgba(10,4,4,.82);color:#ff4550}
+#drTenOv #tnGrid .tn-c.UR em{color:transparent;text-shadow:none;background:linear-gradient(180deg,#fff6d8 10%,#f0d089 50%,#c9963f 80%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 #4a0808) drop-shadow(0 2px 4px rgba(0,0,0,.75));border-bottom-color:#e3c27a}
 #drTenOv #tnGrid .tn-c b{z-index:2;bottom:10px;font:700 12px var(--serif,serif);letter-spacing:.3em;text-indent:.3em;color:#efe6d3}
 #tnGrid .tn-c.bk b{display:none}
 #drTenOv .tn-btns{margin-top:40px}
@@ -9146,6 +9176,43 @@ body:has(#drTenOv.on) #menuToggle{visibility:hidden}
 /* 確認在左、再次覓跡在右 */
 #drTenOv .tn-btns #tnOk,#drRes .rs-btns #drResOk{order:-1}
 #drRes .rs-btns{grid-template-columns:1fr 1.25fr}
+/* 卡冊 */
+#drawOv .dr-mh .al-cnt{margin-left:auto;margin-right:12px;font:700 15px/1 var(--mono,monospace);letter-spacing:.16em;color:#e3c27a}
+#drawOv .al-bar{height:2px;background:#1d1512}
+#drawOv .al-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6a2c,#e3c27a);box-shadow:0 0 8px rgba(227,194,122,.6);transition:width .8s ease .25s}
+#drawOv .al-mb{overflow-y:auto;padding:16px 14px 20px;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+#drawOv .al-t{--rc:#4b7ab8;grid-column:span 2;position:relative;aspect-ratio:1/1.34;overflow:hidden;border:1px solid var(--rc);background:radial-gradient(circle at 50% 40%,#1d2a3c,#090c11 78%);animation:alIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+#drawOv .al-t.SR{--rc:#b9bfc7;background:radial-gradient(circle at 50% 40%,#2c3037,#0b0c0e 78%)}
+#drawOv .al-t.SSR{--rc:#e3c27a;grid-column:span 3;aspect-ratio:1/1.12;background:radial-gradient(circle at 50% 40%,#3a2d18,#0d0905 78%);box-shadow:0 0 16px rgba(227,194,122,.25)}
+#drawOv .al-t.UR{--rc:#e0212d;grid-column:span 3;aspect-ratio:1/1.12;background:radial-gradient(circle at 50% 40%,#5a1217,#0f0405 78%);box-shadow:0 0 20px rgba(224,33,45,.4)}
+#drawOv .al-t::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 70%,rgba(227,194,122,.34) 0 .7deg,transparent .7deg 6deg);-webkit-mask:radial-gradient(circle at 50% 70%,transparent 34%,#000 40%,#000 58%,transparent 66%);mask:radial-gradient(circle at 50% 70%,transparent 34%,#000 40%,#000 58%,transparent 66%)}
+#drawOv .al-t::after{content:"";position:absolute;inset:4px;border:1px solid var(--rc);opacity:.4;pointer-events:none;z-index:3}
+#drawOv .al-t img{position:absolute;width:190%;max-width:none;left:-45%;top:-2%;pointer-events:none;transition:filter .3s}
+#drawOv .al-t.SSR img,#drawOv .al-t.UR img{width:165%;left:-32%;top:-3%}
+#drawOv .al-t.off{border-color:#33282a;box-shadow:none;filter:grayscale(1) brightness(.5)}
+#drawOv .al-t.off::before{opacity:.35}
+#drawOv .al-t i{position:absolute;left:9px;top:8px;z-index:4;font:700 15px/1 var(--serif,serif);font-style:normal;letter-spacing:.08em;color:var(--rc);text-shadow:0 1px 4px #000}
+#drawOv .al-t.SSR i,#drawOv .al-t.UR i{font-size:20px}
+#drawOv .al-t u{position:absolute;right:9px;top:9px;z-index:4;text-decoration:none;font:700 12px/1 var(--mono,monospace);color:#e6ddcf;text-shadow:0 1px 3px #000}
+#drawOv .al-t b{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:22px 4px 9px;text-align:center;font:700 14px/1 var(--serif,serif);letter-spacing:.2em;color:#f0e8dc;background:linear-gradient(0deg,rgba(0,0,0,.92) 35%,transparent)}
+#drawOv .al-t.SSR b,#drawOv .al-t.UR b{font-size:17px;letter-spacing:.24em}
+#drawOv .al-t b small{display:block;margin-top:6px;font:400 9px/1 var(--mono,monospace);letter-spacing:.3em;color:var(--rc);opacity:.85}
+#drawOv .al-t.off b small{color:#6b5b54}
+@keyframes alIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+/* 十抽：稀有度層次 */
+#drTenOv #tnGrid .tn-c.R{scale:.86;filter:brightness(.58) saturate(.45)}
+#drTenOv #tnGrid .tn-c.SSR{scale:1.1;filter:brightness(1.08) drop-shadow(0 0 10px rgba(227,194,122,.55))}
+#drTenOv #tnGrid .tn-c.UR{scale:1.18;filter:brightness(1.08) drop-shadow(0 0 14px rgba(224,33,45,.75))}
+/* 背景退後 */
+#drTenOv .tn-bg em{opacity:.22}
+#drTenOv .tn-bg u{opacity:.45}
+#drTenOv .tn-bg i{display:none}
+#drTenOv.top-UR .tn-bg em{opacity:.75;background:repeating-conic-gradient(#e3c27a 0 .35deg,transparent .35deg 3deg)}
+#drTenOv .tn-bg strong{left:-5.5%;right:auto;top:50%;translate:0 -50%;writing-mode:vertical-rl;font-size:13px;letter-spacing:.6em;-webkit-text-stroke:0;color:rgba(201,164,92,.4)}
+/* 留白重排 */
+#drTenOv .tn-hd{margin:min(5vh,40px) 0 18px}
+#drTenOv .tn-stage{width:min(88%,440px,58vh);aspect-ratio:9/10}
+#drTenOv .tn-btns{margin-top:30px}
 /* 再次覓跡與確認配色對調 */
 #drRes .rs-btns #drResAgain{background:#970000;color:#fff}
 #drRes.sr .rs-btns #drResAgain{background:#4a525c}
