@@ -6970,7 +6970,7 @@ body.ar-open .menu-panel{z-index:100015}
         var i=idx++,mt=' margin-top:'+mts[(xi+ri)%3]+'px;';
         if(!x.c)return '<div class="al-t blank" style="--d:'+((N-1-Math.min(i,N-1))*.07).toFixed(2)+'s;'+mt+'"><div class="al-p"></div></div>';
         var c=x.c,on=o[c.n]>0;if(on)have++;
-        return '<div class="al-t '+rar(c)+(on?"":" off")+'" style="--d:'+((N-1-i)*.07).toFixed(2)+'s;'+mt+'"><div class="al-p"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"><i>'+rar(c)+'</i>'+(on?'<u>×'+o[c.n]+'</u>':"")+'<b>'+c.n+'<small>'+(on?"ACQUIRED":"NOT FOUND")+'</small></b></div></div>';
+        return '<div class="al-t '+rar(c)+(on?"":" off")+'" style="--d:'+((N-1-i)*.07).toFixed(2)+'s;'+mt+'"><div class="al-p"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"><i>'+rar(c)+'</i>'+'<b>'+c.n+'<small>'+(on?"ACQUIRED":"NOT FOUND")+'</small></b></div></div>';
       }).join("")+(f?'<div class="al-f r"></div>':'')+'</div>';
     }).join("");
     $("alCnt").textContent=have+" / "+N;
