@@ -4972,7 +4972,9 @@ if(typeof window.rosterOf!=="function")window.rosterOf=function(f){
   }catch(e){}
   return [];
 };
-window.addEventListener("load",function(){Auth.init();});
+(function(){ var started=false; var go=function(){ if(started) return; started=true; Auth.init(); };   /* 不等圖片、字體整頁載完，DOM 一好就開始確認登入（跟 index 一致） */
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
+window.addEventListener("load",go); })();
 </script>
 <script>
 (function(){
@@ -7004,6 +7006,13 @@ body.ar-open .menu-panel{z-index:100015}
       for(i=0;i<cw;i++)if(cc[i]>=2){if(x0<0)x0=i;x1=i;}
       for(i=0;i<ch;i++)if(rc[i]>=2){if(y0<0)y0=i;y1=i;}
       if(x0<0||y0<0)return null;
+      /* 忽略細長的東西（長杖、兔耳、針、翹起的手）：頭頂與左右邊界只看「夠寬」的列/行，這樣對齊的是人物本體 */
+      function med(a){var v=[];for(var q=0;q<a.length;q++)if(a[q]>=2)v.push(a[q]);v.sort(function(m,n){return m-n;});return v.length?v[v.length>>1]:2;}
+      var rt=Math.max(2,med(rc)*.3),ct=Math.max(2,med(cc)*.25),cy0=-1,cx0=-1,cx1=-1;
+      for(i=0;i<ch;i++)if(rc[i]>=rt){cy0=i;break;}
+      for(i=0;i<cw;i++)if(cc[i]>=ct){if(cx0<0)cx0=i;cx1=i;}
+      if(cy0>=0&&cy0<y1)y0=cy0;
+      if(cx0>=0&&cx1>cx0+cw*.15){x0=cx0;x1=cx1;}
       return {iw:w,ih:h,x0:x0/cw,x1:(x1+1)/cw,y0:y0/ch,y1:(y1+1)/ch};
     }catch(e){return null;}
   }
