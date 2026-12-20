@@ -4944,6 +4944,15 @@ const Auth=(function(){
   return api;
 })();
 window.Auth=Auth;
+/* 登入模組用 rosterOf(陣營) 取得各陣營名冊來判斷「我綁定的角色」；活動頁原本沒有這個全域函式，導致登入後顯示沒有角色 */
+if(typeof window.rosterOf!=="function")window.rosterOf=function(f){
+  try{
+    if(f==="實驗體")return window.subjects||[];
+    if(f==="醫療清潔部隊"||f==="醫療隊")return window.medicApp?window.medicApp.getSubjects():[];
+    if(f==="資助者")return window.sponsorApp?window.sponsorApp.getSubjects():[];
+  }catch(e){}
+  return [];
+};
 window.addEventListener("load",function(){Auth.init();});
 </script>
 <script>
@@ -6980,9 +6989,12 @@ body.ar-open .menu-panel{z-index:100015}
     }catch(e){return null;}
   }
   function autoCrop(b,bh){
-    bh=bh||BH0;var ar=b.ih/b.iw,bw=b.x1-b.x0,hh=b.y1-b.y0,top=.10,bot=.88;
-    var s=Math.min(.94/bw,(bot-top)*bh/(ar*hh));s=Math.max(.3,Math.min(6,s));
-    var pv=(top+bot)/2,y=(b.y0+b.y1)/2-(pv-.5)*bh/(s*ar);
+    /* 比照手動調整的樣子：放大到只顯示人物上半部（約 36%），頭頂貼近框上緣；寬度太寬的角色限制放大倍率 */
+    bh=bh||BH0;var ar=b.ih/b.iw,bw=b.x1-b.x0,hh=b.y1-b.y0,top=.10,bot=.88,F=.36,TOPM=.06;
+    var s=Math.min((bot-top)*bh/(ar*hh*F),1.35/bw);s=Math.max(.3,Math.min(6,s));
+    var dispH=s*ar*hh,y;
+    if(dispH<(bot-top)*bh)y=(b.y0+b.y1)/2-((top+bot)/2-.5)*bh/(s*ar);
+    else y=b.y0+(.5-TOPM)*bh/(s*ar);
     return {x:+((b.x0+b.x1)/2).toFixed(4),y:+y.toFixed(4),s:+s.toFixed(3)};
   }
   function autoApply(){
