@@ -6860,7 +6860,7 @@ body.ar-open .menu-panel{z-index:100015}
 <script>(function(){
   var ov=document.getElementById("drawOv"),t=0;
   function open(){clearTimeout(t);ov.classList.remove("out");ov.classList.add("on");ov.scrollTop=0;ov.setAttribute("aria-hidden","false");document.body.classList.add("dr-open");document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";}
-  function close(){if(!ov.classList.contains("on")||ov.classList.contains("out"))return;resClose();mClose();pkClose();ov.classList.add("out");document.body.classList.remove("dr-open");document.documentElement.style.overflow="";document.body.style.overflow="";t=setTimeout(function(){ov.classList.remove("on","out");ov.setAttribute("aria-hidden","true");},320);}
+  function close(){if(!ov.classList.contains("on")||ov.classList.contains("out"))return;resClose();mClose();pkClose();am.classList.remove("on");ov.classList.add("out");document.body.classList.remove("dr-open");document.documentElement.style.overflow="";document.body.style.overflow="";t=setTimeout(function(){ov.classList.remove("on","out");ov.setAttribute("aria-hidden","true");},320);}
   var DIR="npccards/";var ALT={};["利維坦","DOLLY","藍","安布菈","白瓷","信標","060"].forEach(function(n){ALT[DIR+n]="\u200bnpccards/"+n;});
   var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標","060"].map(function(n){return DIR+n+".png";});
   var RN=["蟹妮","鹿眠野","邦尼","諾伊艾瓦","幻狂","勒米","雷諾茲","薨","奧西里斯","托林"];
@@ -6884,7 +6884,7 @@ body.ar-open .menu-panel{z-index:100015}
     var pk=p.mode?picked():[];if(grp>=gn())grp=0;var list=CH.filter(function(c){return c.g===grp;});
     var nm="";
     for(k=0;k<list.length;k++){c=list[k];h+='<div class="pc"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div>';
-      nm+='<div><small>NO.'+(c.no||("00"+(c.i+1)).slice(-3))+'</small><b>'+c.n+'</b><em>'+(c.en||"UR")+'</em>'+(p.mode?'<i>UP</i>':'')+'</div>';}
+      nm+='<div><small>NO.'+(c.no||("00"+(c.i+1)).slice(-3))+'</small><b>'+c.n+'</b><em>'+rar(c)+'</em>'+(p.mode?'<i>UP</i>':'')+'</div>';}
     var an=dir>0?" sl":dir<0?" sr":" fade";dir=0;$("drSix").className="dr-row"+an+" "+(p.mode?"m1":"m0")+(list.length===1?" solo":"");$("drNames").className="dr-names"+(an===" fade"?"":an)+(list.length===1?" solo":"");
     $("drSix").innerHTML=h;$("drNames").innerHTML=nm;
     $("drBnd").className="dr-bnd"+(p.mode?"":" n");
@@ -6912,14 +6912,75 @@ body.ar-open .menu-panel{z-index:100015}
   function cloudInit(tries){
     try{
       if(!firebase.apps.length){if(tries<50)setTimeout(function(){cloudInit(tries+1);},200);return;}
+      feedInit();
       firebase.auth().onAuthStateChanged(function(u){
         if(ref)ref.off();ref=null;ready=false;cache={};warned=0;
         if(!u){show(cur,1);return;}
         var first=true;ref=firebase.database().ref("draw/"+u.uid);
-        ref.on("value",function(sn){var old=cache.drPick;cache=sn.val()||{};ready=true;if(first||old!==cache.drPick)show(cur,1);first=false;cloudUI();},function(){toast("無法讀取雲端抽卡資料");});
+        ref.on("value",function(sn){var old=cache.drPick;cache=sn.val()||{};ready=true;if(first||old!==cache.drPick)show(cur,1);if(first)dayMark();first=false;cloudUI();},function(){toast("無法讀取雲端抽卡資料");});
       });
     }catch(e){console.warn("[抽卡] 雲端初始化失敗",e);}
   }
+  /* ----- SSR／UR 播報 ----- */
+  var feed=[],feedOn=false;
+  var nb=document.createElement("div");nb.id="drFeed";
+  nb.style.cssText="grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0;margin-top:12px;padding:10px 2px 0;border-top:1px solid rgba(255,255,255,.14);color:#a89f92;font:500 12px/1.6 'Noto Serif TC',serif;letter-spacing:.08em";
+  ov.querySelector(".dr-act").insertAdjacentElement("afterend",nb);
+  var fk=0;
+  function feedShow(){
+    var a=feed.slice(0,5),x=a[fk%a.length];
+    if(!x){nb.innerHTML='<span style="flex:none;font:500 9px monospace;letter-spacing:.3em;color:#7d7266">NOTICE</span><span>尚無 SSR／UR 紀錄</span>';return;}
+    nb.innerHTML='<span style="flex:none;font:500 9px monospace;letter-spacing:.3em;color:#7d7266">NOTICE</span><b style="flex:none;font:700 10px monospace"></b><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>';
+    nb.children[1].textContent=x.r;nb.children[1].style.color=x.r==="UR"?"#ff4550":"#e3c27a";
+    nb.children[2].textContent=x.n+" 獲得 "+x.c;
+  }
+  feedShow();setInterval(function(){fk++;feedShow();},4000);
+  /* 版面：功能鍵併成一排、左右邊界對齊 */
+  ov.querySelector(".dr-tools").appendChild($("drAlbum"));
+  var ly=document.createElement("style");
+  ly.textContent="#drawOv .sg-row{display:none}#drawOv .dr-act{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;border-top:0!important}#drawOv .dr-tools button{flex:1 1 0;min-width:0;flex-direction:column;gap:5px;padding:10px 2px;font-size:11px;letter-spacing:.16em}#drawOv .dr-tools small{display:none}#drawOv .dr-tools .sg-dot{position:absolute;top:6px;right:8px}#drawOv .dr-tools button{position:relative}#drawOv .dr-tools #drAlbum{flex:2 1 0;flex-direction:row;gap:9px;font-size:15px;letter-spacing:.3em}#drawOv .dr-tools #drAlbum svg{width:18px;height:18px}#drawOv .dr-tools #drAlbum small{display:inline;letter-spacing:.3em}";
+  document.head.appendChild(ly);
+  function feedInit(){
+    if(feedOn)return;feedOn=true;
+    firebase.database().ref("drawFeed").limitToLast(10).on("value",function(sn){feed=[];sn.forEach(function(ch){feed.unshift(ch.val());});feedShow();},function(){feedOn=false;});
+  }
+  function announce(c){
+    if(rank(c)<2||!ready||!window.Auth||!Auth.nick())return;
+    firebase.database().ref("drawFeed").push({u:Auth.uid(),n:String(Auth.nick()),c:c.n,r:rar(c),ts:firebase.database.ServerValue.TIMESTAMP}).catch(function(e){console.warn("[抽卡] 播報失敗",e);toast("播報失敗：請確認 drawFeed 規則已發布");});
+  }
+  /* 登入天數：每個台灣日期只算一次 */
+  function dayMark(){var d=String(dayKey());if(DS.getItem("drLastDay")===d)return;DS.setItem("drLastDay",d);DS.setItem("drDays",(+DS.getItem("drDays")||0)+1);}
+  /* ----- 頁底與管理員後台 ----- */
+  var ft=document.createElement("div");ft.id="drFoot";
+  ft.style.cssText="grid-column:1/-1;margin-top:18px;padding:14px 0 6px;border-top:1px solid rgba(255,255,255,.1);text-align:center;font:500 9px/2 monospace;letter-spacing:.35em;color:#7d7266";
+  ft.innerHTML='<div>血池肉林 ／ EVENT ⁄ 05</div><button type="button" id="drAdm" style="display:none;margin-top:8px;padding:6px 14px;border:1px solid rgba(255,255,255,.26);background:none;color:#e6ddcf;font:600 11px serif;letter-spacing:.3em;cursor:pointer">管理員後台</button>';
+  nb.insertAdjacentElement("afterend",ft);
+  var am=document.createElement("div");am.className="dr-modal";am.id="drAdmM";
+  am.innerHTML='<div class="dr-mbox" role="dialog" aria-label="管理員後台"><div class="dr-mh"><div><small>ADMIN</small><b>抽卡後台</b></div><button type="button" id="admX" aria-label="關閉">✕</button></div><div id="admList" style="max-height:62vh;overflow:auto;padding:0 14px 14px"></div></div>';
+  ov.appendChild(am);
+  setInterval(function(){$("drAdm").style.display=isAd()?"inline-block":"none";},1500);
+  $("admX").addEventListener("click",function(){am.classList.remove("on");});
+  am.addEventListener("click",function(e){if(e.target===this)am.classList.remove("on");});
+  function line(box,text,css){var d=document.createElement("div");d.textContent=text;d.style.cssText=css||"";box.appendChild(d);}
+  $("drAdm").addEventListener("click",function(){
+    if(!isAd())return;var box=$("admList");box.textContent="讀取中…";am.classList.add("on");
+    var db=firebase.database();
+    Promise.all([db.ref("draw").once("value"),db.ref("users").once("value")]).then(function(r){
+      var all=r[0].val()||{},us=r[1].val()||{},ids=Object.keys(all);box.textContent="";
+      line(box,"共 "+ids.length+" 位玩家","padding:10px 0;font-size:12px;color:#a89f92");
+      ids.map(function(id){var d=all[id],o={};try{o=JSON.parse(d.drOwned)||{};}catch(e){}
+        return {d:d,name:(us[id]&&us[id].nick)||"（未設暱稱）",n:CH.filter(function(c){return o[c.n]>0;}).length};
+      }).sort(function(a,b){return b.n-a.n;}).forEach(function(p){
+        var d=p.d,row=document.createElement("div");row.style.cssText="padding:10px 0;border-top:1px solid rgba(255,255,255,.14);font-size:12px;line-height:1.9;color:#e6ddcf";
+        line(row,p.name+(p.n===CH.length?"　✓ 已抽齊":"　未抽齊"),"font-weight:700;font-size:14px");
+        line(row,"收集 "+p.n+"/"+CH.length+"（"+Math.floor(p.n*100/CH.length)+"%）");
+        line(row,"持有：檢索許可 "+(+d.drTickets||0)+"　定向許可 "+(+d.drTickets2||0));
+        line(row,"累計抽卡 "+(+d.drDraws||0)+" 抽");
+        line(row,"登入 "+(+d.drDays||0)+" 天　簽到 "+(+d.drSignCnt||0)+"/14");
+        box.appendChild(row);
+      });
+    }).catch(function(e){box.textContent="讀取失敗："+(e.code||e.message)+"（請確認規則已更新）";});
+  });
   var sel=[];
   function picked(){var a=[];try{a=JSON.parse(DS.getItem("drPick"))||[];}catch(e){a=sel;}return a.map(function(n){return CH.filter(function(c){return c.n===n;})[0];}).filter(function(c){return c&&rank(c)>=2;}).slice(0,6);}
   function lim(){return 6;}
@@ -6992,7 +7053,7 @@ body.ar-open .menu-panel{z-index:100015}
     var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("rr",rar==="R");r.classList.toggle("ur",rar==="UR");
     $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-"+("00"+(c.i+1)).slice(-3);
     ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.src=U(IMG[c.i]);
-    $("drResNm").textContent=c.n;
+    $("drResNm").textContent=c.n;$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];
     var wd="LABORATORY",we=$("drResWd");we.textContent=wd;we.style.fontSize="min("+Math.min(10.6,94/(wd.length*.95)).toFixed(2)+"vw,76px)";
     shards();
     r.classList.add("on","pen");r.setAttribute("aria-hidden","false");
@@ -7131,7 +7192,7 @@ body.ar-open .menu-panel{z-index:100015}
   /* 一次性清除測試期間的抽卡紀錄與保底次數（每台裝置只清一次；之後想再清一次，把 "1" 改成 "2" 即可） */
 
 function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){return {};}}
-  function own(c){if(cur===1)roundAdd(c);var o=owned(),dup=cur===0&&(o[c.n]||0)>0,amt=dup?({UR:5,SSR:3,SR:2,R:1}[rar(c)]||1):0;o[c.n]=(o[c.n]||0)+1;try{DS.setItem("drOwned",JSON.stringify(o));}catch(e){}if(amt){tk(2,tk(2)+amt);permitShow();}return amt;}
+  function own(c){announce(c);DS.setItem("drDraws",(+DS.getItem("drDraws")||0)+1);if(cur===1)roundAdd(c);var o=owned(),dup=cur===0&&(o[c.n]||0)>0,amt=dup?({UR:5,SSR:3,SR:2,R:1}[rar(c)]||1):0;o[c.n]=(o[c.n]||0)+1;try{DS.setItem("drOwned",JSON.stringify(o));}catch(e){}if(amt){tk(2,tk(2)+amt);permitShow();}return amt;}
   /* ----- 立繪裁切設定（管理員可編輯，存在 Firebase drawCrops，沒連上時存本機）----- */
   var CROP={},CDEF={x:.5,y:.17,s:1.8};
   try{var lc=JSON.parse(localStorage.getItem("drCrop")||"{}");for(var ck in lc)CROP[ck]=lc[ck];}catch(e){}
