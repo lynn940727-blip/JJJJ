@@ -6914,6 +6914,7 @@ body.ar-open .menu-panel{z-index:100015}
       if(!firebase.apps.length){if(tries<50)setTimeout(function(){cloudInit(tries+1);},200);return;}
       feedInit();
       firebase.auth().onAuthStateChanged(function(u){
+        feedInit();
         if(ref)ref.off();ref=null;ready=false;cache={};warned=0;
         if(!u){show(cur,1);return;}
         var first=true;ref=firebase.database().ref("draw/"+u.uid);
@@ -6942,7 +6943,7 @@ body.ar-open .menu-panel{z-index:100015}
   document.head.appendChild(ly);
   function feedInit(){
     if(feedOn)return;feedOn=true;
-    firebase.database().ref("drawFeed").limitToLast(10).on("value",function(sn){feed=[];sn.forEach(function(ch){feed.unshift(ch.val());});feedShow();},function(){feedOn=false;});
+    firebase.database().ref("drawFeed").limitToLast(10).on("value",function(sn){feed=[];sn.forEach(function(ch){feed.unshift(ch.val());});fk=0;feedShow();},function(){feedOn=false;});
   }
   function announce(c){
     if(rank(c)<2||!ready||!window.Auth||!Auth.nick())return;
