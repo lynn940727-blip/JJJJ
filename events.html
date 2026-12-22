@@ -6925,18 +6925,20 @@ body.ar-open .menu-panel{z-index:100015}
   /* ----- SSR／UR 播報 ----- */
   var feed=[],feedOn=false;
   var nb=document.createElement("div");nb.id="drFeed";
-  nb.style.cssText="grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0;margin-top:12px;padding:10px 2px 0;border-top:1px solid rgba(255,255,255,.14);color:#a89f92;font:500 12px/1.6 'Noto Serif TC',serif;letter-spacing:.08em";
+  nb.style.cssText="grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;min-width:0;margin-top:12px;padding:10px 2px 0;border-top:1px solid rgba(255,255,255,.14);color:#a89f92;font:500 12px/1.6 'Noto Serif TC',serif;letter-spacing:.08em";
   ov.querySelector(".dr-act").insertAdjacentElement("afterend",nb);
-  var fk=0;
   function feedShow(){
-    var a=feed.slice(0,10),x=a[fk%a.length];
-    if(!x){nb.innerHTML='<span style="flex:none;font:500 9px monospace;letter-spacing:.3em;color:#7d7266">NOTICE</span><span>尚無 SSR／UR 紀錄</span>';return;}
-    nb.innerHTML='<span style="flex:none;font:500 9px monospace;letter-spacing:.3em;color:#7d7266">NOTICE</span><b style="flex:none;font:700 10px monospace"></b><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>';
-    nb.children[1].textContent=x.r;nb.children[1].style.color=x.r==="UR"?"#ff4550":"#e3c27a";
-    nb.children[2].textContent=x.n+" 獲得 "+x.c;
-      if(nb.animate)[nb.children[1],nb.children[2]].forEach(function(el){el.style.display="inline-block";el.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],450);});
+    nb.innerHTML='<span style="font:500 9px monospace;letter-spacing:.3em;color:#7d7266">NOTICE</span>';
+    if(!feed.length){var e=document.createElement("span");e.textContent="尚無 SSR／UR 紀錄";nb.appendChild(e);return;}
+    feed.slice(0,10).forEach(function(x){
+      var row=document.createElement("div"),r=document.createElement("b"),t=document.createElement("span");
+      row.style.cssText="display:flex;gap:10px;align-items:center;min-width:0";
+      r.textContent=x.r;r.style.cssText="flex:none;width:30px;font:700 10px monospace;color:"+(x.r==="UR"?"#ff4550":"#e3c27a");
+      t.textContent=x.n+" 獲得 "+x.c;t.style.cssText="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+      row.appendChild(r);row.appendChild(t);nb.appendChild(row);
+    });
   }
-  feedShow();setInterval(function(){fk++;feedShow();},4000);
+  feedShow();
   /* 版面：功能鍵併成一排、左右邊界對齊 */
   ov.querySelector(".dr-tools").appendChild($("drAlbum"));
   var ly=document.createElement("style");
@@ -6964,7 +6966,7 @@ body.ar-open .menu-panel{z-index:100015}
   fl.addEventListener("click",function(e){if(e.target===fl||e.target.tagName==="BUTTON")fl.style.display="none";});
   function feedInit(){
     if(feedOn)return;feedOn=true;
-    firebase.database().ref("drawFeed").limitToLast(30).on("value",function(sn){feed=[];sn.forEach(function(ch){feed.unshift(ch.val());});fk=0;feedShow();if(fl.style.display==="flex")feedList();},function(){feedOn=false;});
+    firebase.database().ref("drawFeed").limitToLast(30).on("value",function(sn){feed=[];sn.forEach(function(ch){feed.unshift(ch.val());});feedShow();if(fl.style.display==="flex")feedList();},function(){feedOn=false;});
   }
   function announce(c){
     if(rank(c)<2||!ready||!window.Auth||!Auth.nick())return;
@@ -6984,11 +6986,57 @@ body.ar-open .menu-panel{z-index:100015}
   $("admX").addEventListener("click",function(){am.classList.remove("on");});
   am.addEventListener("click",function(e){if(e.target===this)am.classList.remove("on");});
   function line(box,text,css){var d=document.createElement("div");d.textContent=text;d.style.cssText=css||"";box.appendChild(d);}
+  /* 發放獎勵：draw/{uid} 的 drTickets／drTickets2 加上指定數量 */
+  function grantBox(box,us,ids){
+    var w=document.createElement("div");w.style.cssText="margin-top:14px;padding:12px 0;border-top:1px solid rgba(255,255,255,.14);color:#e6ddcf;font-size:13px;text-align:left";
+    var field="width:100%;box-sizing:border-box;padding:9px;background:#0e0908;border:1px solid rgba(255,255,255,.26);color:#e6ddcf;font:500 16px serif";
+    w.innerHTML='<b style="letter-spacing:.2em">發放獎勵</b><input type="search" placeholder="搜尋暱稱或 UID" style="'+field+';margin-top:8px"><label style="display:flex;gap:8px;padding:8px 0"><input type="checkbox">全選（搜尋結果）</label><div style="max-height:180px;overflow:auto;border:1px solid rgba(255,255,255,.14);padding:0 10px"></div><label style="display:block;margin-top:8px">檢索許可<input type="number" min="1" max="999" inputmode="numeric" placeholder="1–999，不發可留空" style="'+field+'"></label><label style="display:block;margin-top:8px">定向許可<input type="number" min="1" max="999" inputmode="numeric" placeholder="1–999，不發可留空" style="'+field+'"></label><button type="button" style="display:block;width:100%;margin-top:10px;padding:11px;border:1px solid #e3c27a;background:none;color:#e3c27a;font:600 12px serif;letter-spacing:.2em;cursor:pointer">發放</button>';
+    var q=w.querySelector("input[type=search]"),all=w.querySelector("input[type=checkbox]"),list=w.querySelector("div"),num=w.querySelectorAll("input[type=number]"),go=w.querySelector("button"),armed="",t;
+    var seen={},rows=Object.keys(us).concat(ids).filter(function(id){if(seen[id])return false;seen[id]=1;return true;}).map(function(id){
+      var name=String((us[id]&&us[id].nick)||"（未設暱稱 "+id.slice(0,6)+"）"),l=document.createElement("label"),c=document.createElement("input"),n=document.createElement("span");
+      l.style.cssText="display:flex;gap:8px;padding:7px 0";c.type="checkbox";c.value=id;n.textContent=name;var u=document.createElement("small");u.textContent="UID "+id;u.style.cssText="display:block;font:500 10px monospace;color:#7d7266;overflow-wrap:anywhere";n.appendChild(u);n.style.minWidth="0";l.appendChild(c);l.appendChild(n);list.appendChild(l);
+      return {el:l,cb:c,name:(name+"\n"+id).toLowerCase()};
+    });
+    q.addEventListener("input",function(){var k=q.value.trim().toLowerCase();all.checked=false;rows.forEach(function(r){r.el.style.display=r.name.indexOf(k)>=0?"flex":"none";});});
+    all.addEventListener("change",function(){rows.forEach(function(r){if(r.el.style.display!=="none")r.cb.checked=all.checked;});});
+    go.addEventListener("click",function(){
+      if(!isAd())return;
+      var who=rows.filter(function(r){return r.cb.checked;}).map(function(r){return r.cb.value;});
+      var v=[num[0].value,num[1].value].map(function(x){return x===""?0:+x;});
+      if(!who.length){toast("請先選擇帳號");return;}
+      if(!v.every(function(n,i){return !num[i].validity.badInput&&(num[i].value===""||(Number.isInteger(n)&&n>=1&&n<=999));})||!(v[0]||v[1])){toast("數量請填 1–999");return;}
+      var key=who.join()+"|"+v.join();
+      if(armed!==key){armed=key;clearTimeout(t);go.textContent="再按一次：發給 "+who.length+" 人（檢索 "+v[0]+"／定向 "+v[1]+"）";t=setTimeout(function(){armed="";go.textContent="發放";},5000);return;}
+      clearTimeout(t);armed="";go.disabled=true;go.textContent="發放中…";
+      var fails=0,jobs=[];
+      who.forEach(function(id){["drTickets","drTickets2"].forEach(function(k,i){if(!v[i])return;
+        jobs.push(firebase.database().ref("draw/"+id+"/"+k).transaction(function(c){return String((+c||0)+v[i]);}).catch(function(){fails++;}));});});
+      Promise.all(jobs).then(function(){toast(fails?"有 "+fails+" 筆發放失敗":"已發放給 "+who.length+" 人");$("drAdm").click();});
+    });
+    box.appendChild(w);
+  }
+  /* 重置抽卡紀錄：刪除 draw/{uid}，按兩次才執行 */
+  function resetBtn(box,label,getIds){
+    var b=document.createElement("button"),armed=0,t;b.type="button";b.textContent=label;
+    b.style.cssText="display:block;width:100%;margin-top:10px;padding:11px;border:1px solid #b0141f;background:none;color:#ff6b73;font:600 12px serif;letter-spacing:.2em;cursor:pointer";
+    b.addEventListener("click",function(){
+      if(!isAd())return;
+      if(!armed){armed=1;b.textContent="再按一次確認（無法復原）";b.style.background="#5c0d11";b.style.color="#fff";t=setTimeout(function(){armed=0;b.textContent=label;b.style.background="none";b.style.color="#ff6b73";},4000);return;}
+      clearTimeout(t);b.disabled=true;b.textContent="重置中…";
+      Promise.all(getIds().map(function(id){return firebase.database().ref("draw/"+id).remove();}))
+        .then(function(){toast("已重置");$("drAdm").click();})
+        .catch(function(e){armed=0;b.disabled=false;b.textContent=label;toast("重置失敗："+(e.code||e.message));});
+    });
+    box.appendChild(b);
+  }
   $("drAdm").addEventListener("click",function(){
     if(!isAd())return;var box=$("admList");box.textContent="讀取中…";am.classList.add("on");
     var db=firebase.database();
     Promise.all([db.ref("draw").once("value"),db.ref("users").once("value")]).then(function(r){
       var all=r[0].val()||{},us=r[1].val()||{},ids=Object.keys(all);box.textContent="";
+      resetBtn(box,"重置自己的抽卡紀錄",function(){return [Auth.uid()];});
+      resetBtn(box,"重置所有玩家的抽卡紀錄",function(){return ids;});
+      grantBox(box,us,ids);
       line(box,"共 "+ids.length+" 位玩家","padding:10px 0;font-size:12px;color:#a89f92");
       ids.map(function(id){var d=all[id],o={};try{o=JSON.parse(d.drOwned)||{};}catch(e){}
         return {d:d,name:(us[id]&&us[id].nick)||"（未設暱稱）",n:CH.filter(function(c){return o[c.n]>0;}).length};
