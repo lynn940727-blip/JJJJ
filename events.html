@@ -6908,13 +6908,13 @@ body.ar-open .menu-panel{z-index:100015}
     if(!ready){toast("雲端資料讀取中，請稍候");return false;}
     return true;
   }
-  function cloudUI(){permitShow();sgDot();if($("drSignM").classList.contains("on"))sgRender();}
+  function cloudUI(){rkSync();permitShow();sgDot();if($("drSignM").classList.contains("on"))sgRender();}
   function cloudInit(tries){
     try{
       if(!firebase.apps.length){if(tries<50)setTimeout(function(){cloudInit(tries+1);},200);return;}
       feedInit();
       firebase.auth().onAuthStateChanged(function(u){
-        feedInit();
+        feedInit();rkInit();rkSent="";
         if(ref)ref.off();ref=null;ready=false;cache={};warned=0;
         if(!u){show(cur,1);return;}
         var first=true;ref=firebase.database().ref("draw/"+u.uid);
@@ -6979,6 +6979,49 @@ body.ar-open .menu-panel{z-index:100015}
   ft.style.cssText="grid-column:1/-1;margin-top:18px;padding:14px 0 6px;border-top:1px solid rgba(255,255,255,.1);text-align:center;font:500 9px/2 monospace;letter-spacing:.35em;color:#7d7266";
   ft.innerHTML='<div>血池肉林 ／ EVENT ⁄ 05</div><button type="button" id="drAdm" style="display:none;margin-top:8px;padding:6px 14px;border:1px solid rgba(255,255,255,.26);background:none;color:#e6ddcf;font:600 11px serif;letter-spacing:.3em;cursor:pointer">管理員後台</button>';
   nb.insertAdjacentElement("afterend",ft);
+  /* ----- 收集排行榜：公開資料 drawRank/{uid} ----- */
+  var rk=document.createElement("div");rk.id="drRank";
+  rk.style.cssText="grid-column:1/-1;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14);text-align:left;color:#a89f92;font:500 12px/1.6 'Noto Serif TC',serif";
+  rk.innerHTML='<span style="font:500 9px monospace;letter-spacing:.3em;color:#7d7266">RANKING</span><div style="display:flex;gap:6px;margin:6px 0"></div><div></div>';
+  nb.insertAdjacentElement("afterend",rk);
+  var rkTabs=rk.children[1],rkBody=rk.children[2],rkKey="n",rkAll={},rkOn=false,rkSent="",rkWait=0;
+  [["n","總收集度"],["ur","UR 張數"],["ssr","SSR 張數"]].forEach(function(x){
+    var b=document.createElement("button");b.type="button";b.textContent=x[1];b.dataset.k=x[0];
+    b.style.cssText="flex:1;padding:8px 2px;border:1px solid rgba(255,255,255,.2);background:none;color:#e6ddcf;font:600 12px serif;cursor:pointer";
+    b.addEventListener("click",function(){rkKey=x[0];rkShow();});rkTabs.appendChild(b);
+  });
+  function rkShow(){
+    Array.prototype.forEach.call(rkTabs.children,function(b){b.style.background=b.dataset.k===rkKey?"#5c0d11":"none";});
+    rkBody.textContent="";
+    var a=Object.keys(rkAll).map(function(id){return rkAll[id];}).filter(function(x){return x&&x[rkKey]>0;}).sort(function(x,y){return y[rkKey]-x[rkKey]||String(x.name).localeCompare(String(y.name),"zh-TW");}).slice(0,10);
+    if(!a.length){rkBody.textContent="尚無紀錄";return;}
+    var rank0=0,last=null;
+    a.forEach(function(x,i){
+      if(x[rkKey]!==last){rank0=i+1;last=x[rkKey];}
+      var row=document.createElement("div");row.style.cssText="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)";
+      [[rank0,"flex:none;width:22px;font:700 11px/1.8 monospace;color:#e3c27a"],[x.name,"flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6ddcf"],[rkKey==="n"?x.n+"/"+CH.length:x[rkKey]+" 張","flex:none;font:600 11px/1.8 monospace"]].forEach(function(v){var e=document.createElement("span");e.textContent=v[0];e.style.cssText=v[1];row.appendChild(e);});
+      rkBody.appendChild(row);
+    });
+  }
+  function rkRec(o,name){
+    var r={name:String(name),n:0,ur:0,ssr:0};
+    CH.forEach(function(c){var k=+o[c.n]||0;if(k<=0)return;r.n++;if(rar(c)==="UR")r.ur+=k;if(rar(c)==="SSR")r.ssr+=k;});
+    return r;
+  }
+  function rkPut(id,r){var x=firebase.database().ref("drawRank/"+id);return r.n?x.set(r):x.remove();}
+  function rkInit(){
+    if(rkOn)return;rkOn=true;
+    firebase.database().ref("drawRank").on("value",function(sn){rkAll=sn.val()||{};rkShow();},function(){rkOn=false;});
+  }
+  /* 自己的收集數有變動時更新排行 */
+  function rkSync(){
+    clearTimeout(rkWait);
+    if(!ready||!window.Auth||!Auth.uid())return;
+    if(!Auth.nick()){rkWait=setTimeout(rkSync,3000);return;}
+    var r=rkRec(owned(),Auth.nick()),id=Auth.uid(),key=id+JSON.stringify(r);
+    if(key===rkSent)return;rkSent=key;
+    rkPut(id,r).catch(function(e){rkSent="";console.warn("[抽卡] 排行更新失敗",e);});
+  }
   var am=document.createElement("div");am.className="dr-modal";am.id="drAdmM";
   am.innerHTML='<div class="dr-mbox" role="dialog" aria-label="管理員後台"><div class="dr-mh"><div><small>ADMIN</small><b>抽卡後台</b></div><button type="button" id="admX" aria-label="關閉">✕</button></div><div id="admList" style="max-height:62vh;overflow:auto;padding:0 14px 14px"></div></div>';
   ov.appendChild(am);
@@ -7023,7 +7066,7 @@ body.ar-open .menu-panel{z-index:100015}
       if(!isAd())return;
       if(!armed){armed=1;b.textContent="再按一次確認（無法復原）";b.style.background="#5c0d11";b.style.color="#fff";t=setTimeout(function(){armed=0;b.textContent=label;b.style.background="none";b.style.color="#ff6b73";},4000);return;}
       clearTimeout(t);b.disabled=true;b.textContent="重置中…";
-      Promise.all(getIds().map(function(id){return firebase.database().ref("draw/"+id).remove();}))
+      Promise.all(getIds().map(function(id){return firebase.database().ref("draw/"+id).remove().then(function(){return firebase.database().ref("drawRank/"+id).remove().catch(function(){});});}))
         .then(function(){toast("已重置");$("drAdm").click();})
         .catch(function(e){armed=0;b.disabled=false;b.textContent=label;toast("重置失敗："+(e.code||e.message));});
     });
@@ -7037,18 +7080,35 @@ body.ar-open .menu-panel{z-index:100015}
       resetBtn(box,"重置自己的抽卡紀錄",function(){return [Auth.uid()];});
       resetBtn(box,"重置所有玩家的抽卡紀錄",function(){return ids;});
       grantBox(box,us,ids);
-      line(box,"共 "+ids.length+" 位玩家","padding:10px 0;font-size:12px;color:#a89f92");
-      ids.map(function(id){var d=all[id],o={};try{o=JSON.parse(d.drOwned)||{};}catch(e){}
-        return {d:d,name:(us[id]&&us[id].nick)||"（未設暱稱）",n:CH.filter(function(c){return o[c.n]>0;}).length};
-      }).sort(function(a,b){return b.n-a.n;}).forEach(function(p){
-        var d=p.d,row=document.createElement("div");row.style.cssText="padding:10px 0;border-top:1px solid rgba(255,255,255,.14);font-size:12px;line-height:1.9;color:#e6ddcf";
-        line(row,p.name+(p.n===CH.length?"　✓ 已抽齊":"　未抽齊"),"font-weight:700;font-size:14px");
-        line(row,"收集 "+p.n+"/"+CH.length+"（"+Math.floor(p.n*100/CH.length)+"%）");
-        line(row,"持有：檢索許可 "+(+d.drTickets||0)+"　定向許可 "+(+d.drTickets2||0));
-        line(row,"累計抽卡 "+(+d.drDraws||0)+" 抽");
-        line(row,"登入 "+(+d.drDays||0)+" 天　簽到 "+(+d.drSignCnt||0)+"/14");
-        box.appendChild(row);
+      var uids=ids.concat(Object.keys(us).filter(function(id){return !all[id];}));
+      var ps=uids.map(function(id){
+        var d=all[id]||{},o={};try{o=JSON.parse(d.drOwned)||{};}catch(e){}
+        var p={id:id,d:d,name:(us[id]&&us[id].nick)||"（未設暱稱）",n:0,ssr:0,ur:0,ssrN:0,urN:0,t1:+d.drTickets||0,t2:+d.drTickets2||0,draws:+d.drDraws||0};
+        CH.forEach(function(c){var k=+o[c.n]||0;if(!k)return;p.n++;if(rar(c)==="SSR"){p.ssr+=k;p.ssrN++;}if(rar(c)==="UR"){p.ur+=k;p.urN++;}});
+        p.t=p.t1+p.t2;rkPut(id,rkRec(o,p.name)).catch(function(e){console.warn("[抽卡] 排行更新失敗",e);});return p;
       });
+      line(box,"共 "+ps.length+" 個帳號","padding:10px 0;font-size:12px;color:#a89f92");
+      var bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px";
+      var pickS=document.createElement("select"),dirB=document.createElement("button"),wrap=document.createElement("div"),desc=true;
+      [["n","收集度"],["t","持有抽數（兩種許可合計）"],["draws","累計已抽"],["ur","UR 張數"],["ssr","SSR 張數"]].forEach(function(x){var op=document.createElement("option");op.value=x[0];op.textContent="依"+x[1];pickS.appendChild(op);});
+      var css="padding:9px;background:#0e0908;border:1px solid rgba(255,255,255,.26);color:#e6ddcf;font:600 13px serif";
+      pickS.style.cssText=css+";flex:1;min-width:0";dirB.type="button";dirB.style.cssText=css+";flex:none;cursor:pointer";
+      function render(){
+        var k=pickS.value;dirB.textContent=desc?"高→低":"低→高";wrap.textContent="";
+        ps.slice().sort(function(x,y){return (desc?y[k]-x[k]:x[k]-y[k])||x.name.localeCompare(y.name,"zh-TW");}).forEach(function(p){
+          var row=document.createElement("div");row.style.cssText="padding:10px 0;border-top:1px solid rgba(255,255,255,.14);font-size:12px;line-height:1.9;color:#e6ddcf;text-align:left";
+          line(row,p.name+(p.n===CH.length?"　✓ 已抽齊":"　未抽齊"),"font-weight:700;font-size:14px");
+          line(row,"UID "+p.id,"font:500 10px monospace;color:#7d7266;overflow-wrap:anywhere");
+          line(row,"收集 "+p.n+"/"+CH.length+"（"+Math.floor(p.n*100/CH.length)+"%）");
+          line(row,"UR "+p.ur+" 張（"+p.urN+" 名）　SSR "+p.ssr+" 張（"+p.ssrN+" 名）");
+          line(row,"持有：檢索許可 "+p.t1+"　定向許可 "+p.t2);
+          line(row,"累計抽卡 "+p.draws+" 抽");
+          line(row,"登入 "+(+p.d.drDays||0)+" 天　簽到 "+(+p.d.drSignCnt||0)+"/14");
+          wrap.appendChild(row);
+        });
+      }
+      pickS.addEventListener("change",render);dirB.addEventListener("click",function(){desc=!desc;render();});
+      bar.appendChild(pickS);bar.appendChild(dirB);box.appendChild(bar);box.appendChild(wrap);render();
     }).catch(function(e){box.textContent="讀取失敗："+(e.code||e.message)+"（請確認規則已更新）";});
   });
   var sel=[];
