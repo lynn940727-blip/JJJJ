@@ -6866,6 +6866,11 @@ body.ar-open .menu-panel{z-index:100015}
   var RN=["蟹妮","鹿眠野","邦尼","諾伊艾瓦","幻狂","勒米","雷諾茲","薨","奧西里斯","托林"];
   RN.forEach(function(n){IMG.push("card/實驗體_"+n+".png");});
   var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",r:"R",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",en:"SR",w:"BLUE",r:"SR",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38},{n:"蟹妮",r:"R",i:7,g:3},{n:"鹿眠野",r:"R",i:8,g:3},{n:"邦尼",r:"R",i:9,g:3},{n:"諾伊艾瓦",r:"R",i:10,g:3},{n:"幻狂",r:"R",i:11,g:3},{n:"勒米",r:"R",i:12,g:3},{n:"雷諾茲",r:"R",i:13,g:3},{n:"薨",r:"R",i:14,g:3},{n:"奧西里斯",r:"R",i:15,g:3},{n:"托林",r:"R",i:16,g:3}];
+  /* R 卡第二批：card/實驗體_名稱.png */
+  ["1","LOVE","Pollux","V","亞森","以賽亞","克萊門特","努布爾","吱吱","彼列","得道者","施奈德","朔","柯洛","歐陽倩由","瑕","竹蝕弍","結花","蛸","魅","瑟蕾卡","木馬","烏伏子兔","汐見","哈米","朔牙"].forEach(function(n){IMG.push("card/實驗體_"+n+".png");CH.push({n:n,r:"R",i:IMG.length-1,g:3});});
+  /* SR 卡：card2/醫療隊_名稱.png（兩個檔案的實際檔名多了一截，照原樣對應） */
+  var SRF={"藍莓":".png.png","霜":".png .png"};
+  ["Castor","Constantine","DL","Eryvos","Lenore","MORPHIUM","Z","伊萊卡爾","劉小姐","堤亞諾•蘇","塞赫米斯","夏娃","大帥比","天使","天開","小魚","崔寒延","或原亂曲","文宇","新月","曼德里","杜春","梓荊","烏爾德","瘋瘋","祤","糜糜斯","紅緋魚","維爾","織楓","葉望舒","薩切爾","藍莓","西郎貓","觀察員","錫薩克","霜","鮭魚"].forEach(function(n){IMG.push("card2/醫療隊_"+n+(SRF[n]||".png"));CH.push({n:n,r:"SR",i:IMG.length-1,g:3});});
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放。\n\n【獲得機率】\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n【保底規則】\n・連續 40 次未獲得 UR，下一次 UR 機率提升至 2%。\n・若仍未獲得，之後每次再提高 1%，直至 100% 必定獲得。\n・獲得 UR 後，機率與累計次數歸零。\n・十連檢索至少獲得一張 SR 以上。\n\n【每日贈送】\n・常規檢索每天贈送 1 次免費檢索，進入畫面即可使用。\n・以台灣時間 0 點更新，不累積；當天沒用，隔天仍然只有 1 次。\n・僅限常規檢索，用掉後當天不再提供。\n\n【檢索許可】\n・單次檢索消耗 1 個檢索許可，十連檢索消耗 10 個。\n・檢索許可只能用於常規檢索。\n\n【重複角色】\n・抽到已持有的角色時，會轉化為定向許可：\nUR　5 個\nSSR　3 個\nSR　2 個\nR　1 個\n・定向許可只能用於定向檢索，不能與檢索許可互通。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：自選 SSR／UR 角色，最多 6 名，選滿後確定即鎖定；本輪自選角色全部於定向檢索抽到後，可重新選擇，之後每輪相同。抽取可能重複。\n\n【獲得機率】\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n抽到 SSR 時，100% 為自選的 SSR；抽到 UR 時，100% 為自選的 UR（同稀有度選多名時平均分配；未選該稀有度則全角色隨機）。\n十連至少一張 SR 以上。無 UR 保底。\n\n【定向許可】\n・定向檢索只能消耗定向許可，不能使用檢索許可。\n・定向許可由常規檢索抽到重複角色時轉化取得（UR 5 個、SSR 3 個、SR 2 個、R 1 個）。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
@@ -7183,6 +7188,7 @@ body.ar-open .menu-panel{z-index:100015}
         CH.forEach(function(c){var k=+o[c.n]||0;if(!k)return;p.n++;if(rar(c)==="SSR"){p.ssr+=k;p.ssrN++;}if(rar(c)==="UR"){p.ur+=k;p.urN++;}});
         p.t=p.t1+p.t2;rkPut(id,rkRec(o,p.name)).catch(function(e){console.warn("[抽卡] 排行更新失敗",e);});return p;
       });
+      ps=ps.filter(function(p){return (us[p.id]&&us[p.id].nick)||(chars[p.id]||[]).length;});
       line(secList,"共 "+ps.length+" 個帳號","padding:10px 0;font-size:12px;color:#a89f92");
       var bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px";
       var pickS=document.createElement("select"),dirB=document.createElement("button"),wrap=document.createElement("div"),desc=true;
