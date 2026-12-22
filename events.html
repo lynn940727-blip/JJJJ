@@ -6105,6 +6105,9 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-uptag::before{content:"▲";margin-right:6px;color:#ff2230;font-size:8px}
 #drawOv .dr-row{position:absolute;inset:0;z-index:3}
 #drawOv .dr-row.fade{animation:drFade .6s ease}
+#drawOv .dr-row{transition:opacity .6s ease}
+#drawOv .dr-row.wait{opacity:0;transition:none}
+#drawOv .dr-row.out{opacity:0}
 #drawOv .pc{position:absolute;bottom:0;pointer-events:none}
 #drawOv .pc img{position:absolute;left:0;bottom:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 18px rgba(0,0,0,.75))}
 #drawOv .pc:nth-child(1){left:-8%;width:58%;height:80%;z-index:1}
@@ -6114,6 +6117,7 @@ body.cs-open .menu-panel{z-index:100015}
 #drawOv .dr-row.solo .pc:nth-child(1){left:20%;right:auto;width:60%;height:95%;z-index:3}
 #drawOv .dr-row.solo .pc:nth-child(1) img{filter:drop-shadow(0 6px 18px rgba(0,0,0,.75))}
 #drawOv .dr-names.solo{grid-template-columns:1fr}
+#drawOv .dr-names.fade{animation:drFade .6s ease}
 #drawOv .dr-row.m1 .pc:nth-child(2) img{filter:drop-shadow(0 0 18px rgba(214,16,30,.45)) drop-shadow(0 6px 18px rgba(0,0,0,.75))}
 #drawOv .dr-arr{position:absolute;top:60%;z-index:6;display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(10,7,6,.18);color:rgba(230,221,207,.6);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,background .2s ease,border-color .2s ease,color .2s ease}
 #drawOv .dr-arr.l{left:8px;--n:-2px}
@@ -6887,15 +6891,38 @@ body.ar-open .menu-panel{z-index:100015}
     else{var u="";try{u=new URL(U(im.dataset.b+EXT[0]),location.href).href;}catch(_){u=im.dataset.b;}console.warn("[抽卡] 找不到圖片：",u);var d=$("drImgErr");d.textContent="找不到圖片，瀏覽器正在讀取： "+u;}
   },true);
   var lastAct=0,dir=0;
-  function show(i,keep){
+  /* 輪播切換：新立繪整組載完才淡入，舊的同時淡出 */
+var bnSig="",bnRun=0;
+function bnSwap(h,cls,nm,solo){
+var row=$("drSix"),names=$("drNames"),sig=cls+h;
+if(sig===bnSig)return;bnSig=sig;var run=++bnRun;
+if(row.firstChild&&!row.classList.contains("wait")){
+[].forEach.call(row.parentNode.querySelectorAll(".dr-ghost"),function(g){g.remove();});
+var g=row.cloneNode(true);g.removeAttribute("id");g.classList.add("dr-ghost");row.parentNode.insertBefore(g,row);
+}
+row.className="dr-row wait "+cls;row.innerHTML=h;
+function go(){
+if(run!==bnRun||!row.classList.contains("wait"))return;
+void row.offsetWidth;row.classList.remove("wait");
+names.innerHTML=nm;names.className="dr-names fade"+(solo?" solo":"");
+[].forEach.call(row.parentNode.querySelectorAll(".dr-ghost"),function(g){g.classList.add("out");setTimeout(function(){g.remove();},650);});
+}
+var imgs=[].slice.call(row.querySelectorAll("img")),left=imgs.length;
+if(!left)return go();
+imgs.forEach(function(im){
+function ok(){if(!im.naturalWidth)return;im.removeEventListener("load",ok);if(--left===0)go();}
+if(im.complete&&im.naturalWidth)ok();else im.addEventListener("load",ok);
+});
+setTimeout(go,6000);
+}
+function show(i,keep){
     if(!keep)grp=0;cur=(i+P.length)%P.length;permitShow();var p=P[cur],h="",k,c;
     var pk=p.mode?picked():[];if(grp>=gn())grp=0;var list=CH.filter(function(c){return c.g===grp;});
     var nm="";
     for(k=0;k<list.length;k++){c=list[k];h+='<div class="pc"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div>';
       nm+='<div><small>NO.'+(c.no||("00"+(c.i+1)).slice(-3))+'</small><b>'+c.n+'</b><em>'+rar(c)+'</em>'+(p.mode?'<i>UP</i>':'')+'</div>';}
-    var an=dir>0?" sl":dir<0?" sr":" fade";dir=0;$("drSix").className="dr-row"+an+" "+(p.mode?"m1":"m0")+(list.length===1?" solo":"");$("drNames").className="dr-names"+(an===" fade"?"":an)+(list.length===1?" solo":"");
-    $("drSix").innerHTML=h;$("drNames").innerHTML=nm;
-    $("drBnd").className="dr-bnd"+(p.mode?"":" n");
+    dir=0;bnSwap(h,(p.mode?"m1":"m0")+(list.length===1?" solo":""),nm,list.length===1);
+$("drBnd").className="dr-bnd"+(p.mode?"":" n");
     $("drBnd").textContent=p.mode?"可選擇6名角色概率提升":"";$("drBnd").style.display=p.mode?"":"none";
     $("drUpTag").style.display=p.mode?"":"none";var qb=pb;if(qb){qb.textContent="SELECT ›";if(p.mode)$("drBnd").appendChild(qb);}
     $("drEn").textContent=p.en;$("drName").textContent=p.name;$("drWm").textContent=p.wm;$("drDet").textContent=p.det;$("drMEn").textContent=p.en;
@@ -7528,8 +7555,14 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     d.ref("drawCrops").on("value",function(sn){
       var v=sn.val()||{};Object.keys(v).forEach(function(k){var r=v[k];if(r&&r.n)CROP[r.n]={x:+r.x,y:+r.y,s:+r.s};});
       try{localStorage.setItem("drCrop",JSON.stringify(CROP));}catch(e){}
-      if($("drAlbumM").classList.contains("on"))alRender();
+      if($("drAlbumM").classList.contains("on"))alPatch();
     },function(){});
+  }
+  /* 只更新裁切，不重建整個卡冊（保留捲動位置、不重播進場動畫） */
+  function alPatch(){
+    [].forEach.call($("alGrid").querySelectorAll(".al-t[data-n]"),function(el){
+      var v=CROP[el.getAttribute("data-n")],im=el.querySelector(".al-p img");if(v&&im)im.style.cssText=cropCss(v);
+    });
   }
   function alRender(){
     var o=owned(),have=0;
@@ -7545,7 +7578,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     $("alGrid").innerHTML=rows.map(function(r,ri){
       var f=r.length<3;
       return '<div class="al-row k'+r.length+'">'+(f?'<div class="al-f l"></div>':'')+r.map(function(x,xi){
-        var i=idx++,mt="",dl='--d:'+((N-1-Math.min(i,N-1))*.07).toFixed(2)+'s;';
+        var i=idx++,mt="",dl='--d:'+(i<12?i*.03:0).toFixed(2)+'s;';
         if(!x.c)return '<div class="al-t blank" style="'+dl+mt+'"><div class="al-p"><span>VACANT</span></div><div class="al-n"><b>&nbsp;</b><small>&nbsp;</small></div></div>';
         var c=x.c,on=o[c.n]>0;if(on)have++;
         return '<div class="al-t '+rar(c)+(on?"":" off")+'" data-n="'+c.n+'" style="'+dl+mt+'"><div class="al-tag"><em>'+rar(c)+'</em><span>'+(c.no||("00"+(c.i+1)).slice(-3))+'</span></div><div class="al-p"><img alt="" loading="lazy" decoding="async" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'" style="'+cropCss(cropOf(c))+'"></div><div class="al-n"><b>'+c.n+'</b><small>'+(on?"ACQUIRED":"NOT FOUND")+'</small></div></div>';
@@ -7656,7 +7689,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     try{localStorage.setItem("drCrop",JSON.stringify(CROP));}catch(e){}
     if(jobs.length)Promise.all(jobs).then(function(){toast("裁切已儲存");},function(){toast("已存在本機：資料庫尚未允許寫入 drawCrops");});
     else if(Object.keys(edDirty).length)toast(d&&isAd()?"裁切已儲存":"已存在本機（尚未連上資料庫）");
-    edClose();alRender();
+    edClose();alPatch();
   });
   $("drAlbum").addEventListener("click",alOpen);
   $("alClose").addEventListener("click",alClose);
@@ -10049,7 +10082,7 @@ body:has(#drTenOv.on) #menuToggle{visibility:hidden}
 #drawOv .sg-go{width:100%;padding:12px 8px;border:1px solid #b0141f;background:linear-gradient(90deg,#7a0e0e,#b0141f);color:#fff;font:700 14px var(--serif,serif);letter-spacing:.3em;text-indent:.3em;cursor:pointer;touch-action:manipulation}
 #drawOv .sg-go:disabled{background:rgba(10,7,6,.62);border-color:rgba(255,255,255,.22);color:var(--bone-dim,#a89f92);cursor:default}
 /* 長按 2 秒的進度條 */
-#drawOv .al-t.hold::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;background:#e3c27a;box-shadow:0 0 8px #e3c27a;animation:alHold 2s linear forwards}
+#drawOv .al-t.hold::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;background:#e3c27a;box-shadow:0 0 8px #e3c27a;animation:alHold 1.5s linear forwards}
 #alGrid .al-t{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @keyframes alHold{from{width:0}to{width:100%}}
 @keyframes alIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
