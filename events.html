@@ -6820,7 +6820,7 @@ body.ar-open .menu-panel{z-index:100015}
 
   <div id="drModal" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡池詳情"><div class="dr-mh"><div><small id="drMEn"></small><b>卡池詳情</b></div><button type="button" id="drMClose" aria-label="關閉">✕</button></div><div class="dr-mb" id="drDet"></div></div></div>
   <div id="drAlbumM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡冊"><div class="al-h"><span class="al-en">COLLECTION</span><div class="al-sub"><span class="al-zh">卡冊</span><i class="al-bk"></i><span class="al-cnt" id="alCnt"></span></div><button type="button" id="alClose" aria-label="關閉">✕</button></div><div class="al-bar"><div class="al-trk"><i id="alBar"></i></div><span class="al-pct" id="alPct">0%</span></div><div class="al-mb" id="alGrid"></div></div></div>
-  <div id="alEd" class="dr-modal" aria-hidden="true"><div class="ed-box" role="dialog" aria-label="編輯裁切"><div class="ed-h"><div><small>EDIT ／ CROP</small><b id="edName"></b></div><button type="button" id="edX" aria-label="關閉">✕</button></div><div class="ed-stage" id="edStage"><div class="ed-frame" id="edFrame"><img id="edImg" alt=""><div class="ed-mask"></div></div></div><div class="ed-ctl"><div class="ed-hint">拖曳移動　雙指／滑桿縮放　框內就是卡冊會看到的範圍</div><input type="range" id="edS" min="0.4" max="6" step="0.01"><div class="ed-btns"><button type="button" id="edReset">重設</button><button type="button" id="edSave" class="pri">儲存</button></div></div></div></div>
+  <div id="alEd" class="dr-modal" aria-hidden="true"><div class="ed-box" role="dialog" aria-label="編輯裁切"><div class="ed-h"><div><small>EDIT ／ CROP</small><b id="edName"></b></div><button type="button" id="edX" aria-label="關閉">✕</button></div><div class="ed-tabs" id="edTabs"><button type="button" data-m="a">原本</button><button type="button" data-m="p1">P1 十連</button><button type="button" data-m="p2">P2 單抽</button></div><div class="ed-stage" id="edStage"><div class="ed-frame" id="edFrame"><img id="edImg" alt=""><div class="ed-mask"></div><div id="edGuide"></div></div></div><div class="ed-ctl"><div class="ed-hint">拖曳移動　雙指／滑桿縮放　<span id="edWhere">框內就是卡冊會看到的範圍</span></div><input type="range" id="edS" min="0.4" max="6" step="0.01"><div class="ed-btns"><button type="button" id="edReset">重設</button><button type="button" id="edSave" class="pri">儲存</button></div></div></div></div>
     <div class="dr-act"><div class="dr-bar"><div class="dr-btns"><button type="button" id="drOne"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×1</b></em><span>覓跡一次</span></button><button type="button" class="pri" id="drTen"><em class="cu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M11 8.5h5.5M11 12.5h5.5M11 16.5h3"/><path class="rg" d="M2.5 7h6M2.5 12h6M2.5 17h6"/></svg><b>×10</b></em><span>覓跡十次</span></button></div></div></div>
   <div id="drRes" aria-hidden="true">
     <div class="rs-pre" id="drPad">
@@ -7329,7 +7329,7 @@ body.ar-open .menu-panel{z-index:100015}
     resClose();
     var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("rr",rar==="R");r.classList.toggle("ur",rar==="UR");
     $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-"+("00"+(c.i+1)).slice(-3);
-    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.src=U(IMG[c.i]);
+    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=p2Tf(CROP[c.n+"@p2"]);ri.src=U(IMG[c.i]);
     $("drResNm").textContent=c.n;
     var ln=$("drResLine");if(!ln){ln=document.createElement("em");ln.id="drResLine";$("drResNm").parentNode.appendChild(ln);}
     ln.textContent=UR_LINE[c.n]||"";ln.style.display=UR_LINE[c.n]?"block":"none";$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];
@@ -7518,6 +7518,8 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     });
   }
   function cropCss(v){return "width:"+(v.s*100).toFixed(1)+"%;left:50%;top:50%;transform:translate(-"+(v.x*100).toFixed(2)+"%,-"+(v.y*100).toFixed(2)+"%)";}
+  function p1Css(v){return cropCss(v)+";right:auto;bottom:auto;height:auto;max-width:none";}
+  function p2Tf(v){return v?"translate("+(v.x*100).toFixed(2)+"%,"+(v.y*100).toFixed(2)+"%) scale("+v.s+")":"";}
   function isAd(){try{return !!(window.Auth&&Auth.isAdmin);}catch(e){return false;}}
   function fdb(){try{if(typeof firebase==="undefined"||!firebase.database)return null;if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);return firebase.database();}catch(e){return null;}}
   var cropSynced=false;
@@ -7557,51 +7559,103 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
   }
   function alOpen(){var m=$("drAlbumM");cropSync();alRender();m.classList.add("on");m.setAttribute("aria-hidden","false");}
   function alClose(){var m=$("drAlbumM");m.classList.remove("on");m.setAttribute("aria-hidden","true");}
-  /* ----- 長按卡片 2 秒進入裁切編輯（拖曳移動、縮放立繪） ----- */
+  /* ----- 長按卡片 1.5 秒進入裁切編輯（拖曳移動、縮放立繪） ----- */
   var holdT=null,holdEl=null,hx0=0,hy0=0;
   function holdStop(){if(holdT){clearTimeout(holdT);holdT=null;}if(holdEl){holdEl.classList.remove("hold");holdEl=null;}}
   var gridEl=$("alGrid");
   gridEl.addEventListener("pointerdown",function(e){
     var t=e.target.closest?e.target.closest(".al-t[data-n]"):null;if(!t)return;
     holdStop();holdEl=t;hx0=e.clientX;hy0=e.clientY;t.classList.add("hold");
-    holdT=setTimeout(function(){var n=t.getAttribute("data-n");holdStop();try{if(navigator.vibrate)navigator.vibrate(40);}catch(_){}edOpen(n);},2000);
+    holdT=setTimeout(function(){var n=t.getAttribute("data-n");holdStop();try{if(navigator.vibrate)navigator.vibrate(40);}catch(_){}edOpen(n);},1500);
   });
   gridEl.addEventListener("pointermove",function(e){if(holdT&&(Math.abs(e.clientX-hx0)>12||Math.abs(e.clientY-hy0)>12))holdStop();});
   ["pointerup","pointercancel","pointerleave"].forEach(function(ev){gridEl.addEventListener(ev,holdStop);});
   gridEl.addEventListener("contextmenu",function(e){e.preventDefault();});
-  var edC=null,ed={x:.5,y:.17,s:1.8},edPts={},edDist=0;
-  function edApply(){var im=$("edImg");im.style.cssText=cropCss(ed);$("edS").value=ed.s;}
+  var edC=null,ed={x:.5,y:.17,s:1.8},edPts={},edDist=0,edM="a",edV={},edDirty={},edP2=null;
+  function edKey(m){return m==="a"?edC.n:edC.n+"@"+m;}
+  function edDef(m){
+    if(m==="p2")return {x:0,y:0,s:1};
+    var n=edC.n;
+    if(m==="a")return BBOX[n]?autoCrop(BBOX[n],1.572):(n==="060"?{x:.5,y:.5,s:1}:CDEF);
+    /* P1 預設值＝目前十連卡的樣子 */
+    var im=$("edImg"),ar=im.naturalWidth?im.naturalHeight/im.naturalWidth:1.9,bh=1.9,w,s,top;
+    if(n==="060"){s=w=Math.min(1,bh/ar);top=(bh-w*ar)*.4;}
+    else{w=Math.max(1,bh/ar);s=1.75*w;top=-.03*bh;}
+    return {x:.5,y:(bh/2-top)/(s*ar),s:s};
+  }
+  /* 量出這支手機上單抽結果畫面的實際位置 */
+  function edMeasure(){
+    var r=$("drRes"),old=r.style.cssText;r.style.display="block";r.style.visibility="hidden";
+    function box(q){var e=r.querySelector(q);return e?{t:e.offsetTop,h:e.offsetHeight,w:e.offsetWidth,l:e.offsetLeft}:null;}
+    var o={W:r.clientWidth||innerWidth,H:r.clientHeight||innerHeight,ch:box(".rs-char"),rar:box(".rs-rar"),plate:box(".rs-plate"),btns:box(".rs-btns")};
+    r.style.cssText=old;return o;
+  }
+  function edApply(){
+    var im=$("edImg"),f=$("edFrame"),g=$("edGuide"),h="";
+    f.style.cssText="";g.innerHTML="";$("edS").value=ed.s;
+    if(edM==="a"){im.style.cssText=cropCss(ed);return;}
+    if(edM==="p1"){
+      f.style.aspectRatio="10/19";im.style.cssText=p1Css(ed);
+      g.innerHTML='<i style="left:6px;top:6px;width:34px;height:22px">'+rar(edC)+'</i><i style="left:8%;right:8%;bottom:8px;height:20px">'+edC.n+'</i>';return;
+    }
+    var P=edP2,st=$("edStage"),k=Math.min((st.clientWidth-24)/P.W,(st.clientHeight-16)/P.H);
+    f.style.cssText="width:"+P.W*k+"px;height:"+P.H*k+"px;aspect-ratio:auto";
+    im.style.cssText="left:50%;top:"+P.ch.t*k+"px;height:"+P.ch.h*k+"px;width:auto;transform:translateX(-50%) "+p2Tf(ed);
+    function mark(b,label,x){if(b)h+='<i style="left:'+x*k+'px;top:'+b.t*k+'px;width:'+b.w*k+'px;height:'+b.h*k+'px">'+label+'</i>';}
+    mark(P.rar,"稀有度",P.rar?P.rar.l:0);
+    mark(P.plate,"名牌",P.plate?(P.W-P.plate.w)/2:0);
+    mark(P.btns,"按鈕",P.btns?(P.W-P.btns.w)/2:0);
+    g.innerHTML=h;
+  }
+  function edMode(m){
+    edM=m;if(!edV[m]){var v=CROP[edKey(m)]||edDef(m);edV[m]={x:v.x,y:v.y,s:v.s};}
+    ed=edV[m];
+    [].forEach.call($("edTabs").children,function(b){b.classList.toggle("on",b.getAttribute("data-m")===m);});
+    $("edWhere").textContent={a:"框內就是卡冊會看到的範圍",p1:"框內就是十連結果的卡片",p2:"框內就是單抽結果的整個畫面"}[m];
+    if(m==="p2")edP2=edMeasure();
+    edApply();
+  }
   function edOpen(n){
     edC=CH.filter(function(c){return c.n===n;})[0];if(!edC)return;
-    var v=CROP[edC.n]||(BBOX[edC.n]?autoCrop(BBOX[edC.n],1.572):cropOf(edC));ed={x:v.x,y:v.y,s:v.s};
-    $("edName").textContent=edC.n;var im=$("edImg");im.src=U(IMG[edC.i]);im.setAttribute("data-b",B(IMG[edC.i]));edApply();
+    edV={};edDirty={};
+    var im=$("edImg");$("edName").textContent=edC.n;
+    im.onload=function(){if(edM==="p1"&&!edDirty.p1&&!CROP[edKey("p1")]){delete edV.p1;edMode("p1");}};
+    im.src=U(IMG[edC.i]);im.setAttribute("data-b",B(IMG[edC.i]));
     var m=$("alEd");m.classList.add("on");m.setAttribute("aria-hidden","false");
+    edMode("a");
   }
   function edClose(){var m=$("alEd");m.classList.remove("on");m.setAttribute("aria-hidden","true");edPts={};}
+  [].forEach.call($("edTabs").children,function(b){b.addEventListener("click",function(){edMode(b.getAttribute("data-m"));});});
   var stg=$("edStage");
   stg.addEventListener("pointerdown",function(e){try{stg.setPointerCapture(e.pointerId);}catch(_){}edPts[e.pointerId]={x:e.clientX,y:e.clientY};var k=Object.keys(edPts);if(k.length===2){var a=edPts[k[0]],b=edPts[k[1]];edDist=Math.hypot(a.x-b.x,a.y-b.y);}});
   stg.addEventListener("pointermove",function(e){
     var p=edPts[e.pointerId];if(!p)return;var k=Object.keys(edPts),im=$("edImg"),r=im.getBoundingClientRect();
     if(k.length===1){
-      if(r.width&&r.height){ed.x=Math.max(0,Math.min(1,ed.x-(e.clientX-p.x)/r.width));ed.y=Math.max(0,Math.min(1,ed.y-(e.clientY-p.y)/r.height));}
+      if(edM==="p2"){var w=im.offsetWidth*ed.s,h=im.offsetHeight*ed.s;if(w&&h){ed.x+=(e.clientX-p.x)/w*ed.s;ed.y+=(e.clientY-p.y)/h*ed.s;edDirty[edM]=1;}}
+      else if(r.width&&r.height){edDirty[edM]=1;ed.x=Math.max(0,Math.min(1,ed.x-(e.clientX-p.x)/r.width));ed.y=Math.max(0,Math.min(1,ed.y-(e.clientY-p.y)/r.height));}
       p.x=e.clientX;p.y=e.clientY;
     }else if(k.length>=2){
       p.x=e.clientX;p.y=e.clientY;var a=edPts[k[0]],b=edPts[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(edDist>0)ed.s=Math.max(.4,Math.min(6,ed.s*d/edDist));edDist=d;
+      if(edDist>0)ed.s=Math.max(.4,Math.min(6,ed.s*d/edDist));edDirty[edM]=1;edDist=d;
     }
     edApply();
   });
   ["pointerup","pointercancel"].forEach(function(ev){stg.addEventListener(ev,function(e){delete edPts[e.pointerId];edDist=0;});});
-  stg.addEventListener("wheel",function(e){e.preventDefault();ed.s=Math.max(.4,Math.min(6,ed.s*(e.deltaY<0?1.06:.94)));edApply();},{passive:false});
-  $("edS").addEventListener("input",function(){ed.s=+this.value;edApply();});
-  $("edReset").addEventListener("click",function(){var v=(edC&&BBOX[edC.n])?autoCrop(BBOX[edC.n],1.572):(edC&&edC.n==="060"?{x:.5,y:.5,s:1}:CDEF);ed={x:v.x,y:v.y,s:v.s};edApply();});
+  stg.addEventListener("wheel",function(e){e.preventDefault();ed.s=Math.max(.4,Math.min(6,ed.s*(e.deltaY<0?1.06:.94)));edDirty[edM]=1;edApply();},{passive:false});
+  $("edS").addEventListener("input",function(){ed.s=+this.value;edDirty[edM]=1;edApply();});
+  $("edReset").addEventListener("click",function(){var v=edDef(edM);ed=edV[edM]={x:v.x,y:v.y,s:v.s};edDirty[edM]=1;edApply();});
   $("edX").addEventListener("click",edClose);
   $("edSave").addEventListener("click",function(){
-    if(!edC)return;var v={x:+ed.x.toFixed(4),y:+ed.y.toFixed(4),s:+ed.s.toFixed(3)};
-    CROP[edC.n]=v;try{localStorage.setItem("drCrop",JSON.stringify(CROP));}catch(e){}
-    var d=fdb(),key="n_"+edC.n.replace(/[.#$\[\]\/]/g,"_");
-    if(d&&isAd()){d.ref("drawCrops/"+key).set({n:edC.n,x:v.x,y:v.y,s:v.s}).then(function(){toast("裁切已儲存");},function(){toast("已存在本機：資料庫尚未允許寫入 drawCrops");});}
-    else toast("已存在本機（尚未連上資料庫）");
+    if(!edC)return;
+    var d=fdb(),jobs=[];
+    Object.keys(edDirty).forEach(function(m){
+      var s=edV[m],n=edKey(m),v={x:+s.x.toFixed(4),y:+s.y.toFixed(4),s:+s.s.toFixed(3)};
+      CROP[n]=v;
+      if(d&&isAd())jobs.push(d.ref("drawCrops/n_"+n.replace(/[.#$\[\]\/]/g,"_")).set({n:n,x:v.x,y:v.y,s:v.s}));
+    });
+    try{localStorage.setItem("drCrop",JSON.stringify(CROP));}catch(e){}
+    if(jobs.length)Promise.all(jobs).then(function(){toast("裁切已儲存");},function(){toast("已存在本機：資料庫尚未允許寫入 drawCrops");});
+    else if(Object.keys(edDirty).length)toast(d&&isAd()?"裁切已儲存":"已存在本機（尚未連上資料庫）");
     edClose();alRender();
   });
   $("drAlbum").addEventListener("click",alOpen);
@@ -7641,7 +7695,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     if(v!==undefined)pn=v;return pn;
   }
   function roll(){var a=[],i;for(i=0;i<10;i++)a.push(pick());if(!a.some(function(c){return rank(c)>0;}))a[9]=pick(true);var d=0;a.forEach(function(c){d+=own(c);});pendingDup=d;return a;}
-  function card(c,extra){return '<div class="tn-c '+rar(c)+(c.n==="060"?" wide":"")+'"'+(extra||"")+'><u>LABORATORY</u><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"><em>'+rar(c)+'</em><b>'+c.n+'</b></div>';}
+  function card(c,extra){return '<div class="tn-c '+rar(c)+(c.n==="060"?" wide":"")+'"'+(extra||"")+'><u>LABORATORY</u><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"'+(CROP[c.n+"@p1"]?' style="'+p1Css(CROP[c.n+"@p1"])+'"':'')+'><em>'+rar(c)+'</em><b>'+c.n+'</b></div>';}
   function tenAll(){
     resClose();if(pendingDup){var pd=pendingDup;pendingDup=0;setTimeout(function(){dupNote(pd);},600);}
     /* [left%, top%, width%, z]：依稀有度由主角往外，左右刻意不對稱 */
@@ -10013,6 +10067,11 @@ body:has(#drTenOv.on) #menuToggle{visibility:hidden}
 #drawOv .ed-mask::before,#drawOv .ed-mask::after{content:"";position:absolute;background:rgba(227,194,122,.3)}
 #drawOv .ed-mask::before{left:50%;top:0;bottom:0;width:1px}
 #drawOv .ed-mask::after{top:50%;left:0;right:0;height:1px}
+#drawOv .ed-tabs{display:flex;border-bottom:1px solid var(--line,#2b201d)}
+#drawOv .ed-tabs button{flex:1;padding:11px 0;background:none;border:0;border-bottom:2px solid transparent;color:var(--bone-dim,#a89f92);font:700 13px var(--serif,serif);letter-spacing:.12em}
+#drawOv .ed-tabs button.on{color:#fff;border-bottom-color:#c21f1f}
+#drawOv #edGuide{position:absolute;inset:0;z-index:3;pointer-events:none}
+#drawOv #edGuide i{position:absolute;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(230,221,207,.55);background:rgba(10,7,6,.45);font:normal 9px var(--mono,monospace);color:#e6ddcf}
 #drawOv .ed-ctl{padding:14px 18px 24px;border-top:1px solid var(--line,#2b201d)}
 #drawOv .ed-hint{font:400 11px/1.6 var(--mono,monospace);letter-spacing:.08em;color:var(--bone-dim,#a89f92)}
 #drawOv .ed-ctl input[type=range]{width:100%;margin:10px 0 4px;accent-color:#c21f1f}
