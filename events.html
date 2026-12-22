@@ -6865,7 +6865,7 @@ body.ar-open .menu-panel{z-index:100015}
   var IMG=["利維坦","DOLLY","藍","安布菈","白瓷","信標","060"].map(function(n){return DIR+n+".png";});
   var RN=["蟹妮","鹿眠野","邦尼","諾伊艾瓦","幻狂","勒米","雷諾茲","薨","奧西里斯","托林"];
   RN.forEach(function(n){IMG.push("card/實驗體_"+n+".png");});
-  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",r:"R",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",en:"SR",w:"BLUE",r:"SR",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",r:"SSR",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38},{n:"蟹妮",r:"R",i:7,g:3},{n:"鹿眠野",r:"R",i:8,g:3},{n:"邦尼",r:"R",i:9,g:3},{n:"諾伊艾瓦",r:"R",i:10,g:3},{n:"幻狂",r:"R",i:11,g:3},{n:"勒米",r:"R",i:12,g:3},{n:"雷諾茲",r:"R",i:13,g:3},{n:"薨",r:"R",i:14,g:3},{n:"奧西里斯",r:"R",i:15,g:3},{n:"托林",r:"R",i:16,g:3}];
+  var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",en:"BLUE",w:"BLUE",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38},{n:"蟹妮",r:"R",i:7,g:3},{n:"鹿眠野",r:"R",i:8,g:3},{n:"邦尼",r:"R",i:9,g:3},{n:"諾伊艾瓦",r:"R",i:10,g:3},{n:"幻狂",r:"R",i:11,g:3},{n:"勒米",r:"R",i:12,g:3},{n:"雷諾茲",r:"R",i:13,g:3},{n:"薨",r:"R",i:14,g:3},{n:"奧西里斯",r:"R",i:15,g:3},{n:"托林",r:"R",i:16,g:3}];
   /* R 卡第二批：card/實驗體_名稱.png */
   ["1","LOVE","Pollux","V","亞森","以賽亞","克萊門特","努布爾","吱吱","彼列","得道者","施奈德","朔","柯洛","歐陽倩由","瑕","竹蝕弍","結花","蛸","魅","瑟蕾卡","木馬","烏伏子兔","汐見","哈米","朔牙"].forEach(function(n){IMG.push("card/實驗體_"+n+".png");CH.push({n:n,r:"R",i:IMG.length-1,g:3});});
   /* SR 卡：card2/醫療隊_名稱.png（霜的實際檔名多了一截，照原樣對應） */
@@ -7155,6 +7155,41 @@ body.ar-open .menu-panel{z-index:100015}
     h.textContent=title;h.style.cssText="padding:13px 12px;cursor:pointer;color:#e6ddcf;font:700 13px serif;letter-spacing:.2em";
     c.style.cssText="padding:0 10px 12px";d.appendChild(h);d.appendChild(c);box.appendChild(d);return c;
   }
+  /* 播報紀錄管理：單筆刪除／全部清空（按兩次才執行） */
+  function feedAdmin(box){
+    var w=document.createElement("div"),all=document.createElement("button"),list=document.createElement("div");
+    w.style.cssText="margin-top:16px;padding-top:6px;border-top:1px solid rgba(255,255,255,.14);color:#e6ddcf;font-size:12px;line-height:1.7";
+    list.style.cssText="max-height:240px;overflow-y:auto;overscroll-behavior:contain";
+    var css="border:1px solid #b0141f;background:none;color:#ff6b73;font:600 12px serif;cursor:pointer";
+    function twice(b,label,run){
+      var armed=0,t;b.type="button";b.textContent=label;
+      b.addEventListener("click",function(){
+        if(!isAd())return;
+        if(!armed){armed=1;b.textContent="確認？";b.style.background="#5c0d11";b.style.color="#fff";t=setTimeout(function(){armed=0;b.textContent=label;b.style.background="none";b.style.color="#ff6b73";},4000);return;}
+        clearTimeout(t);b.disabled=true;b.textContent="處理中…";
+        run().then(function(){toast("播報紀錄已更新");load();}).catch(function(e){toast("刪除失敗："+(e.code||e.message));load();}).then(function(){armed=0;b.disabled=false;b.textContent=label;b.style.background="none";b.style.color="#ff6b73";});
+      });
+    }
+    var ref=firebase.database().ref("drawFeed");
+    all.style.cssText=css+";display:block;width:100%;padding:11px;letter-spacing:.2em";
+    twice(all,"清空全部播報紀錄",function(){
+      return ref.once("value").then(function(sn){var o={},n=0;sn.forEach(function(c){o[c.key]=null;n++;});if(n)return ref.update(o);});
+    });
+    function load(){
+      ref.limitToLast(30).once("value").then(function(sn){
+        var a=[];sn.forEach(function(c){var v=c.val()||{};v.key=c.key;a.unshift(v);});
+        list.textContent=a.length?"":"目前沒有播報紀錄";
+        a.forEach(function(x){
+          var row=document.createElement("div"),t=document.createElement("span"),d=document.createElement("button");
+          row.style.cssText="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)";
+          t.textContent=x.r+" "+x.n+" 獲得 "+x.c;t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";
+          d.style.cssText=css+";flex:none;padding:6px 10px";twice(d,"刪除",function(){return ref.child(x.key).remove();});
+          row.appendChild(t);row.appendChild(d);list.appendChild(row);
+        });
+      }).catch(function(e){list.textContent="讀取失敗："+(e.code||e.message);});
+    }
+    w.appendChild(all);w.appendChild(list);box.appendChild(w);load();
+  }
   /* 重置抽卡紀錄：刪除 draw/{uid}，按兩次才執行 */
   function resetBtn(box,label,getIds){
     var b=document.createElement("button"),armed=0,t;b.type="button";b.textContent=label;
@@ -7182,6 +7217,7 @@ body.ar-open .menu-panel{z-index:100015}
       var secGrant=section(box,"發放獎勵"),secAct=section(box,"按行動次數發放"),secList=section(box,"帳號列表",true),secReset=section(box,"重置紀錄（危險操作）");
       resetBtn(secReset,"重置自己的抽卡紀錄",function(){return [Auth.uid()];});
       resetBtn(secReset,"重置所有玩家的抽卡紀錄",function(){return ids;});
+      feedAdmin(secReset);
       grantBox(secGrant,us,ids);
       actBox(secAct,us);
       var uids=ids.concat(Object.keys(us).filter(function(id){return !all[id];}));
@@ -7294,7 +7330,9 @@ body.ar-open .menu-panel{z-index:100015}
     var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("rr",rar==="R");r.classList.toggle("ur",rar==="UR");
     $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-"+("00"+(c.i+1)).slice(-3);
     ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.src=U(IMG[c.i]);
-    $("drResNm").textContent=c.n;$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];
+    $("drResNm").textContent=c.n;
+    var ln=$("drResLine");if(!ln){ln=document.createElement("em");ln.id="drResLine";$("drResNm").parentNode.appendChild(ln);}
+    ln.textContent=UR_LINE[c.n]||"";ln.style.display=UR_LINE[c.n]?"block":"none";$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];
     var wd="LABORATORY",we=$("drResWd");we.textContent=wd;we.style.fontSize="min("+Math.min(10.6,94/(wd.length*.95)).toFixed(2)+"vw,76px)";
     shards();
     r.classList.add("on","pen");r.setAttribute("aria-hidden","false");
@@ -7573,6 +7611,16 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
   /* ---------- 十連抽 ---------- */
   var tl=null,ti=0;
   function rar(c){return c.r||"UR";}
+  /* UR 台詞：顯示在抽卡結果的名字下方 */
+  var UR_LINE={
+    "乜藍":"「……赫斯提亞。」",
+    "060":"「……你也想吃我嗎？」",
+    "DOLLY":"「哎呀……我的頭又到哪裡去了呢……?」",
+    "安布菈":"「這裡好恐怖……但我需要錢。」",
+    "白瓷":"「.....您想聽什麼樣故事呢？也許我有收錄，也許剛好沒有，全憑運氣呢。」",
+    "利維坦":"「請注意你的舉止。」",
+    "信標":"「謝謝……來找我。」"
+  };
   function rank(c){return {R:0,SR:1,SSR:2,UR:3}[rar(c)];}
   function pick(min){
     /* UR 1%；連續 40 抽沒出 UR，第 41 抽起機率提升為 2%，之後每抽 +1% 直到 100% */
