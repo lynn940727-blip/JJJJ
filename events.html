@@ -6929,11 +6929,12 @@ body.ar-open .menu-panel{z-index:100015}
   ov.querySelector(".dr-act").insertAdjacentElement("afterend",nb);
   var fk=0;
   function feedShow(){
-    var a=feed.slice(0,5),x=a[fk%a.length];
+    var a=feed.slice(0,10),x=a[fk%a.length];
     if(!x){nb.innerHTML='<span style="flex:none;font:500 9px monospace;letter-spacing:.3em;color:#7d7266">NOTICE</span><span>尚無 SSR／UR 紀錄</span>';return;}
     nb.innerHTML='<span style="flex:none;font:500 9px monospace;letter-spacing:.3em;color:#7d7266">NOTICE</span><b style="flex:none;font:700 10px monospace"></b><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>';
     nb.children[1].textContent=x.r;nb.children[1].style.color=x.r==="UR"?"#ff4550":"#e3c27a";
     nb.children[2].textContent=x.n+" 獲得 "+x.c;
+      if(nb.animate)[nb.children[1],nb.children[2]].forEach(function(el){el.style.display="inline-block";el.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],450);});
   }
   feedShow();setInterval(function(){fk++;feedShow();},4000);
   /* 版面：功能鍵併成一排、左右邊界對齊 */
@@ -6941,9 +6942,29 @@ body.ar-open .menu-panel{z-index:100015}
   var ly=document.createElement("style");
   ly.textContent="#drawOv .sg-row{display:none}#drawOv .dr-act{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;border-top:0!important}#drawOv .dr-tools button{flex:1 1 0;min-width:0;flex-direction:column;gap:5px;padding:10px 2px;font-size:11px;letter-spacing:.16em}#drawOv .dr-tools small{display:none}#drawOv .dr-tools .sg-dot{position:absolute;top:6px;right:8px}#drawOv .dr-tools button{position:relative}#drawOv .dr-tools #drAlbum{flex:2 1 0;flex-direction:row;gap:9px;font-size:15px;letter-spacing:.3em}#drawOv .dr-tools #drAlbum svg{width:18px;height:18px}#drawOv .dr-tools #drAlbum small{display:inline;letter-spacing:.3em}";
   document.head.appendChild(ly);
+  /* 點播報列：最近 30 則紀錄 */
+  var fl=document.createElement("div");fl.id="drFeedList";
+  fl.style.cssText="position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.78)";
+  fl.innerHTML='<div style="width:100%;max-width:420px;max-height:70vh;display:flex;flex-direction:column;background:#141112;border:1px solid rgba(255,255,255,.2);color:#e6ddcf;font:500 13px/1.6 \'Noto Serif TC\',serif;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.14);letter-spacing:.2em"><span>最近 30 則紀錄</span><button type="button" aria-label="關閉" style="background:none;border:0;color:#e6ddcf;font-size:20px;cursor:pointer;padding:0 6px">×</button></div><div style="overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;min-height:0;padding:0 14px"></div></div>';
+  ov.appendChild(fl);
+  var flBody=fl.firstChild.children[1];
+  function feedList(){
+    flBody.textContent=feed.length?"":"尚無 SSR／UR 紀錄";
+    feed.slice(0,30).forEach(function(x){
+      var row=document.createElement("div");row.style.cssText="display:flex;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)";
+      var r=document.createElement("b");r.textContent=x.r;r.style.cssText="flex:none;width:30px;font:700 11px monospace;color:"+(x.r==="UR"?"#ff4550":"#e3c27a");
+      var t=document.createElement("span");t.textContent=x.n+" 獲得 "+x.c;t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";
+      var d=document.createElement("small");d.style.cssText="flex:none;color:#7d7266;font:500 10px monospace";
+      d.textContent=x.ts?new Date(x.ts).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"";
+      row.appendChild(r);row.appendChild(t);row.appendChild(d);flBody.appendChild(row);
+    });
+  }
+  nb.style.cursor="pointer";nb.title="查看最近 30 則紀錄";
+  nb.addEventListener("click",function(){feedList();fl.style.display="flex";flBody.scrollTop=0;});
+  fl.addEventListener("click",function(e){if(e.target===fl||e.target.tagName==="BUTTON")fl.style.display="none";});
   function feedInit(){
     if(feedOn)return;feedOn=true;
-    firebase.database().ref("drawFeed").limitToLast(10).on("value",function(sn){feed=[];sn.forEach(function(ch){feed.unshift(ch.val());});fk=0;feedShow();},function(){feedOn=false;});
+    firebase.database().ref("drawFeed").limitToLast(30).on("value",function(sn){feed=[];sn.forEach(function(ch){feed.unshift(ch.val());});fk=0;feedShow();if(fl.style.display==="flex")feedList();},function(){feedOn=false;});
   }
   function announce(c){
     if(rank(c)<2||!ready||!window.Auth||!Auth.nick())return;
