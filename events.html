@@ -6908,13 +6908,13 @@ body.ar-open .menu-panel{z-index:100015}
     if(!ready){toast("雲端資料讀取中，請稍候");return false;}
     return true;
   }
-  function cloudUI(){rkSync();permitShow();sgDot();if($("drSignM").classList.contains("on"))sgRender();}
+  function cloudUI(){actAuto();rkSync();permitShow();sgDot();if($("drSignM").classList.contains("on"))sgRender();}
   function cloudInit(tries){
     try{
       if(!firebase.apps.length){if(tries<50)setTimeout(function(){cloudInit(tries+1);},200);return;}
       feedInit();
       firebase.auth().onAuthStateChanged(function(u){
-        feedInit();rkInit();rkSent="";
+        feedInit();rkInit();actInit();rkSent="";
         if(ref)ref.off();ref=null;ready=false;cache={};warned=0;
         if(!u){show(cur,1);return;}
         var first=true;ref=firebase.database().ref("draw/"+u.uid);
@@ -7052,6 +7052,65 @@ body.ar-open .menu-panel{z-index:100015}
   $("admX").addEventListener("click",function(){am.classList.remove("on");});
   am.addEventListener("click",function(e){if(e.target===this)am.classList.remove("on");});
   function line(box,text,css){var d=document.createElement("div");d.textContent=text;d.style.cssText=css||"";box.appendChild(d);}
+  /* ----- 行動總數獎勵：首次依級距，之後每多 1 次 +10 檢索許可。draw/{uid}/drActN＝已發到的行動總數 ----- */
+  var actData=[null,null],actOn=[false,false],actBusy=false;
+  var ACT_SRC=[["bloodpool_medic_subjects_v2","medicCount","accidentCount"],["bloodpool_sponsor_subjects_v1","supportCount","tortureCount"]];
+  function actTier(n){return n<=0?100:n<=5?150:n<=10?200:n<=15?250:300;}
+  /* 每個帳號取所有醫療／資助角色中最高的一個，不相加 */
+  function actTotals(vals){
+    var t={};
+    ACT_SRC.forEach(function(src,i){var v=vals[i]||{};Object.keys(v).forEach(function(k){var r=v[k];if(!r||!r.owner||r.id===undefined)return;
+      var n=(+r[src[1]]||0)+(+r[src[2]]||0);t[r.owner]=Math.max(t[r.owner]||0,n);});});
+    return t;
+  }
+  function payAct(id,n,first){
+    var gain=0;
+    return firebase.database().ref("draw/"+id).transaction(function(c){
+      gain=0;if(c===null&&!first)return c;
+      var d=c||{};
+      if(d.drActN===undefined){if(!first)return;gain=actTier(n);}
+      else{if(n<=+d.drActN)return;gain=10*(n-+d.drActN);}
+      d.drTickets=String((+d.drTickets||0)+gain);d.drActN=String(n);return d;
+    },undefined,false).then(function(r){return r.committed?gain:0;});
+  }
+  function actAuto(){
+    if(actBusy||!ready||!window.Auth||!Auth.uid()||actData[0]===null||actData[1]===null)return;
+    var paid=DS.getItem("drActN"),n=actTotals(actData)[Auth.uid()];
+    if(paid===null||paid===undefined||n===undefined||n<=+paid)return;
+    actBusy=true;
+    payAct(Auth.uid(),n,false).then(function(g){actBusy=false;if(g)toast("行動獎勵：檢索許可 +"+g);},function(e){actBusy=false;console.warn("[抽卡] 行動獎勵發放失敗",e);});
+  }
+  function actInit(){
+    ACT_SRC.forEach(function(src,i){if(actOn[i])return;actOn[i]=true;
+      firebase.database().ref(src[0]).on("value",function(sn){actData[i]=sn.val()||{};actAuto();},function(){actOn[i]=false;});});
+  }
+  function actBox(box,us){
+    var w=document.createElement("div"),go=document.createElement("button"),out=document.createElement("div"),plan=null;
+    w.style.cssText="margin-top:14px;padding:12px 0;border-top:1px solid rgba(255,255,255,.14);color:#e6ddcf;font-size:12px;line-height:1.9;text-align:left";
+    go.type="button";go.textContent="按行動次數發放";
+    go.style.cssText="display:block;width:100%;padding:11px;border:1px solid #e3c27a;background:none;color:#e3c27a;font:600 12px serif;letter-spacing:.2em;cursor:pointer";
+    function reset(){plan=null;go.textContent="按行動次數發放";go.disabled=false;}
+    go.addEventListener("click",function(){
+      if(!isAd())return;
+      var db=firebase.database();go.disabled=true;
+      if(plan){
+        go.textContent="發放中…";var fails=0;
+        Promise.all(plan.map(function(x){return payAct(x.id,x.n,true).catch(function(){fails++;});}))
+          .then(function(){toast(fails?"有 "+fails+" 個帳號發放失敗，請確認規則":"行動獎勵已發放");$("drAdm").click();});
+        return;
+      }
+      go.textContent="計算中…";out.textContent="";
+      Promise.all([db.ref(ACT_SRC[0][0]).get(),db.ref(ACT_SRC[1][0]).get(),db.ref("draw").get()]).then(function(r){
+        var t=actTotals([r[0].val(),r[1].val()]),all=r[2].val()||{};
+        var list=Object.keys(t).map(function(id){var paid=(all[id]||{}).drActN,n=t[id];
+          return {id:id,n:n,gain:paid===undefined?actTier(n):10*Math.max(0,n-+paid)};}).filter(function(x){return x.gain>0;});
+        list.forEach(function(x){line(out,((us[x.id]&&us[x.id].nick)||("UID "+x.id))+"：行動 "+x.n+" → 檢索許可 +"+x.gain);});
+        if(!list.length){line(out,"目前沒有要發放的帳號");reset();return;}
+        plan=list;go.disabled=false;go.textContent="確認發放給 "+list.length+" 個帳號";
+      }).catch(function(e){reset();toast("讀取失敗："+(e.code||e.message));});
+    });
+    w.appendChild(go);w.appendChild(out);box.appendChild(w);
+  }
   /* 發放獎勵：draw/{uid} 的 drTickets／drTickets2 加上指定數量 */
   function grantBox(box,us,ids){
     var w=document.createElement("div");w.style.cssText="margin-top:14px;padding:12px 0;border-top:1px solid rgba(255,255,255,.14);color:#e6ddcf;font-size:13px;text-align:left";
@@ -7103,6 +7162,7 @@ body.ar-open .menu-panel{z-index:100015}
       resetBtn(box,"重置自己的抽卡紀錄",function(){return [Auth.uid()];});
       resetBtn(box,"重置所有玩家的抽卡紀錄",function(){return ids;});
       grantBox(box,us,ids);
+      actBox(box,us);
       var uids=ids.concat(Object.keys(us).filter(function(id){return !all[id];}));
       var ps=uids.map(function(id){
         var d=all[id]||{},o={};try{o=JSON.parse(d.drOwned)||{};}catch(e){}
