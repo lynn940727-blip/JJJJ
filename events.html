@@ -6925,17 +6925,37 @@ body.ar-open .menu-panel{z-index:100015}
   /* ----- SSR／UR 播報 ----- */
   var feed=[],feedOn=false;
   var nb=document.createElement("div");nb.id="drFeed";
-  nb.style.cssText="grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;min-width:0;margin-top:12px;padding:10px 2px 0;border-top:1px solid rgba(255,255,255,.14);color:#a89f92;font:500 12px/1.6 'Noto Serif TC',serif;letter-spacing:.08em";
+  nb.className="dr-pn";
+  var ps=document.createElement("style"),P="#drawOv .dr-pn ";
+  ps.textContent="#drawOv .dr-pn{grid-column:1/-1;margin-top:16px;border:1px solid rgba(230,221,207,.14);background:#0e0908;text-align:left;font:500 12px/1.5 'Noto Serif TC',serif;color:#a89f92}"
+   +P+".hd{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid rgba(181,2,15,.6);color:#e6ddcf;font-weight:700;font-size:13px;letter-spacing:.25em}"
+   +P+".hd::before{content:'◆';color:#b0141f;font-size:8px}"
+   +P+".hd small{margin-left:auto;color:#7d7266;font:500 9px monospace;letter-spacing:.2em}"
+   +P+".rw{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 12px}"
+   +P+".rw:nth-child(even){background:rgba(230,221,207,.035)}"
+   +P+".tg{flex:none;width:34px;text-align:center;border:1px solid currentColor;font:700 9px/16px monospace;color:#e3c27a}"
+   +P+".tg.UR{color:#fff;background:#a90012;border-color:#d6101e}"
+   +P+".who{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+   +P+".got{flex:none;margin-left:auto;color:#e6ddcf;font-weight:700}"
+   +P+".tabs{display:flex;border-bottom:1px solid rgba(230,221,207,.1)}"
+   +P+".tabs button{flex:1;padding:10px 2px;border:0;border-bottom:2px solid transparent;background:none;color:#7d7266;font:600 12px serif;letter-spacing:.1em;cursor:pointer}"
+   +P+".tabs button[aria-pressed=true]{color:#fff;border-bottom-color:#d6101e}"
+   +P+".no{flex:none;width:34px;text-align:center;color:#7d7266;font:700 11px monospace}"
+   +P+".rw.top .no{color:#e3c27a;font-size:15px}"
+   +P+".nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6ddcf}"
+   +P+".sc{flex:none;font:600 11px monospace}";
+  document.head.appendChild(ps);
   ov.querySelector(".dr-act").insertAdjacentElement("afterend",nb);
+  function el(tag,cls,text){var e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e;}
   function feedShow(){
-    nb.innerHTML='<span style="font:500 9px monospace;letter-spacing:.3em;color:#7d7266">NOTICE</span>';
-    if(!feed.length){var e=document.createElement("span");e.textContent="尚無 SSR／UR 紀錄";nb.appendChild(e);return;}
+    nb.innerHTML='<div class="hd">檢索播報<small>查看全部 ›</small></div>';
+    if(!feed.length){nb.appendChild(el("div","rw","尚無 SSR／UR 紀錄"));return;}
     feed.slice(0,10).forEach(function(x){
-      var row=document.createElement("div"),r=document.createElement("b"),t=document.createElement("span");
-      row.style.cssText="display:flex;gap:10px;align-items:center;min-width:0";
-      r.textContent=x.r;r.style.cssText="flex:none;width:30px;font:700 10px monospace;color:"+(x.r==="UR"?"#ff4550":"#e3c27a");
-      t.textContent=x.n+" 獲得 "+x.c;t.style.cssText="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
-      row.appendChild(r);row.appendChild(t);nb.appendChild(row);
+      var row=el("div","rw");
+      row.appendChild(el("b","tg "+(x.r==="UR"?"UR":"SSR"),x.r));
+      row.appendChild(el("span","who",x.n));
+      row.appendChild(el("span","got","獲得 "+x.c));
+      nb.appendChild(row);
     });
   }
   feedShow();
@@ -6981,28 +7001,31 @@ body.ar-open .menu-panel{z-index:100015}
   nb.insertAdjacentElement("afterend",ft);
   /* ----- 收集排行榜：公開資料 drawRank/{uid} ----- */
   var rk=document.createElement("div");rk.id="drRank";
-  rk.style.cssText="grid-column:1/-1;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14);text-align:left;color:#a89f92;font:500 12px/1.6 'Noto Serif TC',serif";
-  rk.innerHTML='<span style="font:500 9px monospace;letter-spacing:.3em;color:#7d7266">RANKING</span><div style="display:flex;gap:6px;margin:6px 0"></div><div></div>';
+  rk.className="dr-pn";
+  rk.innerHTML='<div class="hd">收集排行<small>TOP 10</small></div><div class="tabs"></div><div></div>';
   nb.insertAdjacentElement("afterend",rk);
   var rkTabs=rk.children[1],rkBody=rk.children[2],rkKey="n",rkAll={},rkOn=false,rkSent="",rkWait=0;
   [["n","總收集度"],["ur","UR 張數"],["ssr","SSR 張數"]].forEach(function(x){
     var b=document.createElement("button");b.type="button";b.textContent=x[1];b.dataset.k=x[0];
-    b.style.cssText="flex:1;padding:8px 2px;border:1px solid rgba(255,255,255,.2);background:none;color:#e6ddcf;font:600 12px serif;cursor:pointer";
+    b.setAttribute("aria-pressed","false");
     b.addEventListener("click",function(){rkKey=x[0];rkShow();});rkTabs.appendChild(b);
   });
   function rkShow(){
-    Array.prototype.forEach.call(rkTabs.children,function(b){b.style.background=b.dataset.k===rkKey?"#5c0d11":"none";});
+    Array.prototype.forEach.call(rkTabs.children,function(b){b.setAttribute("aria-pressed",b.dataset.k===rkKey);});
     rkBody.textContent="";
     var a=Object.keys(rkAll).map(function(id){return rkAll[id];}).filter(function(x){return x&&x[rkKey]>0;}).sort(function(x,y){return y[rkKey]-x[rkKey]||String(x.name).localeCompare(String(y.name),"zh-TW");}).slice(0,10);
-    if(!a.length){rkBody.textContent="尚無紀錄";return;}
+    while(a.length<10)a.push(null);
     var rank0=0,last=null;
     a.forEach(function(x,i){
-      if(x[rkKey]!==last){rank0=i+1;last=x[rkKey];}
-      var row=document.createElement("div");row.style.cssText="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)";
-      [[rank0,"flex:none;width:22px;font:700 11px/1.8 monospace;color:#e3c27a"],[x.name,"flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6ddcf"],[rkKey==="n"?x.n+"/"+CH.length:x[rkKey]+" 張","flex:none;font:600 11px/1.8 monospace"]].forEach(function(v){var e=document.createElement("span");e.textContent=v[0];e.style.cssText=v[1];row.appendChild(e);});
+      if(!x){rank0=i+1;}else if(x[rkKey]!==last){rank0=i+1;last=x[rkKey];}
+      var row=el("div","rw"+(x&&rank0<=3?" top":""));
+      row.appendChild(el("span","no",rank0));
+      row.appendChild(el("span","nm",x?x.name:"—"));
+      row.appendChild(el("span","sc",!x?"":rkKey==="n"?x.n+"/"+CH.length:x[rkKey]+" 張"));
       rkBody.appendChild(row);
     });
   }
+  rkShow();
   function rkRec(o,name){
     var r={name:String(name),n:0,ur:0,ssr:0};
     CH.forEach(function(c){var k=+o[c.n]||0;if(k<=0)return;r.n++;if(rar(c)==="UR")r.ur+=k;if(rar(c)==="SSR")r.ssr+=k;});
