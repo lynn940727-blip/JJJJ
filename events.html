@@ -7117,7 +7117,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   rk.className="dr-pn";
   rk.innerHTML='<div class="hd">收集排行<small>TOP 10</small></div><div class="tabs"></div><div></div>';
   nb.insertAdjacentElement("afterend",rk);
-  var rkTabs=rk.children[1],rkBody=rk.children[2],rkKey="n",rkAll={},rkOn=false,rkSent="",rkWait=0;
+  var rkTabs=rk.children[1],rkBody=rk.children[2],rkKey="n",rkAll={},rkAdm={},rkAdmOn=false,rkOn=false,rkSent="",rkWait=0;
   [["n","總收集度"],["ur","UR 張數"],["ssr","SSR 張數"]].forEach(function(x){
     var b=document.createElement("button");b.type="button";b.textContent=x[1];b.dataset.k=x[0];
     b.setAttribute("aria-pressed","false");
@@ -7126,7 +7126,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   function rkShow(){
     Array.prototype.forEach.call(rkTabs.children,function(b){b.setAttribute("aria-pressed",b.dataset.k===rkKey);});
     rkBody.textContent="";
-    var a=Object.keys(rkAll).map(function(id){return rkAll[id];}).filter(function(x){return x&&x[rkKey]>0;}).sort(function(x,y){return y[rkKey]-x[rkKey]||String(x.name).localeCompare(String(y.name),"zh-TW");}).slice(0,10);
+    var a=Object.keys(rkAll).filter(function(id){return !rkAdm[id];}).map(function(id){return rkAll[id];}).filter(function(x){return x&&x[rkKey]>0;}).sort(function(x,y){return y[rkKey]-x[rkKey]||String(x.name).localeCompare(String(y.name),"zh-TW");}).slice(0,10);
     while(a.length<10)a.push(null);
     var rank0=0,last=null;
     a.forEach(function(x,i){
@@ -7144,7 +7144,8 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     CH.forEach(function(c){var k=+o[c.n]||0;if(k<=0)return;r.n++;if(rar(c)==="UR")r.ur+=k;if(rar(c)==="SSR")r.ssr+=k;});
     return r;
   }
-  function rkPut(id,r){var x=firebase.database().ref("drawRank/"+id);return r.n?x.set(r):x.remove();}
+  /* 管理員不列入排行：顯示時濾掉，寫入時移除自己的紀錄 */
+  function rkPut(id,r){var x=firebase.database().ref("drawRank/"+id);return r.n&&!rkAdm[id]&&!(window.Auth&&Auth.isAdmin&&Auth.uid()===id)?x.set(r):x.remove();}
   function rkInit(){
     if(rkOn)return;rkOn=true;
     firebase.database().ref("drawRank").on("value",function(sn){rkAll=sn.val()||{};rkShow();},function(){rkOn=false;});
@@ -7153,6 +7154,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   function rkSync(){
     clearTimeout(rkWait);
     if(!ready||!window.Auth||!Auth.uid())return;
+    if(!rkAdmOn){rkAdmOn=true;firebase.database().ref("admins").on("value",function(sn){rkAdm=sn.val()||{};rkShow();rkSent="";rkSync();},function(){rkAdmOn=false;});}
     if(!Auth.nick()){rkWait=setTimeout(rkSync,3000);return;}
     var r=rkRec(owned(),Auth.nick()),id=Auth.uid(),key=id+JSON.stringify(r);
     if(key===rkSent)return;rkSent=key;
