@@ -7168,33 +7168,47 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   am.addEventListener("click",function(e){if(e.target===this)am.classList.remove("on");});
   function line(box,text,css){var d=document.createElement("div");d.textContent=text;d.style.cssText=css||"";box.appendChild(d);}
   /* ----- 行動總數獎勵：首次依級距，之後每個角色每多 1 次 +1 檢索許可。draw/{uid}/drActS＝各角色已發到的次數 ----- */
-  var actData=[null,null],actOn=[false,false],actBusy=false;
+  var actData=[null,null,null,null],actOn=[false,false,false,false],actBusy=false;
+  /* 實驗體的攻擊／重生：數行動紀錄裡帶 a（行動者編號）的紀錄，只算這個時間之後的；紀錄被撤銷或刪除就少算 */
+  var SUB_SINCE=Date.parse("2026-12-23T23:00:00+08:00");
+  function pushPrefix(t){var c="-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz",o="";for(var i=0;i<8;i++){o=c.charAt(t%64)+o;t=Math.floor(t/64);}return o;}
+  function addSub(t,subs,log){
+    var n={};Object.keys(log||{}).forEach(function(k){var e=log[k];if(e&&e.k==="evt"&&e.a&&+e.ts>=SUB_SINCE)n[e.a]=(n[e.a]||0)+1;});
+    Object.keys(subs||{}).forEach(function(k){var r=subs[k];if(!r||!r.owner||r.id===undefined)return;
+      var a=t[r.owner]||(t[r.owner]={max:0,chars:{}});(a.sact||(a.sact={}))["2_"+r.id]=n[r.id]||0;});
+    return t;
+  }
   var ACT_SRC=[["bloodpool_medic_subjects_v2","medicCount","accidentCount"],["bloodpool_sponsor_subjects_v1","supportCount","tortureCount"]];
   function actTier(n){return n<=0?100:n<=5?150:n<=10?200:n<=15?250:300;}
   /* 實驗體起始獎勵：依 S2 總排行固定名次（實驗體編號：名次），之後排名變動不重算、不補發 */
-  var SUB_RANK={"1":31,"2":49,"3":77,"4":43,"5":45,"6":28,"7":8,"8":34,"9":9,"10":18,"11":59,"12":26,"13":17,"14":16,"15":30,"16":87,"17":22,"18":36,"19":86,"20":53,"21":50,"22":46,"23":47,"24":56,"25":75,"26":14,"27":39,"28":58,"29":78,"30":64,"31":15,"32":63,"33":89,"34":54,"35":7,"36":55,"37":71,"38":25,"39":84,"40":50,"41":4,"42":2,"43":78,"44":65,"45":48,"46":24,"47":39,"48":11,"49":27,"50":6,"51":23,"52":87,"53":38,"54":78,"55":5,"56":65,"57":37,"58":44,"59":1,"60":21,"61":67,"62":3,"63":10,"64":33,"65":12,"66":35,"67":32,"68":61,"69":62,"70":59,"71":13,"72":52,"73":84,"74":72,"75":41,"76":83,"77":20,"78":72,"79":70,"80":19,"81":69,"82":78,"83":29,"84":57,"85":68,"86":41,"87":76,"88":74,"89":78,"90":78};
+  var SUB_RANK={"1":["瑕",31],"2":["幻狂",49],"3":["以賽亞",77],"4":["諾伊艾瓦",43],"5":["奧西里斯",45],"6":["澤努里亞",28],"7":["得道者",8],"8":["朔牙",34],"9":["Pollux",9],"10":["玲奈月",18],"11":["薨",59],"12":["墨影",26],"13":["暴食",17],"14":["威廉森",16],"15":["佘舠",30],"16":["Unknown",87],"17":["托林",22],"18":["汐見",36],"19":["Martha",86],"20":["羅盤草",53],"21":["艾許",50],"22":["V",46],"23":["費多特",47],"24":["勒米",56],"25":["十字",75],"26":["邦尼",14],"27":["努布爾",39],"28":["吉恩",58],"29":["天蠶蛾",78],"30":["蟹妮",64],"31":["柯洛",15],"32":["1",63],"33":["嵐",89],"34":["楓希莫",54],"35":["烏伏子兔",7],"36":["含笑",55],"37":["墨墨",71],"38":["歐陽倩由",25],"39":["On",84],"40":["穆",50],"41":["木馬",4],"42":["彼列",2],"43":["Raven",78],"44":["妮樂絲",65],"45":["瑟蕾卡",48],"46":["八古",24],"47":["澪柒",39],"48":["Love",11],"49":["卡納森．海塔",27],"50":["絡塞卡納",6],"51":["螳螂先生",23],"52":["翡翠星",87],"53":["魅",38],"54":["時雨蝶",78],"55":["蛸",5],"56":["iZ",65],"57":["結花",37],"58":["竹蝕弍",44],"59":["雷諾茲",1],"60":["巴特",21],"61":["克萊門特",67],"62":["哈米",3],"63":["葵苑",10],"64":["朔",33],"65":["亞森",12],"66":["章郎",35],"67":["鹿眠野",32],"68":["Separatio-CHX017",61],"69":["咕咕",62],"70":["施奈德",59],"71":["Helmut",13],"72":["吱吱",52],"73":["鳴",84],"74":["賽琳托",72],"75":["麥",41],"76":["征平",83],"77":["VN",20],"78":["May",72],"79":["諾",70],"80":["門徒",19],"81":["溫德爾",69],"82":["洛查茲·贊諾爾",78],"83":["COCAINE",29],"84":["杜松子",57],"85":["Zaunta",68],"86":["佚名",41],"87":["相田和真",76],"88":["艾德勒",74],"89":["Evan",78],"90":["蝕貳月",78]};
   function rankTier(p){return p<=10?300:p<=25?250:p<=50?200:p<=77?150:100;}
+  function normName(s){return String(s||"").normalize("NFKC").replace(/[\s·・‧.]/g,"").toLowerCase();}
   function addRanks(t,v){v=v||{};Object.keys(v).forEach(function(k){var r=v[k];if(!r||!r.owner||r.id===undefined)return;
-    var no=parseInt(String(r.id).replace(/\D/g,""),10),p=SUB_RANK[no];if(!p)return;
-    var a=t[r.owner]||(t[r.owner]={max:0,chars:{}}),g=rankTier(p);
+    var no=parseInt(String(r.id).replace(/\D/g,""),10),row=SUB_RANK[no],nm=normName(r.name),ok=!!row&&normName(row[0])===nm;
+    if(!ok&&!row&&!Object.keys(SUB_RANK).some(function(k){return normName(SUB_RANK[k][0])===nm;}))return;
+    var a=t[r.owner]||(t[r.owner]={max:0,chars:{}});
+    if(!ok){(a.bad||(a.bad=[])).push("#"+no+" 網站是「"+(r.name||"")+"」，表上是「"+(row?row[0]:"其他編號")+"」");return;}
+    var p=row[1],g=rankTier(p);
     if(g>(a.sub||0)){a.sub=g;a.subText="實驗體 #"+no+" "+(r.name||"")+" 第"+p+"名";}});return t;}
   /* 首次起始獎勵：實驗體、醫療、資助三者取最高的一份，不加總 */
-  function firstGain(a){return Math.max(Object.keys(a.chars).length?actTier(a.max):0,a.sub||0);}
+  function firstGain(a){return Math.max(a.tot?actTier(Math.max(a.tot[0],a.tot[1])):0,a.sub||0);}
   /* 每個帳號：chars＝各角色目前次數；max＝最高的一個（只用於首次起始獎勵） */
   function actTotals(vals){
     var t={};
     ACT_SRC.forEach(function(src,i){var v=vals[i]||{};Object.keys(v).forEach(function(k){var r=v[k];if(!r||!r.owner||r.id===undefined)return;
       var n=(+r[src[1]]||0)+(+r[src[2]]||0),a=t[r.owner]||(t[r.owner]={max:0,chars:{}});
-      a.chars[i+"_"+r.id]=n;a.max=Math.max(a.max,n);});});
+      a.chars[i+"_"+r.id]=n;a.max=Math.max(a.max,n);(a.tot||(a.tot=[0,0]))[i]+=n;});});
     return t;
   }
-  /* 依「上次已發到哪裡」(drActS，每個角色的最高紀錄) 算這次要發多少；撤銷再重做不會重複領 */
+  /* 依「目前已結算到哪裡」(drActS，每個角色的次數) 算差額：多做就發、撤銷就扣（可能扣成負數） */
   function actCalc(d,a){
     var seen=null,gain=0,next={};
     try{seen=d.drActS?JSON.parse(d.drActS):null;}catch(e){}
     if(seen)Object.keys(seen).forEach(function(k){next[k]=seen[k];});
-    Object.keys(a.chars).forEach(function(k){var n=a.chars[k],p=+next[k]||0;if(seen&&n>p)gain+=n-p;next[k]=Math.max(p,n);});
+    Object.keys(a.chars).forEach(function(k){var n=a.chars[k],p=+next[k]||0;if(seen)gain+=n-p;next[k]=n;});
     if(!seen)gain=d.drActN===undefined||d.drActN===null?firstGain(a):Math.max(0,a.max-+d.drActN);
+    var sact=a.sact||{};Object.keys(sact).forEach(function(k){var n=sact[k];gain+=n-(+next[k]||0);next[k]=n;});
     var str=JSON.stringify(next);
     return {gain:gain,str:str,changed:str!==d.drActS};
   }
@@ -7210,15 +7224,26 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     },undefined,false).then(function(r){return r.committed?gain:0;});
   }
   function actAuto(){
-    if(actBusy||!ready||!window.Auth||!Auth.uid()||actData[0]===null||actData[1]===null)return;
-    var paid=DS.getItem("drActN"),a=actTotals(actData)[Auth.uid()];
+    if(actBusy||!ready||!window.Auth||!Auth.uid()||actData.indexOf(null)>-1)return;
+    var paid=DS.getItem("drActN"),a=addSub(actTotals(actData),actData[2],actData[3])[Auth.uid()];
     if(paid===null||paid===undefined||!a||!actCalc({drActN:paid,drActS:DS.getItem("drActS")},a).changed)return;
     actBusy=true;
-    payAct(Auth.uid(),a,false).then(function(g){actBusy=false;if(g)toast("行動獎勵：檢索許可 +"+g);},function(e){actBusy=false;console.warn("[抽卡] 行動獎勵發放失敗",e);});
+    payAct(Auth.uid(),a,false).then(function(g){actBusy=false;if(g)toast(g>0?"行動獎勵：檢索許可 +"+g:"行動撤銷：檢索許可 "+g);},function(e){actBusy=false;console.warn("[抽卡] 行動獎勵發放失敗",e);});
   }
   function actInit(){
-    ACT_SRC.forEach(function(src,i){if(actOn[i])return;actOn[i]=true;
-      firebase.database().ref(src[0]).on("value",function(sn){actData[i]=sn.val()||{};actAuto();},function(){actOn[i]=false;});});
+    [firebase.database().ref(ACT_SRC[0][0]),firebase.database().ref(ACT_SRC[1][0]),firebase.database().ref("bloodpool_subjects_v1"),
+      firebase.database().ref("bloodpool_log_v1").orderByKey().startAt(pushPrefix(SUB_SINCE))].forEach(function(q,i){if(actOn[i])return;actOn[i]=true;
+      q.on("value",function(sn){actData[i]=sn.val()||{};actAuto();},function(){actOn[i]=false;});});
+  }
+  /* 起始獎勵公告：發放成功後寄進每個帳號的信箱；draw/{uid}/drNews 記下已寄過，不重複寄 */
+  var START_NEWS="【起始獎勵發放】\n檢索許可已發放。若有多個陣營，則從三種陣營中取最高的一份，每個帳號限領一次。\n\n實驗體（依 S2 總排行）\n第 1～10 名：300\n第 11～25 名：250\n第 26～50 名：200\n第 51～77 名：150\n第 78 名以後：100\n\n醫療／資助（依行動次數總數）\n0 次：100\n1～5 次：150\n6～10 次：200\n11～15 次：250\n16 次以上：300\n\n行動獎勵\n領取起始獎勵後，每完成一次以下行動，可獲得 1 枚檢索許可：\n・實驗體：攻擊、重生（12/23 23:00 起計算）\n・醫療清潔部隊：治療、事故、060的血肉\n・資助者：資助、折磨";
+  function sendNews(us){
+    var db=firebase.database(),fails=0;
+    return Promise.all(Object.keys(us||{}).map(function(id){var flag=db.ref("draw/"+id+"/drNews");
+      return flag.get().then(function(s){if(s.exists())return;
+        return db.ref("notifications/"+id).push({ts:firebase.database.ServerValue.TIMESTAMP,k:"evt",msg:START_NEWS,f:Auth.uid(),r:false}).then(function(){return flag.set("1");});
+      }).catch(function(e){fails++;console.warn("[抽卡] 公告寄送失敗",id,e);});
+    })).then(function(){return fails;});
   }
   function actBox(box,us){
     var w=document.createElement("div"),go=document.createElement("button"),out=document.createElement("div"),plan=null;
@@ -7232,15 +7257,19 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
       if(plan){
         go.textContent="發放中…";var fails=0;
         Promise.all(plan.map(function(x){return payAct(x.id,x.a,true).catch(function(){fails++;});}))
-          .then(function(){toast(fails?"有 "+fails+" 個帳號發放失敗，請確認規則":"行動獎勵已發放");$("drAdm").click();});
+          .then(function(){
+            if(fails){toast("有 "+fails+" 個帳號發放失敗，公告尚未寄出");$("drAdm").click();return;}
+            return sendNews(us).then(function(n){toast(n?"獎勵已發放，但有 "+n+" 個帳號公告寄送失敗":"行動獎勵已發放，公告已寄出");$("drAdm").click();});
+          });
         return;
       }
       go.textContent="計算中…";out.textContent="";
-      Promise.all([db.ref(ACT_SRC[0][0]).get(),db.ref(ACT_SRC[1][0]).get(),db.ref("draw").get(),db.ref("bloodpool_subjects_v1").get()]).then(function(r){
-        var t=addRanks(actTotals([r[0].val(),r[1].val()]),r[3].val()),all=r[2].val()||{};
+      Promise.all([db.ref(ACT_SRC[0][0]).get(),db.ref(ACT_SRC[1][0]).get(),db.ref("draw").get(),db.ref("bloodpool_subjects_v1").get(),db.ref("bloodpool_log_v1").orderByKey().startAt(pushPrefix(SUB_SINCE)).get()]).then(function(r){
+        var t=addRanks(addSub(actTotals([r[0].val(),r[1].val()]),r[3].val(),r[4].val()),r[3].val()),all=r[2].val()||{};
         var list=Object.keys(t).map(function(id){var d=all[id]||{};
-          return {id:id,a:t[id],gain:actCalc(d,t[id]).gain};}).filter(function(x){return x.gain>0;});
-        list.forEach(function(x){line(out,((us[x.id]&&us[x.id].nick)||("UID "+x.id))+"：檢索許可 +"+x.gain+((all[x.id]||{}).drActN===undefined&&x.a.sub===x.gain?"（"+x.a.subText+"）":""));});
+          return {id:id,a:t[id],gain:actCalc(d,t[id]).gain};}).filter(function(x){return x.gain!==0&&!x.a.bad;});
+        Object.keys(t).forEach(function(id){if(t[id].bad&&(all[id]||{}).drActN===undefined)line(out,"⚠ 暫不發放 "+((us[id]&&us[id].nick)||("UID "+id))+"："+t[id].bad.join("；"),"color:#ff6b78");});
+        list.forEach(function(x){line(out,((us[x.id]&&us[x.id].nick)||("UID "+x.id))+"：檢索許可 "+(x.gain>0?"+":"")+x.gain+((all[x.id]||{}).drActN===undefined&&x.a.sub===x.gain?"（"+x.a.subText+"）":""));});
         if(!list.length){line(out,"目前沒有要發放的帳號");reset();return;}
         plan=list;go.disabled=false;go.textContent="確認發放給 "+list.length+" 個帳號";
       }).catch(function(e){reset();toast("讀取失敗："+(e.code||e.message));});
@@ -7644,7 +7673,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
 
   /* ----- 檢索許可：單抽 1 個、十抽 10 個；管理員不限；不夠就提示 ----- */
   /* 兩種許可互不相通：1＝檢索許可（只能用在常規檢索）、2＝定向許可（只能用在定向檢索；常規池抽到重複角色時轉化而來） */
-  function tk(k,v){var key=k===2?"drTickets2":"drTickets";try{if(v===undefined)return Math.max(0,+DS.getItem(key)||0);DS.setItem(key,String(Math.max(0,v)));}catch(e){}return 0;}
+  function tk(k,v){var key=k===2?"drTickets2":"drTickets";try{if(v===undefined)return +DS.getItem(key)||0;DS.setItem(key,String(v));}catch(e){}return 0;}
   function permitShow(){var e=$("drPermit"),sp=e&&e.previousElementSibling;if(sp)sp.textContent=cur===1?"定向許可":"檢索許可";if(e)e.textContent=isAd()?"∞":String(tk(cur===1?2:1));freeShow();sgDot();}
   function spend(n){
     if(!need())return false;
@@ -10036,7 +10065,7 @@ body.dr-open:has(#drRes.go) #menuToggle{visibility:hidden}
 #drRes.go.ur .rs-rv{animation:urShake .35s linear var(--d)}
 /* 力道：鎖定急收、立繪從大砸下回彈、短而重的震動 */
 #drRes .rs-blk .bk-x{animation:rsOp .3s linear .25s forwards,urAim 3.74s linear .5s both,urLock .4s cubic-bezier(.8,0,1,.6) calc(var(--d) - .4s) forwards}
-#drRes.go.ur .rs-rv>.rs-char{animation:urHit .42s linear var(--d) both}
+#drRes.go.ur .rs-rv>.rs-char{animation:urHit .42s linear var(--d) forwards}
 @keyframes urHit{0%{opacity:1;transform:translateX(-50%) scale(1.45);animation-timing-function:cubic-bezier(.7,0,1,1)}28%{transform:translateX(-50%) scale(.93)}55%{transform:translateX(-50%) scale(1.04)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
 #drRes.go.ur .rs-rv{animation:urThud .4s linear calc(var(--d) + .1s)}
 @keyframes urThud{0%{transform:translateY(0)}12%{transform:translateY(18px)}30%{transform:translateY(-11px)}50%{transform:translateY(6px)}72%{transform:translateY(-3px)}100%{transform:translateY(0)}}
