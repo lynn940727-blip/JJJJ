@@ -7413,9 +7413,9 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     resClose();
     var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("rr",rar==="R");r.classList.toggle("ur",rar==="UR");r.classList.toggle("art",!!c.art);
     $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-"+("00"+(c.i+1)).slice(-3);
-    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=c.art?"":p2Tf(CROP[c.n+"@p2"]);ri.style.transition="none";ri.style.opacity="0";ri.src=U(IMG[c.i]);
+    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=c.art?"":p2Tf(CROP[c.n+"@p2"]);ri.style.transition="none";ri.style.opacity="0";ri.dataset.full=IMG[c.i];ri.src=U("web/"+TH(IMG[c.i]).slice(6));
     /* 十抽：依翻牌順序先把整組立繪下載好 */
-    if(tl&&ti===0)(function pre(list,k){if(k>=list.length)return;var im=new Image();im.onload=im.onerror=function(){pre(list,k+1);};im.src=U(IMG[list[k].i]);})(tl,0);
+    
     $("drResNm").textContent=c.n;
     var ln=$("drResLine");if(!ln){ln=document.createElement("em");ln.id="drResLine";$("drResNm").parentNode.appendChild(ln);}
     ln.textContent=UR_LINE[c.n]||"";ln.style.display=UR_LINE[c.n]?"block":"none";$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];if(c.art)$("drRes").querySelector(".rs-plate small").textContent="隱藏";
