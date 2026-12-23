@@ -6882,9 +6882,12 @@ body.ar-open .menu-panel{z-index:100015}
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
   function U(p){return encodeURI(p);}
+  /* 卡冊與十連小卡用縮圖 thumb/原路徑.webp；沒有縮圖就退回原圖 */
+  function TH(p){return "thumb/"+p.replace(/(\.png| )+$/i,"")+".webp";}
   function B(p){return p.replace(/\.png$/i,"");}
   ov.addEventListener("error",function(e){
     var im=e.target;if(!im||im.tagName!=="IMG"||!im.dataset.b)return;
+    if(im.dataset.full){var o=im.dataset.full;delete im.dataset.full;im.src=U(o);return;}
     var t=+(im.dataset.t||0)+1;im.dataset.t=t;
     if(t<EXT.length)im.src=U(im.dataset.b+EXT[t]);
     else if(ALT[im.dataset.b]){var nb=ALT[im.dataset.b];im.dataset.b=nb;im.dataset.t=0;im.src=U(nb+EXT[0]);}
@@ -7407,21 +7410,85 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   $("drResImg").addEventListener("load",function(){this.style.display="";});
   $("drResOk").addEventListener("click",resClose);
   $("drResAgain").addEventListener("click",function(){$("drOne").click();});
-  /* 預先載入立繪，抽到時不用等 */
-  var PRE=null;
-  function preload(){
-    if(PRE)return;
-    PRE=IMG.map(function(p,i){
-      var bases=[B(p)];if(ALT[B(p)])bases.push(ALT[B(p)]);
-      var im=new Image(),k=0,path=p;
-      /* 找到能讀的路徑後記下來，之後抽卡不再重試錯誤路徑 */
-      im.onload=function(){IMG[i]=path;if(im.decode)im.decode().catch(function(){});};
-      im.onerror=function(){if(++k<bases.length*EXT.length){path=bases[Math.floor(k/EXT.length)]+EXT[k%EXT.length];im.src=U(path);}};
-      im.src=U(path);return im;
+  /* ----- 抽卡結果分享 ----- */
+  (function(){
+    var SITE="lynn940727-blip.github.io/JJJJ",F='"Noto Serif TC",serif',BG="#0b0706",RED="#c4121d",BONE="#e8ddcf",GOLD="#e3c27a",COL={UR:"#e0202c",SSR:GOLD,SR:"#d5d9de",R:"#4f86c6"};
+    var ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l7 7-7 7v-4c-6 0-9 2-11 6 0-7 4-11 11-12z"/></svg>';
+    var st=document.createElement("style");
+    st.textContent="#drRes .sh-b,#drTenOv .sh-b{position:absolute;z-index:33;right:18px;width:42px;height:42px;display:none;align-items:center;justify-content:center;border:1px solid #c9a45c;border-radius:50%;background:#100a09;color:#e6ddcf;bottom:calc(76px + env(safe-area-inset-bottom))}#drRes.rdy:not(.ten) .sh-b,#drTenOv.all .sh-b{display:flex}#drTenOv .sh-b{bottom:auto;top:calc(14px + env(safe-area-inset-top))}#drSh{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:rgba(0,0,0,.92)}#drSh img{max-width:100%;max-height:62vh;min-height:0}#drSh div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:400px}#drSh button{padding:10px 14px;border:1px solid rgba(201,164,92,.6);background:#140d0c;color:#e6ddcf;font:700 13px "+F+"}#drSh button.pri{background:#970000}";
+    document.head.appendChild(st);
+    function load(c,thumb){
+      var b=B(IMG[c.i]),list=(thumb?[TH(IMG[c.i])]:[]).concat(EXT.map(function(e){return b+e;}));
+      if(ALT[b])list=list.concat(EXT.map(function(e){return ALT[b]+e;}));
+      return new Promise(function(ok){(function next(){if(!list.length)return ok(null);var im=new Image();im.onload=function(){ok(im);};im.onerror=next;im.src=U(list.shift());})();});
+    }
+    function txt(x,s,px,py,size,color,o){o=o||{};x.font=(o.w||900)+" "+size+"px "+F;x.textAlign=o.a||"left";x.textBaseline="alphabetic";
+      if(o.line){x.strokeStyle=color;x.lineWidth=3;x.strokeText(s,px,py,o.max);}else{x.fillStyle=color;x.fillText(s,px,py,o.max);}}
+    function box(x,c,l,t,w,h){x.fillStyle=c;x.fillRect(l,t,w,h);}
+    function who(){var n=window.Auth&&Auth.nick();return "by "+(n||"匿名玩家");}
+    function have(){var o=owned();return CH.filter(function(c){return o[c.n]>0;}).length;}
+    function single(x,c,im){
+      box(x,BG,0,0,1080,1440);box(x,RED,324,0,3,1440);
+      "血池肉林".split("").forEach(function(ch,i){txt(x,ch,164,330+i*345,290,"#d4141f",{a:"center"});});
+      txt(x,"CARD",702,210,250,BONE,{a:"center",max:715});txt(x,"DRAW",702,428,260,RED,{a:"center",max:712,line:1});
+      txt(x,rar(c),702,855,520,"#8c0f18",{a:"center",max:715});
+      if(im){x.save();x.beginPath();x.rect(327,230,753,780);x.clip();var h=900,w=im.width*h/im.height;x.drawImage(im,702-w/2,260,w,h);x.restore();}
+      txt(x,who(),1058,998,20,BONE,{a:"right",w:700});
+      box(x,RED,327,1010,753,262);txt(x,c.n,703,1220,220,BONE,{a:"center",max:700});
+      txt(x,rar(c),342,1360,100,COL[rar(c)]);txt(x,have()+" ／ "+CH.length,1058,1355,82,BONE,{a:"right",max:430});
+      txt(x,SITE,342,1408,34,"#c9a45c",{max:715,w:700});
+    }
+    function ten(x,list,ims){
+      var n=have(),i;box(x,BG,0,0,1080,1350);for(i=0;i<330;i+=6)box(x,"#2a0a0c",0,i,1080,3);
+      txt(x,"CARD DRAW",540,162,180,RED,{a:"center",max:1020,line:1});
+      txt(x,"血池肉林",32,286,100,RED);box(x,"#6d0b12",460,212,330,53);
+      txt(x,"TEN PULL",820,203,22,"#b3a596",{w:700});txt(x,String(n),820,292,86,BONE);txt(x,"／"+CH.length,930,286,34,RED);
+      x.strokeStyle="#5c0d12";x.lineWidth=2;x.strokeRect(31,301,1019,23);
+      for(i=36;i<36+1008*n/CH.length;i+=9)box(x,RED,i,304,4,17);
+      function hatch(l,t){x.save();x.beginPath();x.rect(l+13,t+13,89,284);x.clip();x.strokeStyle="#5e0c14";x.lineWidth=14;for(var k=-90;k<380;k+=34){x.beginPath();x.moveTo(l,t+k+110);x.lineTo(l+115,t+k-5);x.stroke();}x.restore();txt(x,"+",l+58,t+168,48,RED,{a:"center",w:400});}
+      [346,994].forEach(function(t){hatch(31,t);hatch(935,t);});
+      list.forEach(function(c,i){
+        var row=i<3?0:i<7?1:2,l=row===1?32+(i-3)*258:161+(row?i-7:i)*258,t=346+row*324,w=244,h=310,r=rar(c),im=ims[i];
+        box(x,"#190908",l,t,w,h);x.save();x.beginPath();x.rect(l+13,t+13,w-26,h-26);x.clip();
+        x.fillStyle="#3d0d10";x.beginPath();x.arc(l+w/2,t+130,70,0,7);x.fill();
+        if(im){var s=Math.max(w/im.width,h/im.height)*1.5,dw=im.width*s;x.drawImage(im,l+w/2-dw/2,t+35,dw,im.height*s);}
+        var g=x.createLinearGradient(0,t+180,0,t+h);g.addColorStop(0,"rgba(11,7,6,0)");g.addColorStop(1,BG);box(x,g,l,t+180,w,130);x.restore();
+        x.strokeStyle=r==="UR"?"#ff2b38":RED;x.lineWidth=r==="UR"?6:2;x.strokeRect(l,t,w,h);
+        txt(x,r,l+24,t+60,42,COL[r]);txt(x,c.n,l+w/2,t+262,32,BONE,{a:"center",max:w-30});txt(x,"ACQUIRED",l+w/2,t+288,14,RED,{a:"center",w:700});
+      });
+      txt(x,"血池肉林｜"+SITE,32,1330,20,"#c9a45c",{w:700});txt(x,who(),1048,1330,19,"#8d8176",{a:"right",w:700});
+    }
+    var sh=document.createElement("div");sh.id="drSh";sh.setAttribute("role","dialog");sh.setAttribute("aria-label","分享抽卡結果");
+    sh.innerHTML='<img alt="抽卡結果分享圖"><div><button type="button" class="pri" data-k="dl">下載圖片</button><button type="button" data-k="sys">分享圖片…</button><button type="button" data-k="copy">複製圖片</button><button type="button" data-k="line">LINE</button><button type="button" data-k="x">X</button><button type="button" data-k="th">Threads</button><button type="button" data-k="close">關閉</button></div>';
+    ov.appendChild(sh);
+    var blob=null,url="",busy=false,msg="我在血池肉林的抽卡結果！";
+    function say(m){toast(m);$("drToast").style.zIndex=10001;}
+    function open(isTen){
+      if(busy)return;busy=true;
+      var list=isTen?tl.slice().sort(function(a,b){return rank(b)-rank(a);}):[CH.filter(function(c){return c.n===$("drResNm").textContent;})[0]];
+      var all=list.map(function(c){return c.n;}).join("")+"血池肉林0123456789／｜";
+      Promise.all([Promise.all(list.map(function(c){return load(c,isTen);})),document.fonts?Promise.all([900,700].map(function(w){return document.fonts.load(w+" 40px "+F,all);})).catch(function(){}):0]).then(function(res){
+        var cv=document.createElement("canvas");cv.width=1080;cv.height=isTen?1350:1440;var x=cv.getContext("2d");
+        if(isTen)ten(x,list,res[0]);else single(x,list[0],res[0][0]);
+        cv.toBlob(function(b){busy=false;if(!b)return say("圖片產生失敗");blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);sh.querySelector("img").src=url;sh.style.display="flex";},"image/png");
+      }).catch(function(e){busy=false;console.warn("[抽卡] 分享圖失敗",e);say("圖片產生失敗");});
+    }
+    function dl(){var a=document.createElement("a");a.href=url;a.download="血池肉林_抽卡.png";document.body.appendChild(a);a.click();a.remove();}
+    sh.addEventListener("click",function(e){
+      e.stopPropagation();var b=e.target.closest("button"),k=b?b.dataset.k:e.target===sh?"close":"";if(!k)return;
+      var link="https://"+SITE,q=encodeURIComponent(msg+" "+link);
+      if(k==="close")sh.style.display="none";
+      else if(k==="dl")dl();
+      else if(k==="sys"){var f=new File([blob],"card.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:msg+" "+link}).catch(function(){});else say("此瀏覽器不支援，請先下載圖片");}
+      else if(k==="copy"){try{navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){say("已複製圖片");},function(){say("複製失敗，請改用下載");});}catch(_){say("此瀏覽器不支援複製圖片");}}
+      else{dl();window.open({line:"https://line.me/R/share?text=",x:"https://x.com/intent/post?text=",th:"https://www.threads.net/intent/post?text="}[k]+q,"_blank","noopener");say("圖片已下載，貼文時請附上");}
     });
-  }
-  var en=document.getElementById("drawEnterBtn");if(en)en.addEventListener("click",preload);
-  $("drOne").addEventListener("pointerdown",preload);$("drTen").addEventListener("pointerdown",preload);
+    [["drRes",false],["drTenOv",true]].forEach(function(p){
+      var b=document.createElement("button");b.type="button";b.className="sh-b";b.setAttribute("aria-label","分享");b.innerHTML=ICON;
+      b.addEventListener("click",function(e){e.stopPropagation();open(p[1]);});$(p[0]).appendChild(b);
+    });
+  })();
+
   /* ----- 檢索許可：單抽 1 個、十抽 10 個；管理員不限；不夠就提示 ----- */
   /* 兩種許可互不相通：1＝檢索許可（只能用在常規檢索）、2＝定向許可（只能用在定向檢索；常規池抽到重複角色時轉化而來） */
   function tk(k,v){var key=k===2?"drTickets2":"drTickets";try{if(v===undefined)return Math.max(0,+DS.getItem(key)||0);DS.setItem(key,String(Math.max(0,v)));}catch(e){}return 0;}
@@ -7581,7 +7648,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         var i=idx++,mt="",dl='--d:'+(i<12?i*.03:0).toFixed(2)+'s;';
         if(!x.c)return '<div class="al-t blank" style="'+dl+mt+'"><div class="al-p"><span>VACANT</span></div><div class="al-n"><b>&nbsp;</b><small>&nbsp;</small></div></div>';
         var c=x.c,on=o[c.n]>0;if(on)have++;
-        return '<div class="al-t '+rar(c)+(on?"":" off")+'" data-n="'+c.n+'" style="'+dl+mt+'"><div class="al-tag"><em>'+rar(c)+'</em><span>'+(c.no||("00"+(c.i+1)).slice(-3))+'</span></div><div class="al-p"><img alt="" loading="lazy" decoding="async" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'" style="'+cropCss(cropOf(c))+'"></div><div class="al-n"><b>'+c.n+'</b><small>'+(on?"ACQUIRED":"NOT FOUND")+'</small></div></div>';
+        return '<div class="al-t '+rar(c)+(on?"":" off")+'" data-n="'+c.n+'" style="'+dl+mt+'"><div class="al-tag"><em>'+rar(c)+'</em><span>'+(c.no||("00"+(c.i+1)).slice(-3))+'</span></div><div class="al-p"><img alt="" loading="lazy" decoding="async" src="'+U(TH(IMG[c.i]))+'" data-full="'+IMG[c.i]+'" data-b="'+B(IMG[c.i])+'" style="'+cropCss(cropOf(c))+'"></div><div class="al-n"><b>'+c.n+'</b><small>'+(on?"ACQUIRED":"NOT FOUND")+'</small></div></div>';
       }).join("")+(f?'<div class="al-f r"></div>':'')+'</div>';
     }).join("");
     $("alCnt").innerHTML='<span class="al-cl">ACQUIRED</span><span class="al-cv"><em>'+String(have).padStart(2,"0")+'</em><u>／ '+String(N).padStart(2,"0")+'</u></span>';
@@ -7728,7 +7795,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     if(v!==undefined)pn=v;return pn;
   }
   function roll(){var a=[],i;for(i=0;i<10;i++)a.push(pick());if(!a.some(function(c){return rank(c)>0;}))a[9]=pick(true);var d=0;a.forEach(function(c){d+=own(c);});pendingDup=d;return a;}
-  function card(c,extra){return '<div class="tn-c '+rar(c)+(c.n==="060"?" wide":"")+'"'+(extra||"")+'><u>LABORATORY</u><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"'+(CROP[c.n+"@p1"]?' style="'+p1Css(CROP[c.n+"@p1"])+'"':'')+'><em>'+rar(c)+'</em><b>'+c.n+'</b></div>';}
+  function card(c,extra){return '<div class="tn-c '+rar(c)+(c.n==="060"?" wide":"")+'"'+(extra||"")+'><u>LABORATORY</u><img alt="" src="'+U(TH(IMG[c.i]))+'" data-full="'+IMG[c.i]+'" data-b="'+B(IMG[c.i])+'"'+(CROP[c.n+"@p1"]?' style="'+p1Css(CROP[c.n+"@p1"])+'"':'')+'><em>'+rar(c)+'</em><b>'+c.n+'</b></div>';}
   function tenAll(){
     resClose();if(pendingDup){var pd=pendingDup;pendingDup=0;setTimeout(function(){dupNote(pd);},600);}
     /* [left%, top%, width%, z]：依稀有度由主角往外，左右刻意不對稱 */
