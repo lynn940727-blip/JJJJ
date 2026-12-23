@@ -6928,7 +6928,7 @@ function show(i,keep){
     if(!keep)grp=0;cur=(i+P.length)%P.length;permitShow();var p=P[cur],h="",k,c;
     var pk=p.mode?picked():[];if(grp>=gn())grp=0;var list=CH.filter(function(c){return c.g===grp;});
     var nm="";
-    for(k=0;k<list.length;k++){c=list[k];h+='<div class="pc"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div>';
+    for(k=0;k<list.length;k++){c=list[k];var w=/^npccards\/.+\.png$/.test(IMG[c.i]);h+='<div class="pc"><img alt="" src="'+U(w?"web/"+B(IMG[c.i])+".webp":IMG[c.i])+'"'+(w?' data-full="'+IMG[c.i]+'"':'')+' data-b="'+B(IMG[c.i])+'"></div>';
       nm+='<div><small>NO.'+(c.no||("00"+(c.i+1)).slice(-3))+'</small><b>'+c.n+'</b><em>'+rar(c)+'</em>'+(p.mode?'<i>UP</i>':'')+'</div>';}
     dir=0;bnSwap(h,(p.mode?"m1":"m0")+(list.length===1?" solo":""),nm,list.length===1);
 $("drBnd").className="dr-bnd"+(p.mode?"":" n");
