@@ -7688,6 +7688,14 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     holdT=setTimeout(function(){var n=t.getAttribute("data-n");holdStop();try{if(navigator.vibrate)navigator.vibrate(40);}catch(_){}edOpen(n);},1500);
   });
   gridEl.addEventListener("pointermove",function(e){if(holdT&&(Math.abs(e.clientX-hx0)>12||Math.abs(e.clientY-hy0)>12))holdStop();});
+    /* 快速點三下同一張卡＝長按編輯（每下間隔 0.4 秒內） */
+    var tapN="",tapC=0,tapAt=0;
+    gridEl.style.touchAction="manipulation";
+    gridEl.addEventListener("pointerup",function(){
+      if(!holdT||!holdEl)return;var n=holdEl.getAttribute("data-n"),now=Date.now();
+      tapC=(n===tapN&&now-tapAt<400)?tapC+1:1;tapN=n;tapAt=now;
+      if(tapC>=3){tapC=0;holdStop();setTimeout(function(){edOpen(n);},60);}
+    });
   ["pointerup","pointercancel","pointerleave"].forEach(function(ev){gridEl.addEventListener(ev,holdStop);});
   gridEl.addEventListener("contextmenu",function(e){e.preventDefault();});
   var edC=null,ed={x:.5,y:.17,s:1.8},edPts={},edDist=0,edM="a",edV={},edDirty={},edP2=null;
