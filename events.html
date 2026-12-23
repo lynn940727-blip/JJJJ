@@ -7359,7 +7359,9 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     resClose();
     var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("rr",rar==="R");r.classList.toggle("ur",rar==="UR");
     $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-"+("00"+(c.i+1)).slice(-3);
-    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=p2Tf(CROP[c.n+"@p2"]);ri.src=U(IMG[c.i]);
+    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=p2Tf(CROP[c.n+"@p2"]);ri.style.transition="none";ri.style.opacity="0";ri.src=U(IMG[c.i]);
+    /* 十抽：依翻牌順序先把整組立繪下載好 */
+    if(tl&&ti===0)(function pre(list,k){if(k>=list.length)return;var im=new Image();im.onload=im.onerror=function(){pre(list,k+1);};im.src=U(IMG[list[k].i]);})(tl,0);
     $("drResNm").textContent=c.n;
     var ln=$("drResLine");if(!ln){ln=document.createElement("em");ln.id="drResLine";$("drResNm").parentNode.appendChild(ln);}
     ln.textContent=UR_LINE[c.n]||"";ln.style.display=UR_LINE[c.n]?"block":"none";$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];
@@ -7407,7 +7409,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   $("drCancel").addEventListener("click",resClose);
   addEventListener("resize",function(){if($("drRes").classList.contains("pen")&&pid===null)padReset();});
   $("drResImg").addEventListener("error",function(){if(+(this.dataset.t||0)>=EXT.length-1)this.style.display="none";});
-  $("drResImg").addEventListener("load",function(){this.style.display="";});
+  $("drResImg").addEventListener("load",function(){this.style.display="";this.style.transition="opacity .25s";this.style.opacity="";});
   $("drResOk").addEventListener("click",resClose);
   $("drResAgain").addEventListener("click",function(){$("drOne").click();});
   /* ----- 抽卡結果分享 ----- */
@@ -7415,7 +7417,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     var SITE="lynn940727-blip.github.io/JJJJ",F='"Noto Serif TC",serif',BG="#0b0706",RED="#c4121d",BONE="#e8ddcf",GOLD="#e3c27a",COL={UR:"#e0202c",SSR:GOLD,SR:"#d5d9de",R:"#4f86c6"};
     var ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l7 7-7 7v-4c-6 0-9 2-11 6 0-7 4-11 11-12z"/></svg>';
     var st=document.createElement("style");
-    st.textContent="#drRes .sh-b,#drTenOv .sh-b{position:absolute;z-index:33;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));display:none;align-items:center;gap:7px;height:32px;padding:0 14px 0 12px;border:0;background:linear-gradient(135deg,#f6e6b4,#c9a45c);color:#1a0d0a;font:700 13px var(--serif,serif);letter-spacing:.2em;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}#drRes.rdy:not(.ten) .sh-b,#drTenOv.all .sh-b{display:flex}#drTenOv .sh-b{bottom:auto;top:calc(16px + env(safe-area-inset-top))}#drSh{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:52px 16px 20px;background:rgba(5,3,3,.96)}#drSh img{max-width:100%;max-height:60vh;min-height:0;border:1px solid rgba(201,164,92,.45)}#drSh div{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;max-width:360px}#drSh div button{grid-column:span 2;height:42px;border:1px solid rgba(201,164,92,.4);background:transparent;color:#e6ddcf;font:700 13px var(--serif,serif);letter-spacing:.08em}#drSh div button.half{grid-column:span 3}#drSh div button.pri{border-color:#970000;background:#970000;color:#fff}#drSh .x{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));width:34px;height:34px;border:0;background:none;color:#e6ddcf;font-size:18px}";
+    st.textContent="#drRes .sh-b,#drTenOv .sh-b{position:absolute;z-index:33;right:14px;top:calc(14px + env(safe-area-inset-top));display:none;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid rgba(230,221,207,.22);background:rgba(7,4,3,.35);color:rgba(230,221,207,.72);font:500 11px var(--mono,monospace);letter-spacing:.3em}#drRes .sh-b svg,#drTenOv .sh-b svg{width:14px;height:14px}#drRes.rdy:not(.ten) .sh-b,#drTenOv.all .sh-b{display:flex}#drSh{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:52px 16px 20px;background:rgba(5,3,3,.96)}#drSh img{max-width:100%;max-height:60vh;min-height:0;border:1px solid rgba(201,164,92,.45)}#drSh div{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;max-width:360px}#drSh div button{grid-column:span 2;height:42px;border:1px solid rgba(201,164,92,.4);background:transparent;color:#e6ddcf;font:700 13px var(--serif,serif);letter-spacing:.08em}#drSh div button.half{grid-column:span 3}#drSh div button.all{grid-column:span 6}#drSh div button.pri{border-color:#970000;background:#970000;color:#fff}#drSh .x{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));width:34px;height:34px;border:0;background:none;color:#e6ddcf;font-size:18px}";
     document.head.appendChild(st);
     function load(c,thumb){
       var b=B(IMG[c.i]),list=(thumb?[TH(IMG[c.i])]:[]).concat(EXT.map(function(e){return b+e;}));
@@ -7428,15 +7430,23 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     function who(){var n=window.Auth&&Auth.nick();return "by "+(n||"匿名玩家");}
     function have(){var o=owned();return CH.filter(function(c){return o[c.n]>0;}).length;}
     function single(x,c,im){
-      box(x,BG,0,0,1080,1440);box(x,RED,324,0,3,1440);
-      "血池肉林".split("").forEach(function(ch,i){txt(x,ch,164,330+i*345,290,"#d4141f",{a:"center"});});
-      txt(x,"CARD",702,210,250,BONE,{a:"center",max:715});txt(x,"DRAW",702,428,260,RED,{a:"center",max:712,line:1});
-      txt(x,rar(c),702,855,520,"#8c0f18",{a:"center",max:715});
-      if(im){x.save();x.beginPath();x.rect(327,230,753,780);x.clip();var h=900,w=im.width*h/im.height;x.drawImage(im,702-w/2,260,w,h);x.restore();}
-      txt(x,who(),1058,998,20,BONE,{a:"right",w:700});
-      box(x,RED,327,1010,753,262);txt(x,c.n,703,1220,220,BONE,{a:"center",max:700});
-      txt(x,rar(c),342,1360,100,COL[rar(c)]);txt(x,have()+" ／ "+CH.length,1058,1355,82,BONE,{a:"right",max:430});
-      txt(x,SITE,342,1408,34,"#c9a45c",{max:715,w:700});
+      var r=rar(c),i,g;
+      box(x,BG,0,0,1080,1440);
+      /* 左側直排 CARD DRAW */
+      x.save();x.translate(116,720);x.rotate(Math.PI/2);x.textBaseline="middle";x.textAlign="center";x.font="900 190px "+F;x.fillStyle="#d4141f";x.fillText("CARD DRAW",0,0,1370);x.restore();
+      box(x,RED,230,0,3,1440);
+      /* 背景若隱若現的 血池肉林 */
+      g=x.createLinearGradient(0,40,0,860);g.addColorStop(0,"rgba(176,20,32,.85)");g.addColorStop(.55,"rgba(130,14,24,.5)");g.addColorStop(1,"rgba(60,6,10,.08)");
+      ["血池","肉林"].forEach(function(t,k){txt(x,t,656,375+k*390,390,g,{a:"center",max:800});});
+      if(im){x.save();x.beginPath();x.rect(233,0,847,1140);x.clip();var h=1060,w=im.width*h/im.height;x.drawImage(im,656-w/2,110,w,h);x.restore();}
+      g=x.createLinearGradient(0,960,0,1140);g.addColorStop(0,"rgba(11,7,6,0)");g.addColorStop(1,BG);box(x,g,233,960,847,180);
+      /* 資訊區 */
+      box(x,RED,233,1140,847,4);
+      box(x,COL[r],272,1176,128,54);txt(x,r,336,1216,40,BG,{a:"center",max:112});
+      txt(x,who(),1040,1214,24,"#b3a596",{a:"right",w:700,max:600});
+      txt(x,c.n,268,1330,88,BONE,{max:770});
+      box(x,"rgba(201,164,92,.4)",272,1358,768,1);
+      txt(x,SITE,272,1406,25,"#c9a45c",{w:700,max:500});txt(x,have()+" ／ "+CH.length,1040,1409,44,BONE,{a:"right",max:230});
     }
     function ten(x,list,ims){
       var n=have(),i;box(x,BG,0,0,1080,1350);for(i=0;i<330;i+=6)box(x,"#2a0a0c",0,i,1080,3);
@@ -7459,7 +7469,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
       txt(x,"血池肉林｜"+SITE,32,1330,20,"#c9a45c",{w:700});txt(x,who(),1048,1330,19,"#8d8176",{a:"right",w:700});
     }
     var sh=document.createElement("div");sh.id="drSh";sh.setAttribute("role","dialog");sh.setAttribute("aria-label","分享抽卡結果");
-    sh.innerHTML='<img alt="抽卡結果分享圖"><div><button type="button" class="half pri" data-k="dl">下載圖片</button><button type="button" class="half" data-k="link">複製連結</button><button type="button" data-k="fb">臉書</button><button type="button" data-k="dc">Discord</button><button type="button" data-k="ig">IG</button></div><button type="button" class="x" data-k="close" aria-label="關閉">✕</button>';
+    sh.innerHTML='<img alt="抽卡結果分享圖"><div><button type="button" class="half pri" data-k="dl">下載圖片</button><button type="button" class="half" data-k="link">複製連結</button><button type="button" class="all" data-k="sys">傳圖片到臉書／Discord</button></div><button type="button" class="x" data-k="close" aria-label="關閉">✕</button>';
     ov.appendChild(sh);
     var blob=null,url="",busy=false;
     function say(m){toast(m);$("drToast").style.zIndex=10001;}
@@ -7480,8 +7490,11 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
       if(k==="close")sh.style.display="none";
       else if(k==="dl")dl();
       else if(k==="link"){var no=function(){say("複製失敗，網址："+link);};try{navigator.clipboard.writeText(link).then(function(){say("已複製連結");},no);}catch(_){no();}}
-      else if(k==="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link),"_blank","noopener");
-      else{dl();window.open(k==="dc"?"https://discord.com/channels/@me":"https://www.instagram.com/","_blank","noopener");say("圖片已下載，貼文時請附上");}
+      else{
+        /* 用手機的分享面板直接帶圖片檔過去 */
+        var f=new File([blob],"card.png",{type:"image/png"}),no=function(){dl();say("此瀏覽器無法直接傳圖，已改為下載");};
+        if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(err){if(err.name!=="AbortError")no();});else no();
+      }
     });
     [["drRes",false],["drTenOv",true]].forEach(function(p){
       var b=document.createElement("button");b.type="button";b.className="sh-b";b.setAttribute("aria-label","分享");b.innerHTML=ICON+"<span>分享</span>";
