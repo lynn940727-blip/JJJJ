@@ -6879,7 +6879,7 @@ body.ar-open .menu-panel{z-index:100015}
   var SPN=["卡娜婭","埃梅莉亞"];
   ["Edith","Flora","HEROIN","K.A","LEBI","Lon","Ploutos","Q.B","Rotten Apple","S","Verthesis","九離","伊拉里奧","俄羅斯大貝塔","塌翼","奈狄茲","撒旦","玫瑰","白蘭地","神北行","美夢","艾普倫特","蓋茲","藍紗","衲提拉瑟","諾爾","賀燭","賽西斯","卡娜婭","埃梅莉亞"].forEach(function(n){IMG.push("card3/"+(SPN.indexOf(n)>=0?"贊助者_":"資助者_")+n+".png");CH.push({n:n,r:"SSR",i:IMG.length-1,g:3});});
   /* UR 隱藏插圖卡：npccards/角色_卡片名.jpg */
-  ["赫斯提亞_Who are u.jpg","安布菈_辦公室.jpg","060_醫療站.jpg","乜藍_手術途中.jpg"].forEach(function(f){IMG.push("npccards/"+f);CH.push({n:f.replace(/\.jpg$/,"").replace("_","——"),r:"UR",i:IMG.length-1,g:9,art:1});});
+  ["赫斯提亞_Who are u.jpg","安布菈_辦公室.jpg","060_醫療站.jpg","乜藍_手術途中.jpg"].forEach(function(f){IMG.push("npccards/"+f);ALT[B("npccards/"+f)]="\u200bnpccards/"+B(f);CH.push({n:f.replace(/\.jpg$/,"").replace("_","——"),r:"UR",i:IMG.length-1,g:9,art:1});});
   /* 隱藏插圖卡：card4/角色_卡片名，只在定向檢索出現 */
   ["Eryvos_換裝.png","Rotten Apple_未完成的遊戲.png","Z_一次性治療.png","勒米_狐狸女僕.jpg","夏娃_巴別塔之夢.png","奈狄茲_幻境.png","彼列_一體兩面.png","得道者_成神日.png","托林_演出.png","施奈德_在注視之下.png","杜春_諸事無礙.png","梓荊_星夜魔女.png","白蘭地_乘風破浪.png","祤_交叉點.png","糜糜斯_冬眠小蛇.jpg","結花_夢中.png","蕾諾爾_見死不救.png","薨_融合獸.jpg","螳螂先生_兩腳羊的誕生.jpg","魅_荒誕茶會.jpg"].forEach(function(f){IMG.push("card4/"+f);CH.push({n:f.replace(/\.\w+$/,"").replace("_","——"),r:"SSR",i:IMG.length-1,g:9,art:1});});
   var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放。\n\n【獲得機率】\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n【保底規則】\n・連續 40 次未獲得 UR，下一次 UR 機率提升至 2%。\n・若仍未獲得，之後每次再提高 1%，直至 100% 必定獲得。\n・獲得 UR 後，機率與累計次數歸零。\n・十連檢索至少獲得一張 SR 以上。\n\n【每日贈送】\n・常規檢索每天贈送 1 次免費檢索，進入畫面即可使用。\n・以台灣時間 0 點更新，不累積；當天沒用，隔天仍然只有 1 次。\n・僅限常規檢索，用掉後當天不再提供。\n\n【檢索許可】\n・單次檢索消耗 1 個檢索許可，十連檢索消耗 10 個。\n・檢索許可只能用於常規檢索。\n\n【重複角色】\n・抽到已持有的角色時，會轉化為定向許可：\nUR　5 個\nSSR　3 個\nSR　2 個\nR　1 個\n・定向許可只能用於定向檢索，不能與檢索許可互通。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：SSR／UR 只會出現本池限定的隱藏卡。自選 SSR／UR 角色，最多 6 名，選滿後確定即鎖定；本輪自選角色全部於定向檢索抽到後，可重新選擇，之後每輪相同。抽取可能重複。\n\n【獲得機率】\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n抽到 SSR 時，100% 為自選的 SSR；抽到 UR 時，100% 為自選的 UR（同稀有度選多名時平均分配；未選該稀有度則全角色隨機）。\n十連至少一張 SR 以上。無 UR 保底。\n\n【定向許可】\n・定向檢索只能消耗定向許可，不能使用檢索許可。\n・定向許可由常規檢索抽到重複角色時轉化取得（UR 5 個、SSR 3 個、SR 2 個、R 1 個）。"}],cur=0,tt=0,grp=0,ap=0;
@@ -6887,8 +6887,10 @@ body.ar-open .menu-panel{z-index:100015}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
   function U(p){return encodeURI(p);}
   /* 卡冊與十連小卡用縮圖 thumb/原路徑.webp；沒有縮圖就退回原圖 */
-  function TH(p){return "thumb/"+p.replace(/(\.png| )+$/i,"")+".webp";}
-  function B(p){return p.replace(/\.png$/i,"");}
+  function TH(p){return "thumb/"+p.replace(/(\.png|\.jpg| )+$/i,"")+".webp";}
+  function B(p){return p.replace(/\.(png|jpg)$/i,"");}
+  /* 隱藏卡名稱分兩行：角色／卡片名 */
+  function nmH(c){var a=c.art?c.n.split("——"):[c.n];return a[0]+(a[1]?'<span>'+a[1]+'</span>':"");}
   ov.addEventListener("error",function(e){
     var im=e.target;if(!im||im.tagName!=="IMG"||!im.dataset.b)return;
     if(im.dataset.full){var o=im.dataset.full;delete im.dataset.full;im.src=U(o);return;}
@@ -6968,24 +6970,24 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   var feed=[],feedOn=false;
   var nb=document.createElement("div");nb.id="drFeed";
   nb.className="dr-pn";
-  var ps=document.createElement("style"),P="#drawOv .dr-pn ";
+  var ps=document.createElement("style"),PNQ="#drawOv .dr-pn ";
   ps.textContent="#drawOv .dr-pn{grid-column:1/-1;margin-top:16px;border:1px solid rgba(230,221,207,.14);background:#0e0908;text-align:left;font:500 12px/1.5 'Noto Serif TC',serif;color:#a89f92}"
-   +P+".hd{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid rgba(181,2,15,.6);color:#e6ddcf;font-weight:700;font-size:13px;letter-spacing:.25em}"
-   +P+".hd::before{content:'◆';color:#b0141f;font-size:8px}"
-   +P+".hd small{margin-left:auto;color:#7d7266;font:500 9px monospace;letter-spacing:.2em}"
-   +P+".rw{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 12px}"
-   +P+".rw:nth-child(even){background:rgba(230,221,207,.035)}"
-   +P+".tg{flex:none;width:34px;text-align:center;border:1px solid currentColor;font:700 9px/16px monospace;color:#e3c27a}"
-   +P+".tg.UR{color:#fff;background:#a90012;border-color:#d6101e}"
-   +P+".who{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
-   +P+".got{flex:none;margin-left:auto;color:#e6ddcf;font-weight:700}"
-   +P+".tabs{display:flex;border-bottom:1px solid rgba(230,221,207,.1)}"
-   +P+".tabs button{flex:1;padding:10px 2px;border:0;border-bottom:2px solid transparent;background:none;color:#7d7266;font:600 12px serif;letter-spacing:.1em;cursor:pointer}"
-   +P+".tabs button[aria-pressed=true]{color:#fff;border-bottom-color:#d6101e}"
-   +P+".no{flex:none;width:34px;text-align:center;color:#7d7266;font:700 11px monospace}"
-   +P+".rw.top .no{color:#e3c27a;font-size:15px}"
-   +P+".nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6ddcf}"
-   +P+".sc{flex:none;font:600 11px monospace}";
+   +PNQ+".hd{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid rgba(181,2,15,.6);color:#e6ddcf;font-weight:700;font-size:13px;letter-spacing:.25em}"
+   +PNQ+".hd::before{content:'◆';color:#b0141f;font-size:8px}"
+   +PNQ+".hd small{margin-left:auto;color:#7d7266;font:500 9px monospace;letter-spacing:.2em}"
+   +PNQ+".rw{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 12px}"
+   +PNQ+".rw:nth-child(even){background:rgba(230,221,207,.035)}"
+   +PNQ+".tg{flex:none;width:34px;text-align:center;border:1px solid currentColor;font:700 9px/16px monospace;color:#e3c27a}"
+   +PNQ+".tg.UR{color:#fff;background:#a90012;border-color:#d6101e}"
+   +PNQ+".who{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+   +PNQ+".got{flex:none;margin-left:auto;color:#e6ddcf;font-weight:700}"
+   +PNQ+".tabs{display:flex;border-bottom:1px solid rgba(230,221,207,.1)}"
+   +PNQ+".tabs button{flex:1;padding:10px 2px;border:0;border-bottom:2px solid transparent;background:none;color:#7d7266;font:600 12px serif;letter-spacing:.1em;cursor:pointer}"
+   +PNQ+".tabs button[aria-pressed=true]{color:#fff;border-bottom-color:#d6101e}"
+   +PNQ+".no{flex:none;width:34px;text-align:center;color:#7d7266;font:700 11px monospace}"
+   +PNQ+".rw.top .no{color:#e3c27a;font-size:15px}"
+   +PNQ+".nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6ddcf}"
+   +PNQ+".sc{flex:none;font:600 11px monospace}";
   document.head.appendChild(ps);
   ov.querySelector(".dr-act").insertAdjacentElement("afterend",nb);
   function el(tag,cls,text){var e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -7421,7 +7423,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     var SITE="lynn940727-blip.github.io/JJJJ",F='"Noto Serif TC",serif',BG="#0b0706",RED="#c4121d",BONE="#e8ddcf",GOLD="#e3c27a",COL={UR:"#e0202c",SSR:GOLD,SR:"#d5d9de",R:"#4f86c6"};
     var ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l7 7-7 7v-4c-6 0-9 2-11 6 0-7 4-11 11-12z"/></svg>';
     var st=document.createElement("style");
-    st.textContent="#drRes.art .rs-char{width:92vw;height:58vh;bottom:calc(22vh + env(safe-area-inset-bottom))}#drRes.art .rs-char img{width:100%;height:100%;object-fit:contain;filter:none}#drRes.art .rs-plate b{font-size:clamp(18px,5.6vw,28px);letter-spacing:.08em;text-indent:0}.tn-c img[data-b^=\"card4/\"],.al-p img[data-b^=\"card4/\"],.tn-c img[data-b^=\"npccards/\"][data-b$=\".jpg\"],.al-p img[data-b^=\"npccards/\"][data-b$=\".jpg\"]{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;transform:none!important}#drRes .sh-b,#drTenOv .sh-b{position:absolute;z-index:33;right:14px;top:calc(14px + env(safe-area-inset-top));display:none;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid rgba(230,221,207,.22);background:rgba(7,4,3,.35);color:rgba(230,221,207,.72);font:500 11px var(--mono,monospace);letter-spacing:.3em}#drRes .sh-b svg,#drTenOv .sh-b svg{width:14px;height:14px}#drRes.rdy:not(.ten) .sh-b,#drTenOv.all .sh-b{display:flex}#drSh{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:52px 16px 20px;background:rgba(5,3,3,.96)}#drSh img{max-width:100%;max-height:60vh;min-height:0;border:1px solid rgba(201,164,92,.45)}#drSh div{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;max-width:360px}#drSh div button{grid-column:span 2;height:42px;border:1px solid rgba(201,164,92,.4);background:transparent;color:#e6ddcf;font:700 13px var(--serif,serif);letter-spacing:.08em}#drSh div button.half{grid-column:span 3}#drSh div button.all{grid-column:span 6}#drSh div button.pri{border-color:#970000;background:#970000;color:#fff}#drSh .x{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));width:34px;height:34px;border:0;background:none;color:#e6ddcf;font-size:18px}";
+    st.textContent=".al-n b span,.tn-c b span{display:block;margin-top:3px;font-size:.68em;letter-spacing:.04em;text-indent:0;line-height:1.3;white-space:normal;overflow-wrap:anywhere;opacity:.85}#drRes.art .rs-char{width:92vw;height:58vh;bottom:calc(22vh + env(safe-area-inset-bottom))}#drRes.art .rs-char img{width:100%;height:100%;object-fit:contain;filter:none}#drRes.art .rs-plate b{font-size:clamp(18px,5.6vw,28px);letter-spacing:.08em;text-indent:0}.tn-c img[data-b^=\"card4/\"],.al-p img[data-b^=\"card4/\"],.tn-c img[data-b*=\"npccards/\"][data-b*=\"_\"],.al-p img[data-b*=\"npccards/\"][data-b*=\"_\"]{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;transform:none!important}#drRes .sh-b,#drTenOv .sh-b{position:absolute;z-index:33;right:14px;top:calc(14px + env(safe-area-inset-top));display:none;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid rgba(230,221,207,.22);background:rgba(7,4,3,.35);color:rgba(230,221,207,.72);font:500 11px var(--mono,monospace);letter-spacing:.3em}#drRes .sh-b svg,#drTenOv .sh-b svg{width:14px;height:14px}#drRes.rdy:not(.ten) .sh-b,#drTenOv.all .sh-b{display:flex}#drSh{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:52px 16px 20px;background:rgba(5,3,3,.96)}#drSh img{max-width:100%;max-height:60vh;min-height:0;border:1px solid rgba(201,164,92,.45)}#drSh div{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;max-width:360px}#drSh div button{grid-column:span 2;height:42px;border:1px solid rgba(201,164,92,.4);background:transparent;color:#e6ddcf;font:700 13px var(--serif,serif);letter-spacing:.08em}#drSh div button.half{grid-column:span 3}#drSh div button.all{grid-column:span 6}#drSh div button.pri{border-color:#970000;background:#970000;color:#fff}#drSh .x{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));width:34px;height:34px;border:0;background:none;color:#e6ddcf;font-size:18px}";
     document.head.appendChild(st);
     function load(c,thumb){
       var b=B(IMG[c.i]),list=(thumb?[TH(IMG[c.i])]:[]).concat([IMG[c.i]],EXT.map(function(e){return b+e;}));
@@ -7665,7 +7667,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         var i=idx++,mt="",dl='--d:'+(i<12?i*.03:0).toFixed(2)+'s;';
         if(!x.c)return '<div class="al-t blank" style="'+dl+mt+'"><div class="al-p"><span>VACANT</span></div><div class="al-n"><b>&nbsp;</b><small>&nbsp;</small></div></div>';
         var c=x.c,on=o[c.n]>0;if(on)have++;
-        return '<div class="al-t '+rar(c)+(on?"":" off")+'" data-n="'+c.n+'" style="'+dl+mt+'"><div class="al-tag"><em>'+rar(c)+'</em><span>'+(c.no||("00"+(c.i+1)).slice(-3))+'</span></div><div class="al-p"><img alt="" loading="lazy" decoding="async" src="'+U(TH(IMG[c.i]))+'" data-full="'+IMG[c.i]+'" data-b="'+B(IMG[c.i])+'" style="'+cropCss(cropOf(c))+'"></div><div class="al-n"><b>'+c.n+'</b><small>'+(on?"ACQUIRED":"NOT FOUND")+'</small></div></div>';
+        return '<div class="al-t '+rar(c)+(on?"":" off")+'" data-n="'+c.n+'" style="'+dl+mt+'"><div class="al-tag"><em>'+rar(c)+'</em><span>'+(c.no||("00"+(c.i+1)).slice(-3))+'</span></div><div class="al-p"><img alt="" loading="lazy" decoding="async" src="'+U(TH(IMG[c.i]))+'" data-full="'+IMG[c.i]+'" data-b="'+B(IMG[c.i])+'" style="'+cropCss(cropOf(c))+'"></div><div class="al-n"><b>'+nmH(c)+'</b><small>'+(on?"ACQUIRED":"NOT FOUND")+'</small></div></div>';
       }).join("")+(f?'<div class="al-f r"></div>':'')+'</div>';
     }).join("");
     $("alCnt").innerHTML='<span class="al-cl">ACQUIRED</span><span class="al-cv"><em>'+String(have).padStart(2,"0")+'</em><u>／ '+String(N).padStart(2,"0")+'</u></span>';
@@ -7812,7 +7814,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     if(v!==undefined)pn=v;return pn;
   }
   function roll(){var a=[],i;for(i=0;i<10;i++)a.push(pick());if(!a.some(function(c){return rank(c)>0;}))a[9]=pick(true);var d=0;a.forEach(function(c){d+=own(c);});pendingDup=d;return a;}
-  function card(c,extra){return '<div class="tn-c '+rar(c)+(c.n==="060"?" wide":"")+'"'+(extra||"")+'><u>LABORATORY</u><img alt="" src="'+U(TH(IMG[c.i]))+'" data-full="'+IMG[c.i]+'" data-b="'+B(IMG[c.i])+'"'+(CROP[c.n+"@p1"]?' style="'+p1Css(CROP[c.n+"@p1"])+'"':'')+'><em>'+rar(c)+'</em><b>'+c.n+'</b></div>';}
+  function card(c,extra){return '<div class="tn-c '+rar(c)+(c.n==="060"?" wide":"")+'"'+(extra||"")+'><u>LABORATORY</u><img alt="" src="'+U(TH(IMG[c.i]))+'" data-full="'+IMG[c.i]+'" data-b="'+B(IMG[c.i])+'"'+(CROP[c.n+"@p1"]?' style="'+p1Css(CROP[c.n+"@p1"])+'"':'')+'><em>'+rar(c)+'</em><b>'+nmH(c)+'</b></div>';}
   function tenAll(){
     resClose();if(pendingDup){var pd=pendingDup;pendingDup=0;setTimeout(function(){dupNote(pd);},600);}
     /* [left%, top%, width%, z]：依稀有度由主角往外，左右刻意不對稱 */
