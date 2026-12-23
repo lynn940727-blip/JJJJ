@@ -7830,7 +7830,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         var i=idx++,mt="",dl='--d:'+(i<12?i*.03:0).toFixed(2)+'s;';
         if(!x.c)return '<div class="al-t blank" style="'+dl+mt+'"><div class="al-p"><span>VACANT</span></div><div class="al-n"><b>&nbsp;</b><small>&nbsp;</small></div></div>';
         var c=x.c,on=o[c.n]>0;if(on)have++;
-        return '<div class="al-t '+rar(c)+(on?"":" off")+'" data-n="'+c.n+'" style="'+dl+mt+'"><div class="al-tag"><em>'+rar(c)+'</em><span>'+(c.no||("00"+(c.i+1)).slice(-3))+'</span></div><div class="al-p"><img alt="" loading="lazy" decoding="async" src="'+U(TH(IMG[c.i]))+'" data-full="'+IMG[c.i]+'" data-b="'+B(IMG[c.i])+'" style="'+cropCss(cropOf(c))+'"></div><div class="al-n"><b>'+nmH(c)+'</b><small>'+(on?"ACQUIRED":"NOT FOUND")+'</small></div></div>';
+        return '<div class="al-t '+rar(c)+(on?"":" off")+'" data-n="'+c.n+'" style="'+dl+mt+'"><div class="al-tag"><em>'+rar(c)+'</em><span>'+(c.no||("00"+(c.i+1)).slice(-3))+'</span></div>'+(o[c.n]>1?'<i class="al-x">×'+o[c.n]+'</i>':'')+'<div class="al-p"><img alt="" loading="lazy" decoding="async" src="'+U(TH(IMG[c.i]))+'" data-full="'+IMG[c.i]+'" data-b="'+B(IMG[c.i])+'" style="'+cropCss(cropOf(c))+'"></div><div class="al-n"><b>'+nmH(c)+'</b><small>'+(on?"ACQUIRED":"NOT FOUND")+'</small></div></div>';
       }).join("")+(f?'<div class="al-f r"></div>':'')+'</div>';
     }).join("");
     $("alCnt").innerHTML='<span class="al-cl">ACQUIRED</span><span class="al-cv"><em>'+String(have).padStart(2,"0")+'</em><u>／ '+String(N).padStart(2,"0")+'</u></span>';
@@ -10315,6 +10315,8 @@ body:has(#drTenOv.on) #menuToggle{visibility:hidden}
 #drawOv #drAlbumM .al-t.SSR .al-tag em{color:#e3c27a}
 #drawOv #drAlbumM .al-t.UR .al-tag em{color:#e0212d;text-shadow:0 0 10px rgba(224,33,45,.55),0 1px 6px rgba(0,0,0,.8)}
 #drawOv #drAlbumM .al-t.off .al-tag{opacity:.55}
+/* 重複持有張數 */
+#drawOv #drAlbumM .al-x{position:absolute;right:14px;top:14px;z-index:2;pointer-events:none;font:500 11px/1 var(--mono,'IBM Plex Mono',monospace);font-style:normal;letter-spacing:.06em;color:rgba(230,221,207,.72);text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.9)}
 /* 每日贈送一次：按鈕上方的倒數氣泡與金色狀態 */
 #drawOv .dr-btns{row-gap:0}
 #drawOv #drOne{grid-row:2;grid-column:1}
