@@ -1,0 +1,75 @@
+name: big-webp
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  big:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install Pillow
+      - run: |
+          cat > /tmp/make.py <<'PY'
+          import os, re
+          from PIL import Image, ImageOps
+          total = 0
+          for d in sorted(os.listdir('.')):
+              folder = d.replace('\u200b', '')
+              if not os.path.isdir(d) or folder not in ('card', 'card2', 'card3', 'card4', 'npccards'):
+                  continue
+              done = set()
+              for f in sorted(os.listdir(d), key=lambda x: (not x.lower().endswith('.png'), x)):
+                  if not f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
+                      continue
+                  name = re.sub(r'(\s*\.(png|jpe?g|webp))+\s*$', '', f, flags=re.I)
+                  if name in done:
+                      print('同名略過', d, f); continue
+                  try:
+                      im = ImageOps.exif_transpose(Image.open(os.path.join(d, f)))
+                      alpha = im.mode in ('RGBA', 'LA', 'PA') or 'transparency' in im.info
+                      im = im.convert('RGBA' if alpha else 'RGB')
+                  except Exception as e:
+                      print('讀不到', d, f, e); continue
+                  if im.width > 1200:
+                      im = im.resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS)
+                  os.makedirs('web/' + folder, exist_ok=True)
+                  im.save('web/' + folder + '/' + name + '.webp', 'WEBP', quality=85)
+                  done.add(name)
+              print(folder, len(done), '張')
+              total += len(done)
+          if not total:
+              raise SystemExit('沒有找到任何圖片')
+          PY
+          python /tmp/make.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web
+          git diff --cached --quiet || git commit -m "新增單抽大圖 WebP"
+          git pull --rebase
+          git push
+      - run: |
+          cat > /tmp/patch.py <<'PY'
+          import re, subprocess, sys
+          s = open('events.html', encoding='utf-8', newline='').read()
+          old = 'ri.style.opacity="0";ri.src=U(IMG[c.i]);'
+          new = 'ri.style.opacity="0";ri.dataset.full=IMG[c.i];ri.src=U("web/"+TH(IMG[c.i]).slice(6));'
+          pre = 'if(tl&&ti===0)(function pre(list,k){if(k>=list.length)return;var im=new Image();im.onload=im.onerror=function(){pre(list,k+1);};im.src=U(IMG[list[k].i]);})(tl,0);'
+          if new in s:
+              print('已經改過了'); sys.exit(0)
+          if s.count(old) != 1 or s.count(pre) != 1 or 'if(im.dataset.full)' not in s or 'function TH(' not in s:
+              sys.exit('程式和預期的不一樣，沒有修改網站')
+          s = s.replace(old, new).replace(pre, '')
+          js = [m for m in re.findall(r'<script[^>]*>(.*?)</script>', s, re.S) if new in m]
+          if len(js) != 1:
+              sys.exit('找不到要檢查的程式區塊，沒有修改網站')
+          open('/tmp/check.js', 'w', encoding='utf-8').write(js[0])
+          subprocess.run(['node', '--check', '/tmp/check.js'], check=True)
+          open('events.html', 'w', encoding='utf-8', newline='').write(s)
+          print('修改完成，語法檢查通過')
+          PY
+          python3 /tmp/patch.py
+          git add events.html
+          git diff --cached --quiet || git commit -m "單抽大圖改用 WebP，不再預先下載"
+          git pull --rebase
+          git push
