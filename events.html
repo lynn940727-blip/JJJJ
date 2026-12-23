@@ -7171,6 +7171,15 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   var actData=[null,null],actOn=[false,false],actBusy=false;
   var ACT_SRC=[["bloodpool_medic_subjects_v2","medicCount","accidentCount"],["bloodpool_sponsor_subjects_v1","supportCount","tortureCount"]];
   function actTier(n){return n<=0?100:n<=5?150:n<=10?200:n<=15?250:300;}
+  /* 實驗體起始獎勵：依 S2 總排行固定名次（實驗體編號：名次），之後排名變動不重算、不補發 */
+  var SUB_RANK={"1":31,"2":49,"3":77,"4":43,"5":45,"6":28,"7":8,"8":34,"9":9,"10":18,"11":59,"12":26,"13":17,"14":16,"15":30,"16":87,"17":22,"18":36,"19":86,"20":53,"21":50,"22":46,"23":47,"24":56,"25":75,"26":14,"27":39,"28":58,"29":78,"30":64,"31":15,"32":63,"33":89,"34":54,"35":7,"36":55,"37":71,"38":25,"39":84,"40":50,"41":4,"42":2,"43":78,"44":65,"45":48,"46":24,"47":39,"48":11,"49":27,"50":6,"51":23,"52":87,"53":38,"54":78,"55":5,"56":65,"57":37,"58":44,"59":1,"60":21,"61":67,"62":3,"63":10,"64":33,"65":12,"66":35,"67":32,"68":61,"69":62,"70":59,"71":13,"72":52,"73":84,"74":72,"75":41,"76":83,"77":20,"78":72,"79":70,"80":19,"81":69,"82":78,"83":29,"84":57,"85":68,"86":41,"87":76,"88":74,"89":78,"90":78};
+  function rankTier(p){return p<=10?300:p<=25?250:p<=50?200:p<=77?150:100;}
+  function addRanks(t,v){v=v||{};Object.keys(v).forEach(function(k){var r=v[k];if(!r||!r.owner||r.id===undefined)return;
+    var no=parseInt(String(r.id).replace(/\D/g,""),10),p=SUB_RANK[no];if(!p)return;
+    var a=t[r.owner]||(t[r.owner]={max:0,chars:{}}),g=rankTier(p);
+    if(g>(a.sub||0)){a.sub=g;a.subText="實驗體 #"+no+" "+(r.name||"")+" 第"+p+"名";}});return t;}
+  /* 首次起始獎勵：實驗體、醫療、資助三者取最高的一份，不加總 */
+  function firstGain(a){return Math.max(Object.keys(a.chars).length?actTier(a.max):0,a.sub||0);}
   /* 每個帳號：chars＝各角色目前次數；max＝最高的一個（只用於首次起始獎勵） */
   function actTotals(vals){
     var t={};
@@ -7185,7 +7194,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     try{seen=d.drActS?JSON.parse(d.drActS):null;}catch(e){}
     if(seen)Object.keys(seen).forEach(function(k){next[k]=seen[k];});
     Object.keys(a.chars).forEach(function(k){var n=a.chars[k],p=+next[k]||0;if(seen&&n>p)gain+=n-p;next[k]=Math.max(p,n);});
-    if(!seen)gain=d.drActN===undefined||d.drActN===null?actTier(a.max):Math.max(0,a.max-+d.drActN);
+    if(!seen)gain=d.drActN===undefined||d.drActN===null?firstGain(a):Math.max(0,a.max-+d.drActN);
     var str=JSON.stringify(next);
     return {gain:gain,str:str,changed:str!==d.drActS};
   }
@@ -7227,11 +7236,11 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
         return;
       }
       go.textContent="計算中…";out.textContent="";
-      Promise.all([db.ref(ACT_SRC[0][0]).get(),db.ref(ACT_SRC[1][0]).get(),db.ref("draw").get()]).then(function(r){
-        var t=actTotals([r[0].val(),r[1].val()]),all=r[2].val()||{};
+      Promise.all([db.ref(ACT_SRC[0][0]).get(),db.ref(ACT_SRC[1][0]).get(),db.ref("draw").get(),db.ref("bloodpool_subjects_v1").get()]).then(function(r){
+        var t=addRanks(actTotals([r[0].val(),r[1].val()]),r[3].val()),all=r[2].val()||{};
         var list=Object.keys(t).map(function(id){var d=all[id]||{};
           return {id:id,a:t[id],gain:actCalc(d,t[id]).gain};}).filter(function(x){return x.gain>0;});
-        list.forEach(function(x){line(out,((us[x.id]&&us[x.id].nick)||("UID "+x.id))+"：檢索許可 +"+x.gain);});
+        list.forEach(function(x){line(out,((us[x.id]&&us[x.id].nick)||("UID "+x.id))+"：檢索許可 +"+x.gain+((all[x.id]||{}).drActN===undefined&&x.a.sub===x.gain?"（"+x.a.subText+"）":""));});
         if(!list.length){line(out,"目前沒有要發放的帳號");reset();return;}
         plan=list;go.disabled=false;go.textContent="確認發放給 "+list.length+" 個帳號";
       }).catch(function(e){reset();toast("讀取失敗："+(e.code||e.message));});
