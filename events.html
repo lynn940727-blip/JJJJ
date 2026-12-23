@@ -6976,7 +6976,7 @@ function show(i,keep){
     if(!keep)grp=0;cur=(i+P.length)%P.length;permitShow();var p=P[cur],h="",k,c;
     var pk=p.mode?picked():[];if(grp>=gn())grp=0;var list=CH.filter(function(c){return c.g===grp;});
     var nm="";
-    for(k=0;k<list.length;k++){c=list[k];var w=/^npccards\/.+\.png$/.test(IMG[c.i]);h+='<div class="pc"><img alt="" src="'+U(w?"web/"+B(IMG[c.i])+".webp":IMG[c.i])+'"'+(w?' data-full="'+IMG[c.i]+'"':'')+' data-b="'+B(IMG[c.i])+'"></div>';
+    for(k=0;k<list.length;k++){c=list[k];h+='<div class="pc"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div>';
       nm+='<div><small>NO.'+(c.no||("00"+(c.i+1)).slice(-3))+'</small><b>'+c.n+'</b><em>'+rar(c)+'</em>'+(p.mode?'<i>UP</i>':'')+'</div>';}
     dir=0;bnSwap(h,(p.mode?"m1":"m0")+(list.length===1?" solo":""),nm,list.length===1);
 $("drBnd").className="dr-bnd"+(p.mode?"":" n");
@@ -7063,25 +7063,46 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   ov.appendChild(fl);
   var flBody=fl.firstChild.children[1];
   function feedList(){
-    flBody.textContent=feed.length?"":"尚無 SSR／UR 紀錄";
+    var top=flBody.scrollTop;flBody.textContent=feed.length?"":"尚無 SSR／UR 紀錄";
     feed.slice(0,30).forEach(function(x){
       var row=document.createElement("div");row.style.cssText="display:flex;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)";
       var r=document.createElement("b");r.textContent=x.r;r.style.cssText="flex:none;width:30px;font:700 11px monospace;color:"+(x.r==="UR"?"#ff4550":"#e3c27a");
       var t=document.createElement("span");t.textContent=x.n+" 獲得 "+x.c;t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";
       var d=document.createElement("small");d.style.cssText="flex:none;color:#7d7266;font:500 10px monospace";
       d.textContent=x.ts?new Date(x.ts).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"";
-      row.appendChild(r);row.appendChild(t);row.appendChild(d);flBody.appendChild(row);
+      row.style.flexWrap="wrap";row.appendChild(r);row.appendChild(t);row.appendChild(d);row.appendChild(reactBar(x));flBody.appendChild(row);
     });
+    flBody.scrollTop=top;
+  }
+  /* 播報互動：每人每則一個反應（讚／哭），再按一次取消；存在 drawFeed/{key}/re/{uid} */
+  function reactBar(x){
+    var bar=document.createElement("div"),re=x.re||{},me=window.Auth&&Auth.uid&&Auth.uid();
+    bar.style.cssText="flex-basis:100%;display:flex;gap:8px;justify-content:flex-end";
+    [["l",'<path d="M3.5 10.5h3.5v10H3.5zM7 11l4.2-7.6c1.6-.3 2.8.9 2.5 2.6L13 10h5.8c1.3 0 2.2 1.2 1.9 2.4l-1.7 6.5c-.3 1-1.1 1.6-2.1 1.6H7"/>',"按讚"],["c",'<circle cx="12" cy="12" r="9.2"/><path d="M7 9.6q1.5 1.3 3 0M14 9.6q1.5 1.3 3 0M9 17q3-2.6 6 0"/><path d="M8.5 12v3.4M15.5 12v3.4" stroke-opacity=".6"/>',"羨慕"]].forEach(function(k){
+      var b=document.createElement("button"),on=!!me&&re[me]===k[0],n=Object.keys(re).filter(function(u){return re[u]===k[0];}).length;
+      b.type="button";b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+k[1]+'</svg><span>'+n+'</span>';b.setAttribute("aria-label",k[2]);b.setAttribute("aria-pressed",on);
+      b.style.cssText="display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:60px;padding:5px 12px;border-radius:99px;cursor:pointer;font:500 11px monospace;color:"+(on?"rgba(227,194,122,.95)":"rgba(230,221,207,.5)")+";border:1px solid "+(on?"rgba(227,194,122,.55)":"rgba(230,221,207,.16)")+";background:"+(on?"rgba(227,194,122,.1)":"rgba(255,255,255,.03)");
+      b.addEventListener("click",function(e){
+        e.stopPropagation();
+        if(!window.Auth||!Auth.requireLogin())return;
+        var id=Auth.uid(),ref=firebase.database().ref("drawFeed/"+x.key+"/re/"+id);
+        (re[id]===k[0]?ref.remove():ref.set(k[0])).catch(function(err){console.warn("[抽卡] 反應失敗",err);toast("反應失敗：請確認 drawFeed 規則已更新");});
+      });
+      bar.appendChild(b);
+    });
+    return bar;
   }
   nb.style.cursor="pointer";nb.title="查看最近 30 則紀錄";
   nb.addEventListener("click",function(){feedList();fl.style.display="flex";flBody.scrollTop=0;});
-  fl.addEventListener("click",function(e){if(e.target===fl||e.target.tagName==="BUTTON")fl.style.display="none";});
+  fl.addEventListener("click",function(e){if(e.target===fl||e.target.getAttribute("aria-label")==="關閉")fl.style.display="none";});
   function feedInit(){
     if(feedOn)return;feedOn=true;
-    firebase.database().ref("drawFeed").limitToLast(30).on("value",function(sn){feed=[];sn.forEach(function(ch){feed.unshift(ch.val());});feedShow();if(fl.style.display==="flex")feedList();},function(){feedOn=false;});
+    firebase.database().ref("drawFeed").limitToLast(30).on("value",function(sn){feed=[];sn.forEach(function(ch){var v=ch.val()||{};v.key=ch.key;feed.unshift(v);});feedShow();if(fl.style.display==="flex")feedList();},function(){feedOn=false;});
   }
   function announce(c){
     if(rank(c)<2||!ready||!window.Auth||!Auth.nick())return;
+    /* 管理員：每個台灣日期最多播報 3 則（計數存在 draw/{uid}） */
+    if(Auth.isAdmin){var d=String(dayKey()),n=DS.getItem("drAnnDay")===d?+DS.getItem("drAnnN")||0:0;if(n>=3)return;DS.setItem("drAnnDay",d);DS.setItem("drAnnN",n+1);}
     firebase.database().ref("drawFeed").push({u:Auth.uid(),n:String(Auth.nick()),c:c.n,r:rar(c),ts:firebase.database.ServerValue.TIMESTAMP}).catch(function(e){console.warn("[抽卡] 播報失敗",e);toast("播報失敗：請確認 drawFeed 規則已發布");});
   }
   /* 登入天數：每個台灣日期只算一次 */
@@ -7413,9 +7434,9 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     resClose();
     var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("rr",rar==="R");r.classList.toggle("ur",rar==="UR");r.classList.toggle("art",!!c.art);
     $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-"+("00"+(c.i+1)).slice(-3);
-    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=c.art?"":p2Tf(CROP[c.n+"@p2"]);ri.style.transition="none";ri.style.opacity="0";ri.dataset.full=IMG[c.i];ri.src=U("web/"+TH(IMG[c.i]).slice(6));
+    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=c.art?"":p2Tf(CROP[c.n+"@p2"]);ri.style.transition="none";ri.style.opacity="0";ri.src=U(IMG[c.i]);
     /* 十抽：依翻牌順序先把整組立繪下載好 */
-    
+    if(tl&&ti===0)(function pre(list,k){if(k>=list.length)return;var im=new Image();im.onload=im.onerror=function(){pre(list,k+1);};im.src=U(IMG[list[k].i]);})(tl,0);
     $("drResNm").textContent=c.n;
     var ln=$("drResLine");if(!ln){ln=document.createElement("em");ln.id="drResLine";$("drResNm").parentNode.appendChild(ln);}
     ln.textContent=UR_LINE[c.n]||"";ln.style.display=UR_LINE[c.n]?"block":"none";$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];if(c.art)$("drRes").querySelector(".rs-plate small").textContent="隱藏";
