@@ -7760,7 +7760,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     function wk(){return Math.floor((dayKey()+3)/7);}
     function used(k,t){return !isAd()&&DS.getItem("drBuy_"+k)===String(t);}
     function pool(k){var o=owned();return CH.filter(function(c){return k==="pickS"?rar(c)==="SSR":c.art&&rar(c)!=="UR"&&(k!=="newH"||!o[c.n]);});}
-    var G=[["t10","檢索許可 ×10",40,1],["pickS","SSR 自選包（含隱藏卡）",350,1],["newH","未收錄隱藏包",220,1],["rndH","隱藏隨機包",120,1],["bet","小賭怡情",20,0],["gam","哪有賭狗天天輸 門票",10,0]];
+    var G=[["t10","檢索許可 ×10",40,1],["pickS","SSR 自選包（含隱藏卡）",350,1],["newH","未收錄隨機隱藏包",250,1],["rndH","隨機隱藏包",100,1],["bet","小賭怡情",20,0],["gam","哪有賭狗天天輸 門票",10,0]];
     var NOTE={bet:"原本 SSR 機率 4%。接下來 10 抽有 50% 機會升至 7%，50% 機會降至 0.7%。",gam:"押常規許可（最多 50）：1% 三倍、45% 翻倍、54% 全虧。"};
     function btn(a,t,off){return '<button type="button" data-a="'+a+'"'+(off?' disabled style="opacity:.35;':' style="')+'padding:8px 14px;border:1px solid #e6ddcf66;background:none;color:inherit;font:inherit">'+t+'</button>';}
     function draw_(){
