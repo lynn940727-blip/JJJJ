@@ -6928,7 +6928,7 @@ function show(i,keep){
     if(!keep)grp=0;cur=(i+P.length)%P.length;permitShow();var p=P[cur],h="",k,c;
     var pk=p.mode?picked():[];if(grp>=gn())grp=0;var list=CH.filter(function(c){return c.g===grp;});
     var nm="";
-    for(k=0;k<list.length;k++){c=list[k];var w=/^npccards\/.+\.png$/.test(IMG[c.i]);h+='<div class="pc"><img alt="" src="'+U(w?"web/"+B(IMG[c.i])+".webp":IMG[c.i])+'"'+(w?' data-full="'+IMG[c.i]+'"':'')+' data-b="'+B(IMG[c.i])+'"></div>';
+    for(k=0;k<list.length;k++){c=list[k];h+='<div class="pc"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div>';
       nm+='<div><small>NO.'+(c.no||("00"+(c.i+1)).slice(-3))+'</small><b>'+c.n+'</b><em>'+rar(c)+'</em>'+(p.mode?'<i>UP</i>':'')+'</div>';}
     dir=0;bnSwap(h,(p.mode?"m1":"m0")+(list.length===1?" solo":""),nm,list.length===1);
 $("drBnd").className="dr-bnd"+(p.mode?"":" n");
@@ -7365,9 +7365,9 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     resClose();
     var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("rr",rar==="R");r.classList.toggle("ur",rar==="UR");r.classList.toggle("art",!!c.art);
     $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-"+("00"+(c.i+1)).slice(-3);
-    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=c.art?"":p2Tf(CROP[c.n+"@p2"]);ri.style.transition="none";ri.style.opacity="0";ri.dataset.full=IMG[c.i];ri.src=U("web/"+TH(IMG[c.i]).slice(6));
+    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=c.art?"":p2Tf(CROP[c.n+"@p2"]);ri.style.transition="none";ri.style.opacity="0";ri.src=U(IMG[c.i]);
     /* 十抽：依翻牌順序先把整組立繪下載好 */
-    
+    if(tl&&ti===0)(function pre(list,k){if(k>=list.length)return;var im=new Image();im.onload=im.onerror=function(){pre(list,k+1);};im.src=U(IMG[list[k].i]);})(tl,0);
     $("drResNm").textContent=c.n;
     var ln=$("drResLine");if(!ln){ln=document.createElement("em");ln.id="drResLine";$("drResNm").parentNode.appendChild(ln);}
     ln.textContent=UR_LINE[c.n]||"";ln.style.display=UR_LINE[c.n]?"block":"none";$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];if(c.art)$("drRes").querySelector(".rs-plate small").textContent="隱藏";
@@ -7626,7 +7626,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
   function autoApply(){
     [].forEach.call($("alGrid").querySelectorAll(".al-t[data-n] .al-p img"),function(im){
       var n=im.closest(".al-t").getAttribute("data-n");if(CROP[n])return;
-      function run(){var b=BBOX[n]||(BBOX[n]=measure(im));if(!b)return;var r=im.parentNode.getBoundingClientRect(),bh=r.width>20?r.height/r.width:BH0;im.style.cssText=cropCss(autoCrop(b,bh));}
+      function run(){if(CROP[n])return;var b=BBOX[n]||(BBOX[n]=measure(im));if(!b)return;var r=im.parentNode.getBoundingClientRect(),bh=r.width>20?r.height/r.width:BH0;im.style.cssText=cropCss(autoCrop(b,bh));}
       if(im.complete&&im.naturalWidth)run();else im.addEventListener("load",run);
     });
   }
@@ -7642,7 +7642,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       var v=sn.val()||{};Object.keys(v).forEach(function(k){var r=v[k];if(r&&r.n)CROP[r.n]={x:+r.x,y:+r.y,s:+r.s};});
       try{localStorage.setItem("drCrop",JSON.stringify(CROP));}catch(e){}
       if($("drAlbumM").classList.contains("on"))alPatch();
-    },function(){});
+    },function(){cropSynced=false;});
   }
   /* 只更新裁切，不重建整個卡冊（保留捲動位置、不重播進場動畫） */
   function alPatch(){
@@ -7674,10 +7674,15 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     $("alPct").textContent=Math.round(have/N*100)+"%";
     $("alBar").parentNode.style.setProperty("--n",N);$("alBar").classList.toggle("full",have===N&&N>0);
     $("alBar").style.width="0";setTimeout(function(){$("alBar").style.width=(have/N*100)+"%";},30);
+    [].forEach.call($("alGrid").querySelectorAll(".al-p img"),function(im){
+      if(im.complete&&im.naturalWidth)return;im.setAttribute("data-wait","");
+      im.addEventListener("load",function(){im.removeAttribute("data-wait");});
+    });
     autoApply();
   }
-  function alOpen(){var m=$("drAlbumM");cropSync();alRender();m.classList.add("on");m.setAttribute("aria-hidden","false");}
-  function alClose(){var m=$("drAlbumM");m.classList.remove("on");m.setAttribute("aria-hidden","true");}
+  var alT=null;
+  function alOpen(){var m=$("drAlbumM");clearTimeout(alT);m.classList.remove("out");cropSync();alRender();m.classList.add("on");m.setAttribute("aria-hidden","false");}
+  function alClose(){var m=$("drAlbumM");clearTimeout(alT);m.classList.add("out");alT=setTimeout(function(){m.classList.remove("on","out");},250);m.setAttribute("aria-hidden","true");}
   /* ----- 長按卡片 1.5 秒進入裁切編輯（拖曳移動、縮放立繪） ----- */
   var holdT=null,holdEl=null,hx0=0,hy0=0;
   function holdStop(){if(holdT){clearTimeout(holdT);holdT=null;}if(holdEl){holdEl.classList.remove("hold");holdEl=null;}}
@@ -7835,6 +7840,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
   $("tnAgain").addEventListener("click",function(){if(!spend(10))return;tl=roll();ti=0;draw();});
   show(0);
   cloudInit(0);
+  cropSync();
   ap=setInterval(function(){if(ov.classList.contains("on")&&!ov.classList.contains("out")&&Date.now()-lastAct>10000){dir=1;grp=(grp+1)%gn();lastAct=Date.now();show(cur,1);}},1000);
   window.__drawForceClose=close;
   document.getElementById("drawEnterBtn").addEventListener("click",open);
@@ -10179,6 +10185,12 @@ body:has(#drTenOv.on) #menuToggle{visibility:hidden}
 #drawOv .al-t.hold::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;background:#e3c27a;box-shadow:0 0 8px #e3c27a;animation:alHold 1.5s linear forwards}
 #alGrid .al-t{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @keyframes alHold{from{width:0}to{width:100%}}
+#drawOv #drAlbumM .al-t{animation:alIn .45s ease var(--d,0s) backwards}
+#drawOv #drAlbumM .al-p img{transition:opacity .6s ease}
+#drawOv #drAlbumM .al-p img[data-wait]{opacity:0}
+#drawOv #drAlbumM.out{animation:alOut .25s ease forwards;pointer-events:none}
+@keyframes alOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#drawOv #drAlbumM .al-t{animation:none}}
 @keyframes alIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 /* 裁切編輯（管理員） */
 #drawOv #alEd{z-index:40;padding:0;align-items:stretch;background:rgba(0,0,0,.94)}
