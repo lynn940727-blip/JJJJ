@@ -1,0 +1,45 @@
+name: make-webp
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  webp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install Pillow
+      - run: |
+          cat > /tmp/make.py <<'PY'
+          import os, re, sys
+          from PIL import Image, ImageOps
+          src = [d for d in os.listdir('.') if os.path.isdir(d) and d.replace('\u200b', '') == 'npccards']
+          if not src:
+              sys.exit('找不到 npccards 資料夾')
+          os.makedirs('web/npccards', exist_ok=True)
+          done = {}
+          for d in src:
+              for f in sorted(os.listdir(d)):
+                  if not f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
+                      continue
+                  name = re.sub(r'(\s*\.(png|jpe?g|webp))+\s*$', '', f, flags=re.I)
+                  if name in done:
+                      sys.exit('檔名重複：' + f + ' / ' + done[name])
+                  done[name] = f
+                  im = ImageOps.exif_transpose(Image.open(os.path.join(d, f)))
+                  alpha = im.mode in ('RGBA', 'LA', 'PA') or 'transparency' in im.info
+                  im = im.convert('RGBA' if alpha else 'RGB')
+                  if im.width > 1200:
+                      im = im.resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS)
+                  im.save('web/npccards/' + name + '.webp', 'WEBP', quality=85)
+                  print('完成', name)
+          print('共', len(done), '張')
+          PY
+          python /tmp/make.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web
+          git diff --cached --quiet || git commit -m "新增輪播用 WebP"
+          git pull --rebase
+          git push
