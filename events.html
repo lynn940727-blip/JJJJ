@@ -6871,7 +6871,7 @@ body.ar-open .menu-panel{z-index:100015}
   RN.forEach(function(n){IMG.push("card/實驗體_"+n+".png");});
   var CH=[{n:"利維坦",en:"LEVIATHAN",w:"LEVIATHAN",i:0,g:0,x:22,t:43},{n:"DOLLY",w:"DOLLY",i:1,g:0,x:50,t:34},{n:"乜藍",en:"BLUE",w:"BLUE",i:2,g:0,x:78,t:38},{n:"安布菈",w:"AMBRA",i:3,g:1,x:22,t:41},{n:"白瓷",w:"PORCELAIN",i:4,g:1,x:50,t:36},{n:"信標",w:"BEACON",i:5,g:1,x:78,t:38},{n:"060",w:"060",i:6,g:2,no:"060",x:50,t:38},{n:"蟹妮",r:"R",i:7,g:3},{n:"鹿眠野",r:"R",i:8,g:3},{n:"邦尼",r:"R",i:9,g:3},{n:"諾伊艾瓦",r:"R",i:10,g:3},{n:"幻狂",r:"R",i:11,g:3},{n:"勒米",r:"R",i:12,g:3},{n:"雷諾茲",r:"R",i:13,g:3},{n:"薨",r:"R",i:14,g:3},{n:"奧西里斯",r:"R",i:15,g:3},{n:"托林",r:"R",i:16,g:3}];
   /* R 卡第二批：card/實驗體_名稱.png */
-  ["1","LOVE","Pollux","V","亞森","以賽亞","克萊門特","努布爾","吱吱","彼列","得道者","施奈德","朔","柯洛","歐陽倩由","瑕","竹蝕弍","結花","蛸","魅","瑟蕾卡","木馬","烏伏子兔","汐見","哈米","朔牙"].forEach(function(n){IMG.push("card/實驗體_"+n+".png");CH.push({n:n,r:"R",i:IMG.length-1,g:3});});
+  ["1","LOVE","Pollux","V","亞森","以賽亞","克萊門特","努布爾","吱吱","彼列","得道者","施奈德","朔","柯洛","歐陽倩由","瑕","竹蝕弍","結花","蛸","魅","瑟蕾卡","木馬","烏伏子兔","汐見","哈米","朔牙","十字"].forEach(function(n){IMG.push("card/實驗體_"+n+".png");CH.push({n:n,r:"R",i:IMG.length-1,g:3});});
   /* SR 卡：card2/醫療隊_名稱.png（霜的實際檔名多了一截，照原樣對應） */
   var SRF={"霜":".png .png"};
   ["Castor","Constantine","DL","Eryvos","Lenore","MORPHIUM","Z","伊萊卡爾","劉小姐","堤亞諾•蘇","塞赫米斯","夏娃","大帥比","天使","天開","小魚","崔寒延","或原亂曲","文宇","新月","曼德里","杜春","梓荊","烏爾德","瘋瘋","祤","糜糜斯","紅緋魚","維爾","織楓","葉望舒","薩切爾","藍莓","西郎貓","觀察員","錫薩克","霜","鮭魚"].forEach(function(n){IMG.push("card2/醫療隊_"+n+(SRF[n]||".png"));CH.push({n:n,r:"SR",i:IMG.length-1,g:3});});
@@ -6882,7 +6882,7 @@ body.ar-open .menu-panel{z-index:100015}
   ["赫斯提亞_Who are u.jpg","安布菈_辦公室.jpg","060_醫療站.jpg","乜藍_手術途中.jpg"].forEach(function(f){IMG.push("npccards/"+f);ALT[B("npccards/"+f)]="\u200bnpccards/"+B(f);CH.push({n:f.replace(/\.jpg$/,"").replace("_","——"),r:"UR",i:IMG.length-1,g:9,art:1});});
   /* 隱藏插圖卡：card4/角色_卡片名，只在定向檢索出現 */
   ["Eryvos_換裝.png","Rotten Apple_未完成的遊戲.png","Z_一次性治療.png","勒米_狐狸女僕.jpg","夏娃_巴別塔之夢.png","奈狄茲_幻境.png","彼列_一體兩面.png","得道者_成神日.png","托林_演出.png","施奈德_在注視之下.png","杜春_諸事無礙.png","梓荊_星夜魔女.png","白蘭地_乘風破浪.png","祤_交叉點.png","糜糜斯_冬眠小蛇.jpg","結花_夢中.png","蕾諾爾_見死不救.png","薨_融合獸.jpg","螳螂先生_兩腳羊的誕生.jpg","魅_荒誕茶會.jpg"].forEach(function(f){IMG.push("card4/"+f);CH.push({n:f.replace(/\.\w+$/,"").replace("_","——"),r:"SSR",i:IMG.length-1,g:9,art:1});});
-  var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放。\n\n【獲得機率】\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n【保底規則】\n・連續 40 次未獲得 UR，下一次 UR 機率提升至 2%。\n・若仍未獲得，之後每次再提高 1%，直至 100% 必定獲得。\n・獲得 UR 後，機率與累計次數歸零。\n・十連檢索至少獲得一張 SR 以上。\n\n【每日贈送】\n・常規檢索每天贈送 1 次免費檢索，進入畫面即可使用。\n・以台灣時間 0 點更新，不累積；當天沒用，隔天仍然只有 1 次。\n・僅限常規檢索，用掉後當天不再提供。\n\n【檢索許可】\n・單次檢索消耗 1 個檢索許可，十連檢索消耗 10 個。\n・檢索許可只能用於常規檢索。\n\n【重複角色】\n・抽到已持有的角色時，會轉化為定向許可：\nUR　5 個\nSSR　3 個\nSR　2 個\nR　1 個\n・定向許可只能用於定向檢索，不能與檢索許可互通。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：SSR／UR 只會出現本池限定的隱藏卡。自選 SSR／UR 角色，最多 6 名，選滿後確定即鎖定；本輪自選角色全部於定向檢索抽到後，可重新選擇，之後每輪相同。抽取可能重複。\n\n【獲得機率】\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n抽到 SSR 時，100% 為自選的 SSR；抽到 UR 時，100% 為自選的 UR（同稀有度選多名時平均分配；未選該稀有度則全角色隨機）。\n十連至少一張 SR 以上。無 UR 保底。\n\n【定向許可】\n・定向檢索只能消耗定向許可，不能使用檢索許可。\n・定向許可由常規檢索抽到重複角色時轉化取得（UR 5 個、SSR 3 個、SR 2 個、R 1 個）。"}],cur=0,tt=0,grp=0,ap=0;
+  var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"常規檢索：長期開放。\n\n【獲得機率】\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n【保底規則】\n・連續 40 次未獲得 UR，下一次 UR 機率提升至 2%。\n・若仍未獲得，之後每次再提高 1%，直至 100% 必定獲得。\n・獲得 UR 後，機率與累計次數歸零。\n・十連檢索至少獲得一張 SR 以上。\n\n【每日贈送】\n・常規檢索每天贈送 1 次免費檢索，進入畫面即可使用。\n・以台灣時間 0 點更新，不累積；當天沒用，隔天仍然只有 1 次。\n・僅限常規檢索，用掉後當天不再提供。\n\n【檢索許可】\n・單次檢索消耗 1 個檢索許可，十連檢索消耗 10 個。\n・檢索許可只能用於常規檢索。\n\n【重複角色】\n・抽到已持有的角色時，會轉化為定向許可：\nUR　5 個\nSSR　3 個\nSR　2 個\nR　1 個\n・定向許可只能用於定向檢索，不能與檢索許可互通。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"定向檢索：SSR／UR 包含全部常規卡與本池限定的隱藏卡。自選 SSR／UR 角色，最多 6 名，選滿後確定即鎖定；本輪自選角色全部於定向檢索抽到後，可重新選擇，之後每輪相同。抽取可能重複。\n\n【獲得機率】\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n抽到 SSR 時，75% 為自選的 SSR，25% 為其他 SSR；抽到 UR 時，75% 為自選的 UR，25% 為其他 UR（同稀有度選多名時平均分配；未選該稀有度則全角色隨機）。\n十連至少一張 SR 以上。無 UR 保底。\n\n【定向許可】\n・定向檢索只能消耗定向許可，不能使用檢索許可。\n・定向許可由常規檢索抽到重複角色時轉化取得（UR 5 個、SSR 3 個、SR 2 個、R 1 個）。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
   function U(p){return encodeURI(p);}
@@ -7365,9 +7365,9 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     resClose();
     var rar=c.r||"UR",ssr=rar==="SSR";r.classList.toggle("ssr",ssr);r.classList.toggle("sr",rar==="SR");r.classList.toggle("rr",rar==="R");r.classList.toggle("ur",rar==="UR");r.classList.toggle("art",!!c.art);
     $("drResRar").textContent=rar;$("drResCode").innerHTML="EVENT ⁄ 05<br>SPECIMEN Nº "+rar+"-"+("00"+(c.i+1)).slice(-3);
-    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=c.art?"":p2Tf(CROP[c.n+"@p2"]);ri.style.transition="none";ri.style.opacity="0";ri.dataset.full=IMG[c.i];ri.src=U("web/"+TH(IMG[c.i]).slice(6));
+    ri.dataset.b=B(IMG[c.i]);ri.dataset.t=0;ri.style.display="";ri.style.transform=c.art?"":p2Tf(CROP[c.n+"@p2"]);ri.style.transition="none";ri.style.opacity="0";ri.src=U(IMG[c.i]);
     /* 十抽：依翻牌順序先把整組立繪下載好 */
-    
+    if(tl&&ti===0)(function pre(list,k){if(k>=list.length)return;var im=new Image();im.onload=im.onerror=function(){pre(list,k+1);};im.src=U(IMG[list[k].i]);})(tl,0);
     $("drResNm").textContent=c.n;
     var ln=$("drResLine");if(!ln){ln=document.createElement("em");ln.id="drResLine";$("drResNm").parentNode.appendChild(ln);}
     ln.textContent=UR_LINE[c.n]||"";ln.style.display=UR_LINE[c.n]?"block":"none";$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];if(c.art)$("drRes").querySelector(".rs-plate small").textContent="隱藏";
@@ -7815,8 +7815,8 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     for(i=0;i<odds.length;i++)sum+=odds[i][1];
     if(ur>=100){odds=[["UR",100]];sum=100;}
     x=Math.random()*sum;for(i=0;i<odds.length-1&&(x-=odds[i][1])>=0;i++);
-    var pool=CH.filter(function(c){return rar(c)===odds[i][0]&&(rank(c)<2||!!c.art===tg);});
-    if(tg){var up=picked().filter(function(c){return rar(c)===odds[i][0];});if(up.length)pool=up;}
+    var pool=CH.filter(function(c){return rar(c)===odds[i][0]&&(tg||rank(c)<2||!c.art);});
+    if(tg){var up=picked().filter(function(c){return rar(c)===odds[i][0];});if(up.length)pool=Math.random()<.75?up:pool.filter(function(c){return up.indexOf(c)<0;});}
     /* 十抽保底重抽不重複計數 */
     if(!tg){if(odds[i][0]==="UR")pity(0);else if(!min)pity(n+1);}
     return pool[Math.floor(Math.random()*pool.length)];
