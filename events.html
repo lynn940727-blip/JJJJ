@@ -7846,7 +7846,9 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       f.addEventListener("click",function(e){e.stopPropagation();if(done)f.remove();});
     }
     function give(c){var o=owned();o[c.n]=(o[c.n]||0)+1;DS.setItem("drOwned",JSON.stringify(o));announce(c);alert("獲得 "+rar(c)+"｜"+c.n);}
-    op.addEventListener("click",function(){if(!need())return;sgClose();draw_();m.classList.add("on");refund();});
+    function wip(){op.textContent=isAd()?"商店":"商店（施工中）";}
+    wip();$("drSign").addEventListener("click",wip);
+    op.addEventListener("click",function(){if(!isAd()){toast("商店施工中");return;}if(!need())return;sgClose();draw_();m.classList.add("on");refund();});
     m.addEventListener("click",function(e){
       if(e.target===m){m.classList.remove("on");return;}var b=e.target.closest("button");if(!b||!need())return;var a=b.dataset.a;
       if(a==="x"){m.classList.remove("on");return;}
