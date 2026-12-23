@@ -7165,33 +7165,45 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   $("admX").addEventListener("click",function(){am.classList.remove("on");});
   am.addEventListener("click",function(e){if(e.target===this)am.classList.remove("on");});
   function line(box,text,css){var d=document.createElement("div");d.textContent=text;d.style.cssText=css||"";box.appendChild(d);}
-  /* ----- 行動總數獎勵：首次依級距，之後每多 1 次 +10 檢索許可。draw/{uid}/drActN＝已發到的行動總數 ----- */
+  /* ----- 行動總數獎勵：首次依級距，之後每個角色每多 1 次 +1 檢索許可。draw/{uid}/drActS＝各角色已發到的次數 ----- */
   var actData=[null,null],actOn=[false,false],actBusy=false;
   var ACT_SRC=[["bloodpool_medic_subjects_v2","medicCount","accidentCount"],["bloodpool_sponsor_subjects_v1","supportCount","tortureCount"]];
   function actTier(n){return n<=0?100:n<=5?150:n<=10?200:n<=15?250:300;}
-  /* 每個帳號取所有醫療／資助角色中最高的一個，不相加 */
+  /* 每個帳號：chars＝各角色目前次數；max＝最高的一個（只用於首次起始獎勵） */
   function actTotals(vals){
     var t={};
     ACT_SRC.forEach(function(src,i){var v=vals[i]||{};Object.keys(v).forEach(function(k){var r=v[k];if(!r||!r.owner||r.id===undefined)return;
-      var n=(+r[src[1]]||0)+(+r[src[2]]||0);t[r.owner]=Math.max(t[r.owner]||0,n);});});
+      var n=(+r[src[1]]||0)+(+r[src[2]]||0),a=t[r.owner]||(t[r.owner]={max:0,chars:{}});
+      a.chars[i+"_"+r.id]=n;a.max=Math.max(a.max,n);});});
     return t;
   }
-  function payAct(id,n,first){
+  /* 依「上次已發到哪裡」(drActS，每個角色的最高紀錄) 算這次要發多少；撤銷再重做不會重複領 */
+  function actCalc(d,a){
+    var seen=null,gain=0,next={};
+    try{seen=d.drActS?JSON.parse(d.drActS):null;}catch(e){}
+    if(seen)Object.keys(seen).forEach(function(k){next[k]=seen[k];});
+    Object.keys(a.chars).forEach(function(k){var n=a.chars[k],p=+next[k]||0;if(seen&&n>p)gain+=n-p;next[k]=Math.max(p,n);});
+    if(!seen)gain=d.drActN===undefined||d.drActN===null?actTier(a.max):Math.max(0,a.max-+d.drActN);
+    var str=JSON.stringify(next);
+    return {gain:gain,str:str,changed:str!==d.drActS};
+  }
+  function payAct(id,a,first){
     var gain=0;
     return firebase.database().ref("draw/"+id).transaction(function(c){
       gain=0;if(c===null&&!first)return c;
       var d=c||{};
-      if(d.drActN===undefined){if(!first)return;gain=actTier(n);}
-      else{if(n<=+d.drActN)return;gain=n-+d.drActN;}
-      d.drTickets=String((+d.drTickets||0)+gain);d.drActN=String(n);return d;
+      if(d.drActN===undefined&&!first)return;
+      var r=actCalc(d,a);if(!r.changed)return;
+      gain=r.gain;d.drTickets=String((+d.drTickets||0)+gain);d.drActS=r.str;
+      d.drActN=String(Math.max(+d.drActN||0,a.max));return d;
     },undefined,false).then(function(r){return r.committed?gain:0;});
   }
   function actAuto(){
     if(actBusy||!ready||!window.Auth||!Auth.uid()||actData[0]===null||actData[1]===null)return;
-    var paid=DS.getItem("drActN"),n=actTotals(actData)[Auth.uid()];
-    if(paid===null||paid===undefined||n===undefined||n<=+paid)return;
+    var paid=DS.getItem("drActN"),a=actTotals(actData)[Auth.uid()];
+    if(paid===null||paid===undefined||!a||!actCalc({drActN:paid,drActS:DS.getItem("drActS")},a).changed)return;
     actBusy=true;
-    payAct(Auth.uid(),n,false).then(function(g){actBusy=false;if(g)toast("行動獎勵：檢索許可 +"+g);},function(e){actBusy=false;console.warn("[抽卡] 行動獎勵發放失敗",e);});
+    payAct(Auth.uid(),a,false).then(function(g){actBusy=false;if(g)toast("行動獎勵：檢索許可 +"+g);},function(e){actBusy=false;console.warn("[抽卡] 行動獎勵發放失敗",e);});
   }
   function actInit(){
     ACT_SRC.forEach(function(src,i){if(actOn[i])return;actOn[i]=true;
@@ -7208,16 +7220,16 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
       var db=firebase.database();go.disabled=true;
       if(plan){
         go.textContent="發放中…";var fails=0;
-        Promise.all(plan.map(function(x){return payAct(x.id,x.n,true).catch(function(){fails++;});}))
+        Promise.all(plan.map(function(x){return payAct(x.id,x.a,true).catch(function(){fails++;});}))
           .then(function(){toast(fails?"有 "+fails+" 個帳號發放失敗，請確認規則":"行動獎勵已發放");$("drAdm").click();});
         return;
       }
       go.textContent="計算中…";out.textContent="";
       Promise.all([db.ref(ACT_SRC[0][0]).get(),db.ref(ACT_SRC[1][0]).get(),db.ref("draw").get()]).then(function(r){
         var t=actTotals([r[0].val(),r[1].val()]),all=r[2].val()||{};
-        var list=Object.keys(t).map(function(id){var paid=(all[id]||{}).drActN,n=t[id];
-          return {id:id,n:n,gain:paid===undefined?actTier(n):Math.max(0,n-+paid)};}).filter(function(x){return x.gain>0;});
-        list.forEach(function(x){line(out,((us[x.id]&&us[x.id].nick)||("UID "+x.id))+"：行動 "+x.n+" → 檢索許可 +"+x.gain);});
+        var list=Object.keys(t).map(function(id){var d=all[id]||{};
+          return {id:id,a:t[id],gain:actCalc(d,t[id]).gain};}).filter(function(x){return x.gain>0;});
+        list.forEach(function(x){line(out,((us[x.id]&&us[x.id].nick)||("UID "+x.id))+"：檢索許可 +"+x.gain);});
         if(!list.length){line(out,"目前沒有要發放的帳號");reset();return;}
         plan=list;go.disabled=false;go.textContent="確認發放給 "+list.length+" 個帳號";
       }).catch(function(e){reset();toast("讀取失敗："+(e.code||e.message));});
@@ -7489,7 +7501,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   $("drResAgain").addEventListener("click",function(){$("drOne").click();});
   /* ----- 抽卡結果分享 ----- */
   (function(){
-    var F='"Noto Serif TC",serif',BG="#0b0706",RED="#c4121d",BONE="#e8ddcf",GOLD="#e3c27a",COL={UR:"#e0202c",SSR:GOLD,SR:"#d5d9de",R:"#4f86c6"};
+    var F='"Noto Serif TC",serif',BG="#0b0706",RED="#c4121d",BONE="#e8ddcf",GOLD="#e3c27a",COL={UR:"#e0202c",SSR:GOLD,SR:"#e6ddcf",R:"#a39b90"};
     var ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l7 7-7 7v-4c-6 0-9 2-11 6 0-7 4-11 11-12z"/></svg>';
     var st=document.createElement("style");
     st.textContent=".al-n b span,.tn-c b span{display:block;margin-top:3px;font-size:.68em;letter-spacing:.04em;text-indent:0;line-height:1.3;white-space:normal;overflow-wrap:anywhere;opacity:.85}#drRes.art .rs-char{width:92vw;height:58vh;bottom:calc(22vh + env(safe-area-inset-bottom))}#drRes.art .rs-char img{width:100%;height:100%;object-fit:contain;filter:none}#drRes.art .rs-plate b{font-size:clamp(18px,5.6vw,28px);letter-spacing:.08em;text-indent:0}.tn-c img[data-b^=\"card4/\"],.al-p img[data-b^=\"card4/\"],.tn-c img[data-b*=\"npccards/\"][data-b*=\"_\"],.al-p img[data-b*=\"npccards/\"][data-b*=\"_\"]{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;transform:none!important}#drRes .sh-b,#drTenOv .sh-b{position:absolute;z-index:33;right:14px;top:calc(14px + env(safe-area-inset-top));display:none;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid rgba(230,221,207,.22);background:rgba(7,4,3,.35);color:rgba(230,221,207,.72);font:500 11px var(--mono,monospace);letter-spacing:.3em}#drRes .sh-b svg,#drTenOv .sh-b svg{width:14px;height:14px}#drRes.rdy:not(.ten) .sh-b,#drTenOv.all .sh-b{display:flex}#drSh{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:52px 16px 20px;background:rgba(5,3,3,.96)}#drSh img{max-width:100%;max-height:60vh;min-height:0;border:1px solid rgba(201,164,92,.45)}#drSh div{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;max-width:360px}#drSh div button{grid-column:span 2;height:42px;border:1px solid rgba(201,164,92,.4);background:transparent;color:#e6ddcf;font:700 13px var(--serif,serif);letter-spacing:.08em}#drSh div button.half{grid-column:span 3}#drSh div button.all{grid-column:span 6}#drSh div button.pri{border-color:#970000;background:#970000;color:#fff}#drSh .x{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));width:34px;height:34px;border:0;background:none;color:#e6ddcf;font-size:18px}";
@@ -7584,6 +7596,8 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
         +q+".picking .al-t[data-sel]{outline:3px solid #fff;outline-offset:-3px}"
         +q+".picking .al-t[data-sel]::after{content:attr(data-sel);position:absolute;right:6px;top:6px;z-index:5;width:24px;height:24px;border-radius:50%;background:#c4121d;color:#fff;font:700 13px/24px monospace;text-align:center}";
       css.textContent+="#drawOv #drRes .sh-b,#drawOv #drTenOv .sh-b{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid rgba(230,221,207,.18);border-radius:8px;background:rgba(10,7,6,.35);box-shadow:none;color:rgba(230,221,207,.6);font:500 11px var(--mono,monospace);letter-spacing:.24em}";
+    /* 分享只在演出結束後出現；十連中途不顯示（避免擋住 SKIP），到總覽才出現 */
+    css.textContent+="#drawOv #drRes:not(.rdy) .sh-b,#drawOv #drRes.ten .sh-b,#drawOv #drTenOv:not(.all) .sh-b{display:none}";
       document.head.appendChild(css);
       var btn=document.createElement("button");btn.type="button";btn.id="alShare";btn.innerHTML=ICON.replace('width="18" height="18"','width="14" height="14"')+"<span>SHARE</span>";btn.setAttribute("aria-label","分享卡冊");m.querySelector(".al-h").appendChild(btn);
       var bar=document.createElement("div");bar.id="alBarSel";bar.innerHTML='<span></span><button type="button">取消</button><button type="button" class="go">產生圖片</button>';box0.appendChild(bar);
