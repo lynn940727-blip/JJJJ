@@ -7415,7 +7415,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     var SITE="lynn940727-blip.github.io/JJJJ",F='"Noto Serif TC",serif',BG="#0b0706",RED="#c4121d",BONE="#e8ddcf",GOLD="#e3c27a",COL={UR:"#e0202c",SSR:GOLD,SR:"#d5d9de",R:"#4f86c6"};
     var ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l7 7-7 7v-4c-6 0-9 2-11 6 0-7 4-11 11-12z"/></svg>';
     var st=document.createElement("style");
-    st.textContent="#drRes .sh-b,#drTenOv .sh-b{position:absolute;z-index:33;right:18px;width:42px;height:42px;display:none;align-items:center;justify-content:center;border:1px solid #c9a45c;border-radius:50%;background:#100a09;color:#e6ddcf;bottom:calc(76px + env(safe-area-inset-bottom))}#drRes.rdy:not(.ten) .sh-b,#drTenOv.all .sh-b{display:flex}#drTenOv .sh-b{bottom:auto;top:calc(14px + env(safe-area-inset-top))}#drSh{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:rgba(0,0,0,.92)}#drSh img{max-width:100%;max-height:62vh;min-height:0}#drSh div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:400px}#drSh button{padding:10px 14px;border:1px solid rgba(201,164,92,.6);background:#140d0c;color:#e6ddcf;font:700 13px "+F+"}#drSh button.pri{background:#970000}";
+    st.textContent="#drRes .sh-b,#drTenOv .sh-b{position:absolute;z-index:33;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));display:none;align-items:center;gap:7px;height:32px;padding:0 14px 0 12px;border:0;background:linear-gradient(135deg,#f6e6b4,#c9a45c);color:#1a0d0a;font:700 13px var(--serif,serif);letter-spacing:.2em;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}#drRes.rdy:not(.ten) .sh-b,#drTenOv.all .sh-b{display:flex}#drTenOv .sh-b{bottom:auto;top:calc(16px + env(safe-area-inset-top))}#drSh{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:52px 16px 20px;background:rgba(5,3,3,.96)}#drSh img{max-width:100%;max-height:60vh;min-height:0;border:1px solid rgba(201,164,92,.45)}#drSh div{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;max-width:360px}#drSh div button{grid-column:span 2;height:42px;border:1px solid rgba(201,164,92,.4);background:transparent;color:#e6ddcf;font:700 13px var(--serif,serif);letter-spacing:.08em}#drSh div button.half{grid-column:span 3}#drSh div button.pri{border-color:#970000;background:#970000;color:#fff}#drSh .x{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));width:34px;height:34px;border:0;background:none;color:#e6ddcf;font-size:18px}";
     document.head.appendChild(st);
     function load(c,thumb){
       var b=B(IMG[c.i]),list=(thumb?[TH(IMG[c.i])]:[]).concat(EXT.map(function(e){return b+e;}));
@@ -7459,9 +7459,9 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
       txt(x,"血池肉林｜"+SITE,32,1330,20,"#c9a45c",{w:700});txt(x,who(),1048,1330,19,"#8d8176",{a:"right",w:700});
     }
     var sh=document.createElement("div");sh.id="drSh";sh.setAttribute("role","dialog");sh.setAttribute("aria-label","分享抽卡結果");
-    sh.innerHTML='<img alt="抽卡結果分享圖"><div><button type="button" class="pri" data-k="dl">下載圖片</button><button type="button" data-k="sys">分享圖片…</button><button type="button" data-k="copy">複製圖片</button><button type="button" data-k="line">LINE</button><button type="button" data-k="x">X</button><button type="button" data-k="th">Threads</button><button type="button" data-k="close">關閉</button></div>';
+    sh.innerHTML='<img alt="抽卡結果分享圖"><div><button type="button" class="half pri" data-k="dl">下載圖片</button><button type="button" class="half" data-k="link">複製連結</button><button type="button" data-k="fb">臉書</button><button type="button" data-k="dc">Discord</button><button type="button" data-k="ig">IG</button></div><button type="button" class="x" data-k="close" aria-label="關閉">✕</button>';
     ov.appendChild(sh);
-    var blob=null,url="",busy=false,msg="我在血池肉林的抽卡結果！";
+    var blob=null,url="",busy=false;
     function say(m){toast(m);$("drToast").style.zIndex=10001;}
     function open(isTen){
       if(busy)return;busy=true;
@@ -7476,15 +7476,15 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     function dl(){var a=document.createElement("a");a.href=url;a.download="血池肉林_抽卡.png";document.body.appendChild(a);a.click();a.remove();}
     sh.addEventListener("click",function(e){
       e.stopPropagation();var b=e.target.closest("button"),k=b?b.dataset.k:e.target===sh?"close":"";if(!k)return;
-      var link="https://"+SITE,q=encodeURIComponent(msg+" "+link);
+      var link="https://"+SITE;
       if(k==="close")sh.style.display="none";
       else if(k==="dl")dl();
-      else if(k==="sys"){var f=new File([blob],"card.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:msg+" "+link}).catch(function(){});else say("此瀏覽器不支援，請先下載圖片");}
-      else if(k==="copy"){try{navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){say("已複製圖片");},function(){say("複製失敗，請改用下載");});}catch(_){say("此瀏覽器不支援複製圖片");}}
-      else{dl();window.open({line:"https://line.me/R/share?text=",x:"https://x.com/intent/post?text=",th:"https://www.threads.net/intent/post?text="}[k]+q,"_blank","noopener");say("圖片已下載，貼文時請附上");}
+      else if(k==="link"){var no=function(){say("複製失敗，網址："+link);};try{navigator.clipboard.writeText(link).then(function(){say("已複製連結");},no);}catch(_){no();}}
+      else if(k==="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link),"_blank","noopener");
+      else{dl();window.open(k==="dc"?"https://discord.com/channels/@me":"https://www.instagram.com/","_blank","noopener");say("圖片已下載，貼文時請附上");}
     });
     [["drRes",false],["drTenOv",true]].forEach(function(p){
-      var b=document.createElement("button");b.type="button";b.className="sh-b";b.setAttribute("aria-label","分享");b.innerHTML=ICON;
+      var b=document.createElement("button");b.type="button";b.className="sh-b";b.setAttribute("aria-label","分享");b.innerHTML=ICON+"<span>分享</span>";
       b.addEventListener("click",function(e){e.stopPropagation();open(p[1]);});$(p[0]).appendChild(b);
     });
   })();
