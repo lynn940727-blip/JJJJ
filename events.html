@@ -6848,10 +6848,10 @@ body.ar-open .menu-panel{z-index:100015}
     <div class="dr-names" id="drNames"></div>
   </div>
   <div class="dr-info">
-    <div class="dr-tools"><button type="button" id="drMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.4"/></svg>卡池詳情<small>DETAIL</small></button><button type="button" id="drSign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>累計簽到<small>CHECK-IN</small><i class="sg-dot" id="sgDot"></i></button></div>
+    <div class="dr-tools"><button type="button" id="drMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.4"/></svg>卡池詳情<small>DETAIL</small></button><button type="button" id="drSign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>福利<small>BENEFITS</small><i class="sg-dot" id="sgDot"></i></button></div>
     <div class="dr-tools sg-row"><button type="button" id="drAlbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 8.5h5"/></svg>卡冊<small>ALBUM</small></button></div>
   </div>
-  <div id="drSignM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="累計簽到"><div class="dr-mh"><div><small>CHECK-IN</small><b>累計簽到</b></div><button type="button" id="sgClose" aria-label="關閉">✕</button></div><div class="dr-mb sg-b" id="sgBody"></div></div></div>
+  <div id="drSignM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="福利"><div class="dr-mh"><div><small>BENEFITS</small><b>福利</b></div><button type="button" id="sgClose" aria-label="關閉">✕</button></div><div id="wfTabs" style="display:flex;border-bottom:1px solid rgba(230,221,207,.15)"><button type="button" aria-current="true" style="flex:1;padding:12px;border:0;border-bottom:2px solid #b00d18;background:none;color:#e6ddcf;font:inherit">累計簽到</button><button type="button" id="wfShop" style="flex:1;padding:12px;border:0;background:none;color:#a89c8e;font:inherit">商店</button></div><div class="dr-mb sg-b" id="sgBody"></div></div></div>
 
   <div id="drModal" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡池詳情"><div class="dr-mh"><div><small id="drMEn"></small><b class="dt-title">DETAILS</b></div><button type="button" id="drMClose" aria-label="關閉">✕</button></div><div class="dr-mb" id="drDet"></div></div></div>
   <div id="drAlbumM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡冊"><div class="al-h"><span class="al-en">COLLECTION</span><div class="al-sub"><span class="al-zh">卡冊</span><i class="al-bk"></i><span class="al-cnt" id="alCnt"></span></div><button type="button" id="alClose" aria-label="關閉">✕</button></div><div class="al-bar"><div class="al-trk"><i id="alBar"></i></div><span class="al-pct" id="alPct">0%</span></div><div class="al-mb" id="alGrid"></div></div></div>
@@ -7750,30 +7750,32 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
   function own(c){announce(c);DS.setItem("drDraws",(+DS.getItem("drDraws")||0)+1);if(cur===1)roundAdd(c);var o=owned(),dup=cur===0&&(o[c.n]||0)>0,amt=dup?({UR:5,SSR:3,SR:2,R:1}[rar(c)]||1):0;o[c.n]=(o[c.n]||0)+1;try{DS.setItem("drOwned",JSON.stringify(o));}catch(e){}if(amt){tk(2,tk(2)+amt);permitShow();}return amt;}
   /* ----- 商店（金幣＝drCoin；包每週 1 次、其他每天 1 次）----- */
   (function(){
-    var m=document.createElement("div");m.id="drShop";
-    m.style.cssText="position:fixed;inset:0;z-index:10000;display:none;overflow:auto;background:rgba(10,7,7,.94);color:#e6ddcf;padding:calc(20px + env(safe-area-inset-top)) 16px 40px";
+    var m=document.createElement("div");m.id="drShop";m.className="dr-modal";
     ov.appendChild(m);
-    var op=document.createElement("button");op.type="button";op.textContent="商店";
-    op.style.cssText="display:block;margin:8px auto;padding:8px 22px;border:1px solid #8b1e1e;background:none;color:#e6ddcf;font:inherit;letter-spacing:.3em";
-    ov.querySelector(".dr-sub").after(op);
+    var css=document.createElement("style");
+    css.textContent="#drawOv #drShop .dr-mbox{max-height:88%}#drawOv #drShop .dr-mb{padding:0 18px;line-height:1.6}#drawOv #drShop .sp-c{margin-left:auto;margin-right:16px;align-self:center;font:700 14px var(--serif,serif);color:#e6ddcf}#drawOv #drShop .sp-r{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line,#2b201d)}#drawOv #drShop .sp-r div{flex:1;min-width:0}#drawOv #drShop .sp-r b{display:block;font:700 15px var(--serif,serif);color:#e6ddcf}#drawOv #drShop .sp-r small{display:block;font-size:11px;color:var(--bone-dim,#a89f92)}#drawOv #drShop .sp-r button{flex:none;width:86px;padding:9px 0;border:1px solid var(--c-crit,#b5020f);background:rgba(181,2,15,.18);color:#fff;font-family:inherit;font-weight:600;font-size:12px}#drawOv #drShop .sp-r button:disabled{border-color:var(--line,#2b201d);background:none;color:#776d63}#drawOv #drShop .sp-f{margin:14px 18px;padding:11px;border:1px solid var(--line,#2b201d);background:none;color:#e6ddcf;font-family:inherit;font-weight:600;font-size:12px;letter-spacing:.12em}";
+    document.head.appendChild(css);
+    var op=$("wfShop");
     function coin(v){if(v===undefined)return +DS.getItem("drCoin")||0;DS.setItem("drCoin",v);}
     function wk(){return Math.floor((dayKey()+3)/7);}
     function used(k,t){return !isAd()&&DS.getItem("drBuy_"+k)===String(t);}
     function pool(k){var o=owned();return CH.filter(function(c){return k==="pickS"?rar(c)==="SSR":c.art&&rar(c)!=="UR"&&(k!=="newH"||!o[c.n]);});}
-    var G=[["pickS","SSR 自選包（含隱藏卡）",350,1],["newH","未收錄隱藏包",220,1],["rndH","隱藏隨機包",120,1],["bet","小賭怡情",20,0],["gam","哪有賭狗天天輸 門票",10,0]];
+    var G=[["t10","檢索許可 ×10",40,1],["pickS","SSR 自選包（含隱藏卡）",350,1],["newH","未收錄隱藏包",220,1],["rndH","隱藏隨機包",120,1],["bet","小賭怡情",20,0],["gam","哪有賭狗天天輸 門票",10,0]];
     var NOTE={bet:"原本 SSR 機率 4%。接下來 10 抽有 50% 機會升至 7%，50% 機會降至 0.7%。",gam:"押常規許可（最多 50）：1% 三倍、45% 翻倍、54% 全虧。"};
     function btn(a,t,off){return '<button type="button" data-a="'+a+'"'+(off?' disabled style="opacity:.35;':' style="')+'padding:8px 14px;border:1px solid #e6ddcf66;background:none;color:inherit;font:inherit">'+t+'</button>';}
     function draw_(){
-      m.innerHTML='<div style="max-width:420px;margin:auto"><h3>商店　金幣 '+coin()+'</h3>'+G.map(function(g){
-        var u=used(g[0],g[3]?wk():dayKey()),none=g[0]==="newH"&&!pool("newH").length;
-        return '<div style="padding:12px 0;border-bottom:1px solid #e6ddcf33"><b>'+g[1]+'</b><br><small>'+(NOTE[g[0]]||"")+(g[3]?"每週 1 次":"每天 1 次")+'</small><br>'+btn(g[0],none?"已全收錄":u?"已購買":g[2]+" 金幣",u||none||coin()<g[2])+'</div>';
-      }).join("")+'<p>'+btn("sell","一鍵賣出重複（每張保留 1 張）")+' '+btn("x","關閉")+'</p></div>';
+      var old=m.querySelector(".dr-mb"),y=old?old.scrollTop:0;
+      m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="商店"><div class="dr-mh"><div><small>SHOP</small><b>商店</b></div><span class="sp-c">金幣 '+coin()+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb">'+G.map(function(g){
+        var u=used(g[0],g[3]?wk():dayKey()),none=g[0]==="newH"&&!pool("newH").length,poor=coin()<g[2];
+        return '<div class="sp-r"><div><b>'+g[1]+'</b><small>'+(g[3]?"每週 1 次":"每天 1 次")+'　'+g[2]+' 金幣</small>'+(NOTE[g[0]]?'<small>'+NOTE[g[0]]+'</small>':'')+'</div><button type="button" data-a="'+g[0]+'"'+(u||none||poor?' disabled':'')+'>'+(none?"已全收錄":u?"已購買":poor?"金幣不足":"購買")+'</button></div>';
+      }).join("")+'</div><button type="button" class="sp-f" data-a="sell">一鍵賣出重複（每張保留 1 張）</button></div>';
+      m.querySelector(".dr-mb").scrollTop=y;
     }
     function give(c){var o=owned();o[c.n]=(o[c.n]||0)+1;DS.setItem("drOwned",JSON.stringify(o));announce(c);alert("獲得 "+rar(c)+"｜"+c.n);}
-    op.addEventListener("click",function(){if(!need())return;draw_();m.style.display="block";});
+    op.addEventListener("click",function(){if(!need())return;sgClose();draw_();m.classList.add("on");});
     m.addEventListener("click",function(e){
-      var b=e.target.closest("button");if(!b||!need())return;var a=b.dataset.a;
-      if(a==="x"){m.style.display="none";return;}
+      if(e.target===m){m.classList.remove("on");return;}var b=e.target.closest("button");if(!b||!need())return;var a=b.dataset.a;
+      if(a==="x"){m.classList.remove("on");return;}
       if(a==="sell"){
         var o=owned(),sum=0,n=0;CH.forEach(function(c){var d=(o[c.n]||0)-1;if(d>0){sum+=d*{UR:5,SSR:3,SR:2,R:1}[rar(c)];n+=d;o[c.n]=1;}});
         if(!n){toast("沒有重複卡");return;}
@@ -7782,8 +7784,8 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       }
       var g=G.filter(function(x){return x[0]===a;})[0],t=g[3]?wk():dayKey();
       if(used(a,t)||coin()<g[2])return;
-      var list=g[3]?pool(a):[],c=null,stake=0;
-      if(g[3]){
+      var isPk=g[3]&&a!=="t10",list=isPk?pool(a):[],c=null,stake=0;
+      if(isPk){
         if(!list.length)return;
         if(a==="pickS"){var i=prompt("輸入編號：\n"+list.map(function(x,j){return (j+1)+". "+x.n;}).join("\n"));c=list[i-1];if(!c)return;}
         else{if(a==="rndH"&&list.every(function(x){return owned()[x.n];})&&!confirm("隱藏卡已全收齊，只會出已擁有的卡。仍要購買？"))return;c=list[Math.floor(Math.random()*list.length)];}
@@ -7792,6 +7794,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       if(a==="gam"){stake=Math.floor(+prompt("押幾張常規許可？（1–50，持有 "+tk(1)+"）"));if(!(stake>=1&&stake<=50&&stake<=tk(1))){toast("押注數量不正確");return;}}
       coin(coin()-g[2]);DS.setItem("drBuy_"+a,t);
       if(c)give(c);
+      if(a==="t10"){tk(1,tk(1)+10);permitShow();toast("檢索許可 +10");}
       if(a==="bet"){var win=Math.random()<.5;DS.setItem("drBetR",win?7:.7);DS.setItem("drBetN",10);alert("接下來 10 抽 SSR 機率："+(win?"7%":"0.7%"));}
       if(a==="gam"){var x=Math.random()*100,mul=x<1?3:x<46?2:0;tk(1,tk(1)+stake*(mul-1));permitShow();alert(mul?"贏了！"+mul+" 倍，拿回 "+stake*mul+" 張":"全虧，失去 "+stake+" 張");}
       draw_();
