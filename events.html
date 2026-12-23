@@ -7468,7 +7468,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   $("drResAgain").addEventListener("click",function(){$("drOne").click();});
   /* ----- 抽卡結果分享 ----- */
   (function(){
-    var SITE="lynn940727-blip.github.io/JJJJ",F='"Noto Serif TC",serif',BG="#0b0706",RED="#c4121d",BONE="#e8ddcf",GOLD="#e3c27a",COL={UR:"#e0202c",SSR:GOLD,SR:"#d5d9de",R:"#4f86c6"};
+    var F='"Noto Serif TC",serif',BG="#0b0706",RED="#c4121d",BONE="#e8ddcf",GOLD="#e3c27a",COL={UR:"#e0202c",SSR:GOLD,SR:"#d5d9de",R:"#4f86c6"};
     var ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l7 7-7 7v-4c-6 0-9 2-11 6 0-7 4-11 11-12z"/></svg>';
     var st=document.createElement("style");
     st.textContent=".al-n b span,.tn-c b span{display:block;margin-top:3px;font-size:.68em;letter-spacing:.04em;text-indent:0;line-height:1.3;white-space:normal;overflow-wrap:anywhere;opacity:.85}#drRes.art .rs-char{width:92vw;height:58vh;bottom:calc(22vh + env(safe-area-inset-bottom))}#drRes.art .rs-char img{width:100%;height:100%;object-fit:contain;filter:none}#drRes.art .rs-plate b{font-size:clamp(18px,5.6vw,28px);letter-spacing:.08em;text-indent:0}.tn-c img[data-b^=\"card4/\"],.al-p img[data-b^=\"card4/\"],.tn-c img[data-b*=\"npccards/\"][data-b*=\"_\"],.al-p img[data-b*=\"npccards/\"][data-b*=\"_\"]{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;transform:none!important}#drRes .sh-b,#drTenOv .sh-b{position:absolute;z-index:33;right:14px;top:calc(14px + env(safe-area-inset-top));display:none;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid rgba(230,221,207,.22);background:rgba(7,4,3,.35);color:rgba(230,221,207,.72);font:500 11px var(--mono,monospace);letter-spacing:.3em}#drRes .sh-b svg,#drTenOv .sh-b svg{width:14px;height:14px}#drRes.rdy:not(.ten) .sh-b,#drTenOv.all .sh-b{display:flex}#drSh{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:52px 16px 20px;background:rgba(5,3,3,.96)}#drSh img{max-width:100%;max-height:60vh;min-height:0;border:1px solid rgba(201,164,92,.45)}#drSh div{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;max-width:360px}#drSh div button{grid-column:span 2;height:42px;border:1px solid rgba(201,164,92,.4);background:transparent;color:#e6ddcf;font:700 13px var(--serif,serif);letter-spacing:.08em}#drSh div button.half{grid-column:span 3}#drSh div button.all{grid-column:span 6}#drSh div button.pri{border-color:#970000;background:#970000;color:#fff}#drSh .x{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));width:34px;height:34px;border:0;background:none;color:#e6ddcf;font-size:18px}";
@@ -7483,75 +7483,115 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     function box(x,c,l,t,w,h){x.fillStyle=c;x.fillRect(l,t,w,h);}
     function who(){var n=window.Auth&&Auth.nick();return "by "+(n||"匿名玩家");}
     function have(){var o=owned();return CH.filter(function(c){return o[c.n]>0;}).length;}
-    function single(x,c,im){
-      var r=rar(c),i,g;
-      box(x,BG,0,0,1080,1440);
-      /* 左側直排 CARD DRAW */
-      x.save();x.translate(116,720);x.rotate(Math.PI/2);x.textBaseline="middle";x.textAlign="center";x.font="900 190px "+F;x.fillStyle="#d4141f";x.fillText("CARD DRAW",0,0,1370);x.restore();
-      box(x,RED,230,0,3,1440);
-      /* 背景若隱若現的 血池肉林 */
-      g=x.createLinearGradient(0,40,0,860);g.addColorStop(0,"rgba(176,20,32,.85)");g.addColorStop(.55,"rgba(130,14,24,.5)");g.addColorStop(1,"rgba(60,6,10,.08)");
-      ["血池","肉林"].forEach(function(t,k){txt(x,t,656,375+k*390,390,g,{a:"center",max:800});});
-      if(im&&c.art){var k=Math.min(807/im.width,1000/im.height);x.drawImage(im,656-im.width*k/2,620-im.height*k/2,im.width*k,im.height*k);}else if(im){x.save();x.beginPath();x.rect(233,0,847,1140);x.clip();var h=1060,w=im.width*h/im.height;x.drawImage(im,656-w/2,110,w,h);x.restore();}
-      g=x.createLinearGradient(0,960,0,1140);g.addColorStop(0,"rgba(11,7,6,0)");g.addColorStop(1,BG);box(x,g,233,960,847,180);
-      /* 資訊區 */
-      box(x,RED,233,1140,847,4);
-      box(x,COL[r],272,1176,128,54);txt(x,r,336,1216,40,BG,{a:"center",max:112});
-      txt(x,who(),1040,1214,24,"#b3a596",{a:"right",w:700,max:600});
-      txt(x,c.n,268,1330,88,BONE,{max:770});
-      box(x,"rgba(201,164,92,.4)",272,1358,768,1);
-      txt(x,SITE,272,1406,25,"#c9a45c",{w:700,max:500});txt(x,have()+" ／ "+CH.length,1040,1409,44,BONE,{a:"right",max:230});
-    }
-    function ten(x,list,ims){
-      var n=have(),i;box(x,BG,0,0,1080,1350);for(i=0;i<330;i+=6)box(x,"#2a0a0c",0,i,1080,3);
-      txt(x,"CARD DRAW",540,162,180,RED,{a:"center",max:1020,line:1});
+    /* 三種分享圖共用：同一個標頭、同一種卡面（卡冊比例 2:3、卡冊裁切） */
+    function head(x,title,label,h){
+      var n=have(),i;box(x,BG,0,0,1080,h);for(i=0;i<330;i+=6)box(x,"#2a0a0c",0,i,1080,3);
+      txt(x,title,540,162,180,RED,{a:"center",max:1020,line:1});
       txt(x,"血池肉林",32,286,100,RED);box(x,"#6d0b12",460,212,330,53);
-      txt(x,"TEN PULL",820,203,22,"#b3a596",{w:700});txt(x,String(n),820,292,86,BONE);txt(x,"／"+CH.length,930,286,34,RED);
+      txt(x,label,820,203,22,"#b3a596",{w:700});txt(x,String(n),820,292,86,BONE);txt(x,"／"+CH.length,930,286,34,RED);
       x.strokeStyle="#5c0d12";x.lineWidth=2;x.strokeRect(31,301,1019,23);
       for(i=36;i<36+1008*n/CH.length;i+=9)box(x,RED,i,304,4,17);
-      function hatch(l,t){x.save();x.beginPath();x.rect(l+13,t+13,89,284);x.clip();x.strokeStyle="#5e0c14";x.lineWidth=14;for(var k=-90;k<380;k+=34){x.beginPath();x.moveTo(l,t+k+110);x.lineTo(l+115,t+k-5);x.stroke();}x.restore();txt(x,"+",l+58,t+168,48,RED,{a:"center",w:400});}
-      [346,994].forEach(function(t){hatch(31,t);hatch(935,t);});
+    }
+    function face(x,c,im,l,t,w,h){
+      var r=rar(c),k=w/244,p=13*k,fw=w-2*p,fh=h-2*p;
+      box(x,"#190908",l,t,w,h);x.save();x.beginPath();x.rect(l+p,t+p,fw,fh);x.clip();
+      x.fillStyle="#3d0d10";x.beginPath();x.arc(l+w/2,t+h*.4,w*.36,0,7);x.fill();
+      if(im){
+        if(c.art){var m=Math.max(fw/im.width,fh/im.height);x.drawImage(im,l+w/2-im.width*m/2,t+h/2-im.height*m/2,im.width*m,im.height*m);}
+        else{var v=cropOf(c),dw=v.s*fw,dh=dw*im.height/im.width;x.drawImage(im,l+w/2-v.x*dw,t+h/2-v.y*dh,dw,dh);}
+      }
+      var g=x.createLinearGradient(0,t+h-130*k,0,t+h-p);g.addColorStop(0,"rgba(11,7,6,0)");g.addColorStop(1,BG);box(x,g,l,t+h-130*k,w,130*k);x.restore();
+      x.strokeStyle=r==="UR"?"#ff2b38":RED;x.lineWidth=(r==="UR"?6:2)*Math.min(k,1.6);x.strokeRect(l,t,w,h);
+      var nm=c.n.split("——");
+      txt(x,r,l+24*k,t+60*k,42*k,COL[r]);
+      txt(x,nm[0],l+w/2,t+h-48*k,32*k,BONE,{a:"center",max:w-30*k});
+      txt(x,nm[1]||"ACQUIRED",l+w/2,t+h-22*k,14*k,RED,{a:"center",w:700,max:w-30*k});
+    }
+    function foot(x,y){txt(x,"血池肉林",32,y,20,"#c9a45c",{w:700});txt(x,who(),1048,y,19,"#8d8176",{a:"right",w:700,max:700});}
+    function hatch(x,l,t,h){x.save();x.beginPath();x.rect(l+13,t+13,89,h-26);x.clip();x.strokeStyle="#5e0c14";x.lineWidth=14;for(var k=-90;k<h+70;k+=34){x.beginPath();x.moveTo(l,t+k+110);x.lineTo(l+115,t+k-5);x.stroke();}x.restore();txt(x,"+",l+58,t+h/2+14,48,RED,{a:"center",w:400});}
+    function single(x,c,im){
+      head(x,"CARD DRAW","SINGLE PULL",1440);
+      [31,934].forEach(function(l){hatch(x,l,346,1020);});
+      face(x,c,im,200,346,680,1020);
+      foot(x,1412);
+    }
+    function ten(x,list,ims,al){
+      head(x,al?"COLLECTION":"CARD DRAW",al?"ALBUM":"TEN PULL",1520);
+      [346,1106].forEach(function(t){hatch(x,31,t,366);hatch(x,935,t,366);});
       list.forEach(function(c,i){
-        var row=i<3?0:i<7?1:2,l=row===1?32+(i-3)*258:161+(row?i-7:i)*258,t=346+row*324,w=244,h=310,r=rar(c),im=ims[i];
-        box(x,"#190908",l,t,w,h);x.save();x.beginPath();x.rect(l+13,t+13,w-26,h-26);x.clip();
-        x.fillStyle="#3d0d10";x.beginPath();x.arc(l+w/2,t+130,70,0,7);x.fill();
-        if(im){var s=Math.max(w/im.width,h/im.height)*(c.art?1:1.5),dw=im.width*s;x.drawImage(im,l+w/2-dw/2,c.art?t+h/2-im.height*s/2:t+35,dw,im.height*s);}
-        var g=x.createLinearGradient(0,t+180,0,t+h);g.addColorStop(0,"rgba(11,7,6,0)");g.addColorStop(1,BG);box(x,g,l,t+180,w,130);x.restore();
-        x.strokeStyle=r==="UR"?"#ff2b38":RED;x.lineWidth=r==="UR"?6:2;x.strokeRect(l,t,w,h);
-        txt(x,r,l+24,t+60,42,COL[r]);txt(x,c.n,l+w/2,t+262,32,BONE,{a:"center",max:w-30});txt(x,"ACQUIRED",l+w/2,t+288,14,RED,{a:"center",w:700});
+        var row=i<3?0:i<7?1:2;
+        face(x,c,ims[i],row===1?32+(i-3)*258:161+(row?i-7:i)*258,346+row*380,244,366);
       });
-      txt(x,"血池肉林｜"+SITE,32,1330,20,"#c9a45c",{w:700});txt(x,who(),1048,1330,19,"#8d8176",{a:"right",w:700});
+      foot(x,1500);
     }
     var sh=document.createElement("div");sh.id="drSh";sh.setAttribute("role","dialog");sh.setAttribute("aria-label","分享抽卡結果");
-    sh.innerHTML='<img alt="抽卡結果分享圖"><div><button type="button" class="half pri" data-k="dl">下載圖片</button><button type="button" class="half" data-k="link">複製連結</button><button type="button" class="all" data-k="sys">傳圖片到臉書／Discord</button></div><button type="button" class="x" data-k="close" aria-label="關閉">✕</button>';
+    sh.innerHTML='<img alt="抽卡結果分享圖"><div><button type="button" class="all pri" data-k="dl">下載圖片</button><button type="button" class="all" data-k="sys">傳圖片到臉書／Discord</button></div><button type="button" class="x" data-k="close" aria-label="關閉">✕</button>';
     ov.appendChild(sh);
     var blob=null,url="",busy=false;
     function say(m){toast(m);$("drToast").style.zIndex=10001;}
-    function open(isTen){
+    function open(isTen,album){
       if(busy)return;busy=true;
-      var list=isTen?tl.slice().sort(function(a,b){return rank(b)-rank(a);}):[CH.filter(function(c){return c.n===$("drResNm").textContent;})[0]];
+      var list=album?album:isTen?tl.slice().sort(function(a,b){return rank(b)-rank(a);}):[CH.filter(function(c){return c.n===$("drResNm").textContent;})[0]];
       var all=list.map(function(c){return c.n;}).join("")+"血池肉林0123456789／｜";
       Promise.all([Promise.all(list.map(function(c){return load(c,isTen);})),document.fonts?Promise.all([900,700].map(function(w){return document.fonts.load(w+" 40px "+F,all);})).catch(function(){}):0]).then(function(res){
-        var cv=document.createElement("canvas");cv.width=1080;cv.height=isTen?1350:1440;var x=cv.getContext("2d");
-        if(isTen)ten(x,list,res[0]);else single(x,list[0],res[0][0]);
+        var cv=document.createElement("canvas");cv.width=1080;cv.height=isTen?1520:1440;var x=cv.getContext("2d");
+        if(isTen)ten(x,list,res[0],!!album);else single(x,list[0],res[0][0]);
         cv.toBlob(function(b){busy=false;if(!b)return say("圖片產生失敗");blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);sh.querySelector("img").src=url;sh.style.display="flex";},"image/png");
       }).catch(function(e){busy=false;console.warn("[抽卡] 分享圖失敗",e);say("圖片產生失敗");});
     }
     function dl(){var a=document.createElement("a");a.href=url;a.download="血池肉林_抽卡.png";document.body.appendChild(a);a.click();a.remove();}
     sh.addEventListener("click",function(e){
       e.stopPropagation();var b=e.target.closest("button"),k=b?b.dataset.k:e.target===sh?"close":"";if(!k)return;
-      var link="https://"+SITE;
+      
       if(k==="close")sh.style.display="none";
       else if(k==="dl")dl();
-      else if(k==="link"){var no=function(){say("複製失敗，網址："+link);};try{navigator.clipboard.writeText(link).then(function(){say("已複製連結");},no);}catch(_){no();}}
       else{
         /* 用手機的分享面板直接帶圖片檔過去 */
         var f=new File([blob],"card.png",{type:"image/png"}),no=function(){dl();say("此瀏覽器無法直接傳圖，已改為下載");};
         if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(err){if(err.name!=="AbortError")no();});else no();
       }
     });
+    /* ----- 卡冊分享：選 10 張做成一張圖 ----- */
+    (function(){
+      var m=$("drAlbumM"),box0=m.querySelector(".dr-mbox"),grid=$("alGrid"),sel=[],on=false;
+      var css=document.createElement("style"),q="#drawOv #drAlbumM ";
+      css.textContent=q+"#alShare{position:absolute;top:10px;right:54px;z-index:3;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid rgba(230,221,207,.18);border-radius:8px;background:rgba(10,7,6,.35);color:rgba(230,221,207,.6);font:500 11px var(--mono,monospace);letter-spacing:.24em;cursor:pointer}"
+        +q+"#alBarSel{display:none;flex:none;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #ff2222;background:#000;color:#e8ddcf;font:700 14px "+F+"}"
+        +q+"#alBarSel span{flex:1}"+q+"#alBarSel button{height:38px;padding:0 16px;border:1px solid #e8ddcf;background:none;color:#e8ddcf;font:700 14px "+F+";cursor:pointer}"
+        +q+"#alBarSel button.go{border-color:#c4121d;background:#c4121d;color:#fff}"+q+"#alBarSel button.go.wait{opacity:.45}"
+        +q+".dr-mbox.picking #alBarSel{display:flex}"+q+".picking .al-t.off{opacity:.3}"
+        +q+".picking .al-t[data-sel]{outline:3px solid #fff;outline-offset:-3px}"
+        +q+".picking .al-t[data-sel]::after{content:attr(data-sel);position:absolute;right:6px;top:6px;z-index:5;width:24px;height:24px;border-radius:50%;background:#c4121d;color:#fff;font:700 13px/24px monospace;text-align:center}";
+      css.textContent+="#drawOv #drRes .sh-b,#drawOv #drTenOv .sh-b{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid rgba(230,221,207,.18);border-radius:8px;background:rgba(10,7,6,.35);box-shadow:none;color:rgba(230,221,207,.6);font:500 11px var(--mono,monospace);letter-spacing:.24em}";
+      document.head.appendChild(css);
+      var btn=document.createElement("button");btn.type="button";btn.id="alShare";btn.innerHTML=ICON.replace('width="18" height="18"','width="14" height="14"')+"<span>SHARE</span>";btn.setAttribute("aria-label","分享卡冊");m.querySelector(".al-h").appendChild(btn);
+      var bar=document.createElement("div");bar.id="alBarSel";bar.innerHTML='<span></span><button type="button">取消</button><button type="button" class="go">產生圖片</button>';box0.appendChild(bar);
+      var info=bar.firstChild,no=bar.children[1],go=bar.children[2];
+      function need(){return Math.min(10,have());}
+      function mark(){
+        [].forEach.call(grid.querySelectorAll(".al-t[data-n]"),function(t){var i=sel.indexOf(t.dataset.n);if(i>=0)t.setAttribute("data-sel",i+1);else t.removeAttribute("data-sel");});
+        info.textContent="已選 "+sel.length+"／"+need();go.classList.toggle("wait",sel.length!==need());
+      }
+      function set(v){on=v;sel=[];box0.classList.toggle("picking",v);btn.style.display=v?"none":"";mark();}
+      alSelOff=function(){set(false);};
+      btn.addEventListener("click",function(){if(!have())return say("還沒有可以分享的角色");set(true);say("請點選 "+need()+" 個角色");});
+      no.addEventListener("click",function(){set(false);});
+      /* 選取中不觸發長按裁切 */
+      ["pointerdown","touchstart","mousedown"].forEach(function(n){box0.addEventListener(n,function(e){if(on&&e.target.closest("#alGrid"))e.stopPropagation();},true);});
+      box0.addEventListener("click",function(e){
+        if(!on||!e.target.closest("#alGrid"))return;e.stopPropagation();e.preventDefault();
+        var t=e.target.closest(".al-t[data-n]");if(!t)return;
+        if(t.classList.contains("off"))return say("尚未獲得這個角色");
+        var i=sel.indexOf(t.dataset.n);if(i>=0)sel.splice(i,1);else if(sel.length<need())sel.push(t.dataset.n);else return say("最多選 "+need()+" 個");
+        mark();
+      },true);
+      go.addEventListener("click",function(){
+        if(sel.length!==need())return say("還要再選 "+(need()-sel.length)+" 個");
+        open(true,sel.map(function(n){return CH.filter(function(c){return c.n===n;})[0];}));
+      });
+    })();
     [["drRes",false],["drTenOv",true]].forEach(function(p){
-      var b=document.createElement("button");b.type="button";b.className="sh-b";b.setAttribute("aria-label","分享");b.innerHTML=ICON+"<span>分享</span>";
+      var b=document.createElement("button");b.type="button";b.className="sh-b";b.setAttribute("aria-label","分享");b.innerHTML=ICON.replace('width="18" height="18"','width="14" height="14"')+"<span>SHARE</span>";
       b.addEventListener("click",function(e){e.stopPropagation();open(p[1]);});$(p[0]).appendChild(b);
     });
   })();
@@ -7728,9 +7768,9 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     });
     autoApply();
   }
-  var alT=null;
+  var alT=null,alSelOff;
   function alOpen(){var m=$("drAlbumM");clearTimeout(alT);m.classList.remove("out");cropSync();alRender();m.classList.add("on");m.setAttribute("aria-hidden","false");}
-  function alClose(){var m=$("drAlbumM");clearTimeout(alT);m.classList.add("out");alT=setTimeout(function(){m.classList.remove("on","out");},250);m.setAttribute("aria-hidden","true");}
+  function alClose(){if(alSelOff)alSelOff();var m=$("drAlbumM");clearTimeout(alT);m.classList.add("out");alT=setTimeout(function(){m.classList.remove("on","out");},250);m.setAttribute("aria-hidden","true");}
   /* ----- 長按卡片 1.5 秒進入裁切編輯（拖曳移動、縮放立繪） ----- */
   var holdT=null,holdEl=null,hx0=0,hy0=0;
   function holdStop(){if(holdT){clearTimeout(holdT);holdT=null;}if(holdEl){holdEl.classList.remove("hold");holdEl=null;}}
