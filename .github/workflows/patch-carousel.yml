@@ -1,0 +1,37 @@
+name: patch-carousel
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/patch.py <<'PY'
+          import re, subprocess, sys
+          s = open('events.html', encoding='utf-8', newline='').read()
+          old = """h+='<div class="pc"><img alt="" src="'+U(IMG[c.i])+'" data-b="'+B(IMG[c.i])+'"></div>';"""
+          new = """var w=/^npccards\\/.+\\.png$/.test(IMG[c.i]);h+='<div class="pc"><img alt="" src="'+U(w?"web/"+B(IMG[c.i])+".webp":IMG[c.i])+'"'+(w?' data-full="'+IMG[c.i]+'"':'')+' data-b="'+B(IMG[c.i])+'"></div>';"""
+          if new in s:
+              print('已經改過了'); sys.exit(0)
+          if s.count(old) != 1 or 'if(im.dataset.full)' not in s:
+              sys.exit('程式和預期的不一樣，沒有修改任何東西')
+          s = s.replace(old, new)
+          js = [m for m in re.findall(r'<script[^>]*>(.*?)</script>', s, re.S) if new in m]
+          if len(js) != 1:
+              sys.exit('找不到要檢查的程式區塊，沒有修改')
+          open('/tmp/check.js', 'w', encoding='utf-8').write(js[0])
+          subprocess.run(['node', '--check', '/tmp/check.js'], check=True)
+          open('events.html', 'w', encoding='utf-8', newline='').write(s)
+          print('修改完成，語法檢查通過')
+          PY
+          python3 /tmp/patch.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add events.html
+          git diff --cached --quiet || git commit -m "輪播改用 WebP"
+          git pull --rebase
+          git push
