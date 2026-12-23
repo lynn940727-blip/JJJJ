@@ -11813,5 +11813,50 @@ window.sponsorApp={adjustCount,getCount,getSubjects:()=>subjects.slice(),openAva
   ["wheel", "touchstart", "touchmove", "touchend"].forEach(t => ov.addEventListener(t, e => e.stopPropagation(), {passive: true}));
 })();
 </script>
+<script>
+/* 行動後立刻提示「檢索許可 +1」。只負責顯示，實際入帳仍由抽卡介面結算，避免重複發放 */
+(function(){
+  if(typeof firebase==="undefined"||!firebase.database)return;
+  var SINCE=Date.parse("2026-12-23T23:00:00+08:00"),uid=null,offs=[],data,prev,eligible=false,timer;
+  function counts(){
+    var n={},log={};
+    Object.keys(data[3]).forEach(function(k){var e=data[3][k];if(e&&e.k==="evt"&&e.a&&+e.ts>=SINCE)log[e.a]=(log[e.a]||0)+1;});
+    [[0,"medicCount","accidentCount"],[1,"supportCount","tortureCount"],[2]].forEach(function(s){
+      Object.keys(data[s[0]]).forEach(function(k){var r=data[s[0]][k];if(!r||r.owner!==uid||r.id===undefined)return;
+        n[s[0]+"_"+r.id]=s[1]?(+r[s[1]]||0)+(+r[s[2]]||0):(log[r.id]||0);});
+    });
+    return n;
+  }
+  function check(){
+    if(data.indexOf(null)>-1)return;
+    var now=counts(),gain=0;
+    if(prev)Object.keys(now).forEach(function(k){if(k in prev&&now[k]>prev[k])gain+=now[k]-prev[k];});
+    prev=now;if(gain&&eligible)show(gain);
+  }
+  function show(g){
+    var d=document.getElementById("permitPop");
+    if(!d){d=document.createElement("div");d.id="permitPop";d.setAttribute("role","status");
+      d.style.cssText="position:fixed;left:50%;top:42%;z-index:100020;transform:translate(-50%,-50%);min-width:220px;padding:22px 30px;text-align:center;background:rgba(10,7,6,.96);border:1px solid #b0141f;box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 24px rgba(181,2,15,.35);color:#e6ddcf;font-family:'Noto Serif TC',serif;pointer-events:none;transition:opacity .35s ease";
+      document.body.appendChild(d);g0=0;}
+    g0+=g;d.innerHTML='<div style="font-size:12px;letter-spacing:.4em;text-indent:.4em;opacity:.7">獲得檢索許可</div><div style="margin-top:8px;font-size:40px;font-weight:700;line-height:1">+'+g0+'</div>';
+    d.style.opacity="1";clearTimeout(timer);
+    timer=setTimeout(function(){d.style.opacity="0";timer=setTimeout(function(){d.remove();},400);},2200);
+  }
+  var g0=0;
+  setInterval(function(){
+    var id=window.Auth&&Auth.uid&&Auth.uid()||null;if(id===uid)return;
+    offs.forEach(function(f){f();});offs=[];uid=id;data=[null,null,null,null];prev=null;eligible=false;
+    if(!uid)return;
+    if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+    var db=firebase.database();
+    function sub(q,fn){var cb=q.on("value",fn,function(){});offs.push(function(){q.off("value",cb);});}
+    sub(db.ref("draw/"+uid+"/drActN"),function(s){eligible=s.exists();});
+    var p="",t=SINCE,c="-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+    for(var i=0;i<8;i++){p=c.charAt(t%64)+p;t=Math.floor(t/64);}
+    [db.ref("bloodpool_medic_subjects_v2"),db.ref("bloodpool_sponsor_subjects_v1"),db.ref("bloodpool_subjects_v1"),db.ref("bloodpool_log_v1").orderByKey().startAt(p)].forEach(function(q,i){
+      sub(q,function(s){data[i]=s.val()||{};check();});});
+  },1000);
+})();
+</script>
 </body>
 </html>
