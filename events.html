@@ -7768,14 +7768,86 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="商店"><div class="dr-mh"><div><small>SHOP</small><b>商店</b></div><span class="sp-c">金幣 '+coin()+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb">'+G.map(function(g){
         var u=used(g[0],g[3]?wk():dayKey()),none=g[0]==="newH"&&!pool("newH").length,poor=coin()<g[2];
         return '<div class="sp-r"><div><b>'+g[1]+'</b><small>'+(g[3]?"每週 1 次":"每天 1 次")+'　'+g[2]+' 金幣</small>'+(NOTE[g[0]]?'<small>'+NOTE[g[0]]+'</small>':'')+'</div><button type="button" data-a="'+g[0]+'"'+(u||none||poor?' disabled':'')+'>'+(none?"已全收錄":u?"已購買":poor?"金幣不足":"購買")+'</button></div>';
-      }).join("")+'</div><button type="button" class="sp-f" data-a="sell">一鍵賣出重複（每張保留 1 張）</button></div>';
+      }).join("")+'</div><button type="button" class="sp-f" data-a="sell">一鍵賣出重複（每張保留 1 張）</button><div style="display:flex;gap:8px;margin:0 18px 14px"><button type="button" class="sp-f" style="flex:1;margin:0" data-a="send">送小賭給朋友（20）</button><button type="button" class="sp-f" style="flex:1;margin:0" data-a="claim">輸入贈禮碼</button></div></div>';
       m.querySelector(".dr-mb").scrollTop=y;
     }
+    /* ----- 贈禮：drawGifts/{碼}；領取即刪除，24 小時沒領由送禮者領回 ----- */
+    var DAY=86400000;
+    function gref(c){return firebase.database().ref("drawGifts/"+c);}
+    function sent(v){if(v===undefined){try{return JSON.parse(DS.getItem("drSent"))||[];}catch(e){return [];}}DS.setItem("drSent",JSON.stringify(v));}
+    /* 原子性取走贈禮：同一份只有一個人拿得到 */
+    function take(code,ok,done){var got=null;gref(code).transaction(function(v){got=null;if(v===null)return v;if(!ok(v))return;got=v;return null;},function(err,com){done(err,com?got:null);},false);}
+    function send(){
+      if(used("bet",dayKey())){toast("今天的小賭已購買過");return;}
+      if(coin()<20){toast("金幣不足");return;}
+      if(!confirm("花 20 金幣送出小賭？朋友 24 小時內未使用會退回。"))return;
+      var code=gref("").push().key.slice(-8).replace(/[^A-Za-z0-9]/g,"x");
+      gref(code).set({from:Auth.uid(),ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){
+        coin(coin()-20);DS.setItem("drBuy_bet",dayKey());sent(sent().concat(code));draw_();prompt("把贈禮碼傳給朋友：",code);
+      }).catch(function(){toast("送出失敗");});
+    }
+    function claim(){
+      if(+DS.getItem("drBetN")>0){toast("上一個小賭還沒用完");return;}
+      var code=(prompt("輸入贈禮碼：")||"").trim();if(!/^[\w-]{8}$/.test(code))return;
+      if(!confirm(NOTE.bet+"\n現在使用？"))return;
+      take(code,function(v){return v.from!==Auth.uid()&&nowMs()-v.ts<DAY;},function(err,g){
+        if(err||!g){toast("贈禮碼無效、已使用或已過期");return;}
+        var win=Math.random()<.5;DS.setItem("drBetR",win?7:.7);DS.setItem("drBetN",10);alert("接下來 10 抽 SSR 機率："+(win?"7%":"0.7%"));
+      });
+    }
+    function refund(){
+      sent().forEach(function(code){
+        gref(code).once("value").then(function(sn){
+          var v=sn.val(),drop=function(){sent(sent().filter(function(x){return x!==code;}));};
+          if(!v){drop();return;}
+          if(nowMs()-v.ts<DAY)return;
+          take(code,function(){return true;},function(err,g){if(!err&&g){drop();coin(coin()+20);toast("贈禮未使用，退回 20 金幣");draw_();}});
+        }).catch(function(){});
+      });
+    }
+    /* ----- 卡冊：單張分解（保留最後 1 張）與一鍵賣出 ----- */
+    var V={UR:5,SSR:3,SR:2,R:1},grid=$("alGrid");
+    function reAlbum(){var y=grid.scrollTop;$("drAlbum").click();grid.scrollTop=y;}
+    function sellAll(){
+      var o=owned(),sum=0,n=0;CH.forEach(function(c){var d=(o[c.n]||0)-1;if(d>0){sum+=d*V[rar(c)];n+=d;o[c.n]=1;}});
+      if(!n){toast("沒有重複卡");return false;}
+      if(!confirm("賣出 "+n+" 張重複卡，獲得 "+sum+" 金幣？"))return false;
+      DS.setItem("drOwned",JSON.stringify(o));coin(coin()+sum);toast("金幣 +"+sum);return true;
+    }
+    var selling=false;
+    function mark(){
+      var o=owned();[].forEach.call(grid.querySelectorAll(".al-t[data-n]"),function(t){
+        if(!selling||(o[t.dataset.n]||0)<2||t.querySelector(".al-sell"))return;
+        var b=document.createElement("span");b.className="al-sell";b.setAttribute("role","button");b.textContent="分解";
+        b.style.cssText="position:absolute;left:4px;right:4px;bottom:4px;z-index:4;padding:4px 0;text-align:center;border:1px solid #b5020f;background:rgba(10,7,7,.85);color:#fff;font-size:11px";
+        t.style.position="relative";t.appendChild(b);
+      });
+    }
+    new MutationObserver(mark).observe(grid,{childList:true,subtree:true});
+    grid.addEventListener("click",function(e){
+      var b=e.target.closest(".al-sell");if(!b)return;e.stopPropagation();e.preventDefault();if(!need())return;
+      var n=b.closest(".al-t").dataset.n,o=owned(),c=CH.filter(function(x){return x.n===n;})[0];
+      if(!c||(o[n]||0)<2)return;var v=V[rar(c)];
+      if(!confirm("分解 1 張「"+n+"」，獲得 "+v+" 金幣？"))return;
+      o[n]--;DS.setItem("drOwned",JSON.stringify(o));coin(coin()+v);toast("金幣 +"+v);reAlbum();
+    },true);
+    var sb=document.createElement("button");sb.type="button";sb.textContent="一鍵賣出重複";
+    sb.style.cssText="flex:1;padding:10px;border:1px solid rgba(230,221,207,.25);background:none;color:#e6ddcf;font-family:inherit";
+    sb.addEventListener("click",function(){if(need()&&sellAll())reAlbum();});
+    var dz=document.createElement("button");dz.type="button";dz.textContent="分解";dz.style.cssText=sb.style.cssText;
+    dz.addEventListener("click",function(){
+      selling=!selling;dz.textContent=selling?"完成分解":"分解";
+      [].forEach.call(grid.querySelectorAll(".al-sell"),function(x){x.remove();});mark();
+    });
+    var bar=document.createElement("div");bar.style.cssText="flex:none;display:flex;gap:8px;padding:10px 16px";
+    bar.append(dz,sb);grid.after(bar);
     function give(c){var o=owned();o[c.n]=(o[c.n]||0)+1;DS.setItem("drOwned",JSON.stringify(o));announce(c);alert("獲得 "+rar(c)+"｜"+c.n);}
-    op.addEventListener("click",function(){if(!need())return;sgClose();draw_();m.classList.add("on");});
+    op.addEventListener("click",function(){if(!need())return;sgClose();draw_();m.classList.add("on");refund();});
     m.addEventListener("click",function(e){
       if(e.target===m){m.classList.remove("on");return;}var b=e.target.closest("button");if(!b||!need())return;var a=b.dataset.a;
       if(a==="x"){m.classList.remove("on");return;}
+      if(a==="send"){send();return;}
+      if(a==="claim"){claim();return;}
       if(a==="sell"){
         var o=owned(),sum=0,n=0;CH.forEach(function(c){var d=(o[c.n]||0)-1;if(d>0){sum+=d*{UR:5,SSR:3,SR:2,R:1}[rar(c)];n+=d;o[c.n]=1;}});
         if(!n){toast("沒有重複卡");return;}
