@@ -3116,6 +3116,22 @@
 #welcomeRoom #welcomeBackBtn{background:rgba(13,9,8,.1);border-color:#0d0908;color:#0d0908;animation:none}
 #welcomeRoom #welcomeBackBtn .dot{background:#0d0908;box-shadow:none}
 </style>
+<style>
+/* 抽卡揭曉：電腦／橫向平板改左圖右字；直向平板限制尺寸 */
+@media (min-width:900px) and (orientation:landscape){
+#drRes .rs-word,#drRes .rs-ruler{display:none!important}
+#drRes .rs-ring{left:36%!important}
+#drRes .rs-char{left:36%!important;bottom:96px!important;height:calc(100vh - 140px)!important;height:calc(100dvh - 140px)!important}
+#drRes .rs-plate{left:auto!important;right:6vw!important;width:34vw!important;max-width:520px;top:50%;bottom:auto!important;margin-top:-70px;transform:none!important;animation-name:rsFade!important;text-align:center}
+#drRes .rs-plate b{font-size:clamp(26px,2.8vw,44px)!important}
+}
+@media (min-width:700px) and (orientation:portrait){
+#drRes .rs-char{height:min(56vh,100vw)!important;bottom:calc(22vh + env(safe-area-inset-bottom))!important}
+#drRes .rs-plate{bottom:calc(9vh + env(safe-area-inset-bottom))!important}
+#drRes .rs-plate b{font-size:44px!important}
+#drRes .rs-word{top:15%!important;font-size:70px!important}
+}
+</style>
 </head>
 <body>
 
