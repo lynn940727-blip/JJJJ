@@ -7571,7 +7571,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
       x.fillStyle="#3d0d10";x.beginPath();x.arc(l+w/2,t+h*.4,w*.36,0,7);x.fill();
       if(im){
         if(c.art){var m=Math.max(fw/im.width,fh/im.height);x.drawImage(im,l+w/2-im.width*m/2,t+h/2-im.height*m/2,im.width*m,im.height*m);}
-        else{var v=cropOf(c),dw=v.s*fw,dh=dw*im.height/im.width;x.drawImage(im,l+w/2-v.x*dw,t+h/2-v.y*dh,dw,dh);}
+        else{/* 與卡冊一致：手動裁切優先，否則依立繪輪廓自動置中 */var v=CROP[c.n],bb;if(!v){bb=BBOX[c.n]||(BBOX[c.n]=measure(im));v=bb?autoCrop(bb,fh/fw):cropOf(c);}var dw=v.s*fw,dh=dw*im.height/im.width;x.drawImage(im,l+w/2-v.x*dw,t+h/2-v.y*dh,dw,dh);}
       }
       var g=x.createLinearGradient(0,t+h-130*k,0,t+h-p);g.addColorStop(0,"rgba(11,7,6,0)");g.addColorStop(1,BG);box(x,g,l,t+h-130*k,w,130*k);x.restore();
       x.strokeStyle=r==="UR"?"#ff2b38":RED;x.lineWidth=(r==="UR"?6:2)*Math.min(k,1.6);x.strokeRect(l,t,w,h);
@@ -7756,7 +7756,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     css.textContent="#drawOv #drShop .dr-mbox{max-height:88%}#drawOv #drShop .dr-mb{padding:0 18px;line-height:1.6}#drawOv #drShop .sp-c{margin-left:auto;margin-right:16px;align-self:center;font:700 14px var(--serif,serif);color:#e6ddcf}#drawOv #drShop .sp-r{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line,#2b201d)}#drawOv #drShop .sp-r div{flex:1;min-width:0}#drawOv #drShop .sp-r b{display:block;font:700 15px var(--serif,serif);color:#e6ddcf}#drawOv #drShop .sp-r small{display:block;font-size:11px;color:var(--bone-dim,#a89f92)}#drawOv #drShop .sp-r button{flex:none;width:86px;padding:9px 0;border:1px solid var(--c-crit,#b5020f);background:rgba(181,2,15,.18);color:#fff;font-family:inherit;font-weight:600;font-size:12px}#drawOv #drShop .sp-r button:disabled{border-color:var(--line,#2b201d);background:none;color:#776d63}#drawOv #drShop .sp-f{margin:14px 18px;padding:11px;border:1px solid var(--line,#2b201d);background:none;color:#e6ddcf;font-family:inherit;font-weight:600;font-size:12px;letter-spacing:.12em}";
     document.head.appendChild(css);
     var op=$("wfShop");
-    function coin(v){if(v===undefined)return +DS.getItem("drCoin")||0;DS.setItem("drCoin",v);}
+    function coin(v){if(v===undefined)return isAd()?Infinity:+DS.getItem("drCoin")||0;if(!isAd())DS.setItem("drCoin",v);}
     function wk(){return Math.floor((dayKey()+3)/7);}
     function used(k,t){return !isAd()&&DS.getItem("drBuy_"+k)===String(t);}
     function pool(k){var o=owned();return CH.filter(function(c){return k==="pickS"?rar(c)==="SSR":c.art&&rar(c)!=="UR"&&(k!=="newH"||!o[c.n]);});}
@@ -7765,7 +7765,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     function btn(a,t,off){return '<button type="button" data-a="'+a+'"'+(off?' disabled style="opacity:.35;':' style="')+'padding:8px 14px;border:1px solid #e6ddcf66;background:none;color:inherit;font:inherit">'+t+'</button>';}
     function draw_(){
       var old=m.querySelector(".dr-mb"),y=old?old.scrollTop:0;
-      m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="商店"><div class="dr-mh"><div><small>SHOP</small><b>商店</b></div><span class="sp-c">金幣 '+coin()+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb">'+G.map(function(g){
+      m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="商店"><div class="dr-mh"><div><small>SHOP</small><b>商店</b></div><span class="sp-c">金幣 '+(isAd()?"∞":coin())+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb">'+G.map(function(g){
         var u=used(g[0],g[3]?wk():dayKey()),none=g[0]==="newH"&&!pool("newH").length,poor=coin()<g[2];
         return '<div class="sp-r"><div><b>'+g[1]+'</b><small>'+(g[3]?"每週 1 次":"每天 1 次")+'　'+g[2]+' 金幣</small>'+(NOTE[g[0]]?'<small>'+NOTE[g[0]]+'</small>':'')+'</div><button type="button" data-a="'+g[0]+'"'+(u||none||poor?' disabled':'')+'>'+(none?"已全收錄":u?"已購買":poor?"金幣不足":"購買")+'</button></div>';
       }).join("")+'</div><button type="button" class="sp-f" data-a="sell">一鍵賣出重複（每張保留 1 張）</button><button type="button" class="sp-f" style="margin-top:0" data-a="pick">選擇賣出</button><div style="display:flex;gap:8px;margin:0 18px 14px"><button type="button" class="sp-f" style="flex:1;margin:0" data-a="send">送黑白符給朋友（20）</button><button type="button" class="sp-f" style="flex:1;margin:0" data-a="claim">輸入贈禮碼</button></div></div>';
@@ -7811,7 +7811,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     function total(){var t=0,n=0;dups().forEach(function(c){var q=pk[c.n]||0;t+=q*V[rar(c)];n+=q;});return {t:t,n:n};}
     function pickView(){
       var old=m.querySelector(".dr-mb"),y=old&&old.dataset.pick?old.scrollTop:0,o=owned(),T=total(),list=dups();
-      m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="選擇賣出"><div class="dr-mh"><div><small>SELL</small><b>選擇賣出</b></div><span class="sp-c">金幣 '+coin()+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb" data-pick="1">'+(list.length?list.map(function(c){
+      m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="選擇賣出"><div class="dr-mh"><div><small>SELL</small><b>選擇賣出</b></div><span class="sp-c">金幣 '+(isAd()?"∞":coin())+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb" data-pick="1">'+(list.length?list.map(function(c){
         var i=CH.indexOf(c),q=pk[c.n]||0,max=o[c.n]-1,st=' style="width:32px;padding:6px 0"';
         return '<div class="sp-r"><div><b>'+c.n+'</b><small>'+rar(c)+'　可賣 '+max+'　每張 '+V[rar(c)]+' 金幣</small></div><button type="button" data-a="dec" data-i="'+i+'"'+st+(q?'':' disabled')+'>－</button><span>'+q+'</span><button type="button" data-a="inc" data-i="'+i+'"'+st+(q<max?'':' disabled')+'>＋</button></div>';
       }).join(""):'<p>沒有重複卡</p>')+'</div><button type="button" class="sp-f" data-a="ok">賣出 '+T.n+' 張（+'+T.t+' 金幣）</button><button type="button" class="sp-f" style="margin-top:0" data-a="back">返回商店</button></div>';
