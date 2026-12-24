@@ -7517,8 +7517,8 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   
   function toast(m){var e=$("drToast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on");},1600);}
   function step(d){dir=d;grp=(grp+d+gn())%gn();lastAct=Date.now();show(cur,1);}
-  $("drPrev").addEventListener("click",function(){if(matchMedia("(min-width:900px) and (orientation:landscape)").matches){show(cur+(-1));}else{step(-1);}});
-  $("drNext").addEventListener("click",function(){if(matchMedia("(min-width:900px) and (orientation:landscape)").matches){show(cur+(1));}else{step(1);}});
+  $("drPrev").addEventListener("click",function(){if(matchMedia("(min-width:560px) and (orientation:landscape)").matches){show(cur+(-1));}else{step(-1);}});
+  $("drNext").addEventListener("click",function(){if(matchMedia("(min-width:560px) and (orientation:landscape)").matches){show(cur+(1));}else{step(1);}});
   $("drTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)show(+b.dataset.i);});
   function mOpen(){var m=$("drModal");m.classList.add("on");m.setAttribute("aria-hidden","false");}
   function mClose(){var m=$("drModal");m.classList.remove("on");m.setAttribute("aria-hidden","true");}
@@ -10636,10 +10636,10 @@ new MutationObserver(split).observe(e,{childList:true});split();})();
 </style>
 <style>
 /* 抽卡首頁（電腦／橫向平板）：立繪滿版、資訊分區 */
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 #drawOv .dr-in{position:relative!important;width:100%!important;max-width:none!important;margin:0!important;padding:0 0 48px!important;transform:none!important}
 #drawOv .dr-in>.dr-top,#drawOv .dr-in>h2,#drawOv .dr-in>.dr-sub,#drawOv .dr-in>.dr-tabs,#drawOv .dr-in>.dr-banner,#drawOv .dr-in>.dr-info,#drawOv .dr-in>.dr-act{position:absolute!important;margin:0!important;padding:0;transform:none}
-#drawOv .dr-in>.dr-banner{inset:0 0 auto 0;height:100vh;border:0;z-index:1}
+#drawOv .dr-in>.dr-banner{inset:0 0 auto 0;height:100dvh;border:0;z-index:1}
 #drawOv .dr-banner .dr-stage{position:absolute;inset:0;width:100%;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border:0}
 #drawOv .dr-banner .dr-row{position:absolute!important;left:26%!important;right:2%!important;top:5vh!important;bottom:17vh!important;width:auto!important;height:auto!important;display:flex!important;align-items:flex-end;justify-content:center;gap:1vw}
 #drawOv .dr-row .pc{position:relative!important;inset:auto!important;flex:1 1 0!important;width:auto!important;height:90%!important;margin:0!important;transform:none!important}
@@ -10661,9 +10661,9 @@ new MutationObserver(split).observe(e,{childList:true});split();})();
 #drawOv .dr-in>h2{left:48px;top:64px;z-index:5;font-size:48px!important;text-indent:0}
 #drawOv .dr-in>.dr-sub{left:52px;top:132px;z-index:5;text-indent:0}
 #drawOv .dr-in>.dr-tabs{left:48px;top:172px;width:320px;z-index:5}
-#drawOv .dr-in>.dr-info{left:48px;top:calc(100vh - 148px);width:360px;z-index:5;display:flex;flex-direction:column;gap:0}
+#drawOv .dr-in>.dr-info{left:48px;top:calc(100dvh - 148px);width:360px;z-index:5;display:flex;flex-direction:column;gap:0}
 #drawOv .dr-info .dr-tools{margin:0!important}
-#drawOv .dr-in>.dr-act{right:48px;left:auto;top:calc(100vh - 100px);bottom:auto;width:460px;z-index:6;background:none}
+#drawOv .dr-in>.dr-act{right:48px;left:auto;top:calc(100dvh - 100px);bottom:auto;width:460px;z-index:6;background:none}
 #drawOv .dr-act .dr-btns{gap:12px}
 #drawOv .dr-act .dr-btns button{height:64px!important}
 #drawOv .dr-act .dr-btns button span{font-size:21px!important;letter-spacing:.14em}
@@ -10672,12 +10672,12 @@ new MutationObserver(split).observe(e,{childList:true});split();})();
 #drawOv .dr-in>.dr-pn:nth-of-type(n){max-width:720px;margin-left:auto!important;margin-right:auto!important}
 #drawOv .dr-in>.dr-act~.dr-pn{margin-top:24px}
 #drawOv .dr-in>.dr-act+.dr-pn{margin-top:0;padding-top:0}
-#drawOv .dr-in::before{content:"";display:block;height:calc(100vh + 24px)}
+#drawOv .dr-in::before{content:"";display:block;height:calc(100dvh + 24px)}
 }
 </style>
 <style>
 /* 抽卡首頁版面修正：左欄集中資訊、立繪不遮擋、底線對齊 */
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 #drawOv .dr-banner .dr-row{left:max(31%,420px)!important;right:64px!important;top:9vh!important;bottom:6vh!important;gap:0}
 #drawOv .dr-row .pc{height:86%!important}
 #drawOv .dr-row .pc:nth-child(2){flex-grow:1.7!important;height:100%!important}
@@ -10689,14 +10689,14 @@ new MutationObserver(split).observe(e,{childList:true});split();})();
 #drawOv .dr-banner .dr-arr.r{right:16px!important}
 #drawOv .dr-banner .dr-dots{left:max(31%,420px)!important;right:64px!important;bottom:14px!important;translate:none}
 #drawOv .dr-in>.dr-top{left:100px}
-#drawOv .dr-in>.dr-info{top:calc(100vh - 88px)}
+#drawOv .dr-in>.dr-info{top:calc(100dvh - 88px)}
 #drawOv .dr-info .dr-tools button{height:64px!important;min-height:0!important}
 #drawOv .dr-in>.dr-info{display:grid;grid-template-columns:2fr 1fr}
-#drawOv .dr-in>.dr-act{top:calc(100vh - 88px);width:clamp(400px,34vw,460px)}
+#drawOv .dr-in>.dr-act{top:calc(100dvh - 88px);width:clamp(400px,34vw,460px)}
 }
 </style>
 <style>
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 #drawOv .dr-banner .dr-row{top:4vh!important;bottom:108px!important}
 #drawOv .dr-row .pc:nth-child(2){flex-grow:2.2!important;z-index:2}
 @media (max-width:1200px){#drawOv .dr-row .pc:nth-child(2) img{scale:1.2;transform-origin:50% 100%}}
@@ -10709,7 +10709,7 @@ new MutationObserver(split).observe(e,{childList:true});split();})();
 </style>
 <style>
 /* 僅電腦／橫向平板：半身置中、大名字、標題置中、箭頭切換卡池 */
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 #drawOv .dr-in>h2,#drawOv .dr-in>.dr-sub,#drawOv .dr-in>.dr-tabs{display:none!important}
 #drawOv .dr-banner .dr-wm{display:none!important}
 #drawOv .dr-banner .dr-row{left:6vw!important;right:6vw!important;top:6vh!important;bottom:0!important;align-items:flex-start;overflow:hidden;gap:0}
@@ -10732,7 +10732,7 @@ new MutationObserver(split).observe(e,{childList:true});split();})();
 #drawOv .dr-banner .dr-dots span{display:none!important}
 #drawOv #drAlbum small{display:none!important}
 }
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 body:has(#drawOv.on) #menuToggle{scale:1.7;transform-origin:left center}
 #drawOv .dr-in>.dr-top{left:120px!important;top:30px!important;font-size:18px!important;align-items:center}
 #drawOv .dr-top span::before{font-size:12px}
@@ -10740,7 +10740,7 @@ body:has(#drawOv.on) #menuToggle{scale:1.7;transform-origin:left center}
 #drawOv .dr-top .dr-cur b{font-size:30px}
 #drawOv .dr-top .dr-cur svg{width:28px;height:28px}
 }
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 /* 高低重疊、中間退後、名字錯開、標題壓中央 */
 #drawOv .dr-row:not(.solo) .pc:nth-child(1){margin:5vh -4vw 0 0!important;z-index:3}
 #drawOv .dr-row:not(.solo) .pc:nth-child(2){z-index:1}
@@ -10757,7 +10757,7 @@ body:has(#drawOv.on) #menuToggle{scale:1.7;transform-origin:left center}
 #drawOv .dr-banner .dr-head small{font-size:15px;color:#e6ddcf}
 #drawOv .dr-banner .dr-arr{scale:1.6}
 }
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 /* 全用襯線體、角色縮小、UR 放大 */
 #drawOv .dr-banner .dr-names b,#drawOv .dr-banner .dr-names em,#drawOv .dr-banner .dr-head,#drawOv .dr-banner .dr-head b,#drawOv .dr-banner .dr-head small,#drawOv .dr-top,#drawOv .dr-top .dr-cur,#drawOv .dr-top .dr-cur b{font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",PMingLiU,serif!important}
 #drawOv .dr-banner .dr-row{top:12vh!important}
@@ -10767,7 +10767,7 @@ body:has(#drawOv.on) #menuToggle{scale:1.7;transform-origin:left center}
 #drawOv .dr-row.solo .pc img{height:130%!important}
 #drawOv .dr-banner .dr-names em{font-size:30px!important;font-weight:900;letter-spacing:.1em;line-height:1.2}
 }
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 /* 角色明顯縮小、UR 再放大 */
 #drawOv .dr-row:not(.solo) .pc:nth-child(1) img{height:102%!important}
 #drawOv .dr-row:not(.solo) .pc:nth-child(2) img{height:94%!important}
@@ -10775,30 +10775,72 @@ body:has(#drawOv.on) #menuToggle{scale:1.7;transform-origin:left center}
 #drawOv .dr-row.solo .pc img{height:105%!important}
 #drawOv .dr-banner .dr-names em{font-size:46px!important}
 }
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 /* 許可縮小、標題縮小、左下放大到跟抽卡按鈕同尺寸 */
 #drawOv .dr-top .dr-cur{font-size:16px!important;padding:9px 14px;gap:7px}
 #drawOv .dr-top .dr-cur b{font-size:21px}
 #drawOv .dr-top .dr-cur svg{width:20px;height:20px}
 #drawOv .dr-banner .dr-head b{font-size:clamp(46px,5.4vw,76px)!important}
-#drawOv .dr-in>.dr-info{top:calc(100vh - 76px)!important;width:clamp(400px,34vw,460px)!important}
+#drawOv .dr-in>.dr-info{top:calc(100dvh - 76px)!important;width:clamp(400px,34vw,460px)!important}
 #drawOv .dr-info .dr-tools button{height:64px!important;flex-direction:row!important;align-items:center;justify-content:center;gap:8px;padding:0 6px!important;font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif!important;font-size:19px!important;white-space:nowrap;background:rgba(10,7,6,.72)}
 #drawOv .dr-info .dr-tools button svg{width:26px!important;height:26px!important;margin:0!important;flex:none}
 }
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 #drawOv .dr-in>.dr-info{width:460px!important;min-width:460px!important;max-width:none!important;gap:0!important}
 #drawOv .dr-in>.dr-info>.dr-tools{display:flex!important;flex:2 1 0!important;width:auto!important;max-width:none!important}
 #drawOv .dr-in>.dr-info>.dr-tools.sg-row{flex:1 1 0!important}
 #drawOv .dr-info .dr-tools button{flex:1 1 0!important;min-width:0!important}
 }
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 #drawOv .dr-in>.dr-info>.dr-tools>button#drMore,#drawOv .dr-in>.dr-info>.dr-tools>button#drSign{width:50%!important;max-width:none!important;flex:1 0 50%!important;margin:0!important}
 #drawOv .dr-in>.dr-info>.dr-tools>button#drAlbum{width:100%!important;max-width:none!important;flex:1 0 100%!important;margin:0!important}
 }
-@media (min-width:900px) and (orientation:landscape){
+@media (min-width:560px) and (orientation:landscape){
 /* 定向檢索：選角色橫條移到上方中間，標題維持置中 */
 #drawOv .dr-banner .dr-bnd{left:calc(50% - 180px)!important;right:auto!important;top:30px!important;bottom:auto!important;width:360px!important;z-index:9!important}
 #drawOv .dr-banner .dr-uptag{position:absolute!important;right:calc(50% - 300px);bottom:20px;margin:0!important}
+}
+@media (min-width:560px) and (orientation:landscape){
+/* 拿掉機率提升標籤；選角橫條放左下（仿特選定向尋訪） */
+#drawOv .dr-banner .dr-uptag{display:none!important}
+#drawOv .dr-banner .dr-bnd{left:48px!important;right:auto!important;top:auto!important;bottom:96px!important;width:400px!important;min-height:56px;box-sizing:border-box;align-items:center;font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif!important;font-size:19px!important}
+}
+@media (min-width:560px) and (orientation:landscape){
+/* 依螢幕寬高等比縮放（基準 1280×800） */
+#drawOv{--u:min(.078125vw,max(.125dvh,.6px))}
+#drawOv .dr-banner .dr-row{top:12dvh!important}
+#drawOv .dr-banner .dr-names{bottom:calc(var(--u)*250)!important}
+#drawOv .dr-banner .dr-names b{font-size:calc(var(--u)*38)!important}
+#drawOv .dr-banner .dr-names em{font-size:calc(var(--u)*46)!important;margin:0;min-height:0}
+#drawOv .dr-banner .dr-names:not(.solo)>div:nth-child(1){translate:2vw calc(var(--u)*30)}
+#drawOv .dr-banner .dr-names:not(.solo)>div:nth-child(2){translate:0 calc(var(--u)*-70)}
+#drawOv .dr-banner .dr-names:not(.solo)>div:nth-child(3){translate:-2vw calc(var(--u)*-10)}
+#drawOv .dr-banner .dr-head{bottom:calc(var(--u)*132)!important}
+#drawOv .dr-banner .dr-head b{font-size:calc(var(--u)*76)!important}
+#drawOv .dr-banner .dr-head small{font-size:calc(var(--u)*15)}
+#drawOv .dr-banner .dr-dots{bottom:calc(var(--u)*104)!important}
+#drawOv .dr-in>.dr-top{left:calc(var(--u)*120)!important;right:calc(var(--u)*48)!important;top:calc(var(--u)*30)!important;font-size:calc(var(--u)*18)!important}
+#drawOv .dr-top .dr-cur{font-size:calc(var(--u)*16)!important;padding:calc(var(--u)*9) calc(var(--u)*14)}
+#drawOv .dr-top .dr-cur b{font-size:calc(var(--u)*21)}
+#drawOv .dr-top .dr-cur svg{width:calc(var(--u)*20);height:calc(var(--u)*20)}
+#drawOv .dr-in>.dr-info{left:calc(var(--u)*48)!important;top:calc(100dvh - var(--u)*76)!important;width:calc(var(--u)*612)!important;min-width:0!important}
+#drawOv .dr-in>.dr-info>.dr-tools,#drawOv .dr-in>.dr-info>.dr-tools.sg-row{flex:1 1 0!important;min-width:0}
+#drawOv .dr-info .dr-tools button{height:calc(var(--u)*64)!important;font-size:calc(var(--u)*19)!important}
+#drawOv .dr-info .dr-tools button svg{width:calc(var(--u)*26)!important;height:calc(var(--u)*26)!important}
+#drawOv .dr-in>.dr-act{right:calc(var(--u)*48)!important;top:calc(100dvh - var(--u)*76 - 12px)!important;width:calc(var(--u)*460)!important;padding:0!important}
+#drawOv .dr-act .dr-btns button{height:calc(var(--u)*64)!important}
+#drawOv .dr-act .dr-btns button span{font-size:calc(var(--u)*21)!important}
+#drawOv .dr-act .dr-btns .cu .ic{width:calc(var(--u)*28);height:calc(var(--u)*28)}
+#drawOv .dr-act .dr-btns .cu b{font-size:calc(var(--u)*14)}
+#drawOv .dr-banner .dr-bnd{left:calc(var(--u)*48)!important;bottom:calc(var(--u)*96)!important;width:calc(var(--u)*400)!important;min-height:calc(var(--u)*56);font-size:calc(var(--u)*19)!important}
+}
+@media (min-width:560px) and (orientation:landscape) and (max-height:600px){
+body:has(#drawOv.on) #menuToggle{scale:1}
+#drawOv .dr-banner .dr-arr{scale:1}
+}
+@media (min-width:560px) and (orientation:landscape){
+/* 播報／排行拓寬 */
+#drawOv .dr-in>.dr-pn:nth-of-type(n){max-width:none!important;width:auto!important;margin-left:48px!important;margin-right:48px!important;align-self:stretch;box-sizing:border-box}
 }
 </style>
 
