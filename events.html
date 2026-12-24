@@ -3119,11 +3119,52 @@
 <style>
 /* 抽卡揭曉：電腦／橫向平板改左圖右字；直向平板限制尺寸 */
 @media (min-width:900px) and (orientation:landscape){
-#drRes .rs-word,#drRes .rs-ruler{display:none!important}
-#drRes .rs-ring{left:36%!important}
-#drRes .rs-char{left:36%!important;bottom:96px!important;height:calc(100vh - 140px)!important;height:calc(100dvh - 140px)!important}
-#drRes .rs-plate{left:auto!important;right:6vw!important;width:34vw!important;max-width:520px;top:50%;bottom:auto!important;margin-top:-70px;transform:none!important;animation-name:rsFade!important;text-align:center}
-#drRes .rs-plate b{font-size:clamp(26px,2.8vw,44px)!important}
+/* 橫式：左立繪、右欄靠左；上下留白各 13vh */
+#drRes .rs-rv::after{display:none!important}
+#drRes .rs-char{left:31%!important;bottom:13vh!important;height:74vh!important}
+#drRes.art .rs-char img{width:auto!important;height:100%!important;max-width:46vw!important;object-fit:contain;margin:0 auto!important;-webkit-mask-image:none!important;mask-image:none!important}
+#drRes .rs-ring,#drRes .rs-disc{left:31%!important}
+#drRes .rs-ring{top:50%!important;width:min(82vh,52vw)!important}
+#drRes .rs-ruler{left:28px!important}
+#drRes .rs-rar,#drRes .rs-word,#drRes .rs-plate,#drRes .rs-btns{left:60vw!important;right:auto!important;width:34vw!important;text-align:left!important;text-indent:0!important;margin:0!important;padding:0!important;transform:none!important}
+#drRes .rs-rar{top:13vh!important;bottom:auto!important;border:0!important}
+#drRes .rs-rar::before,#drRes .rs-rar::after,#drRes .rs-rar b::after,#drRes .rs-rar i{display:none!important}
+#drRes .rs-rar small{display:block;text-align:left;font-size:4.6vh!important;letter-spacing:.34em!important;line-height:1.4}
+#drRes .rs-rar b{display:block;font-size:14vh!important;line-height:1.1;letter-spacing:.02em!important;margin:0!important;padding:0!important}
+#drRes .rs-word,#drRes.art .rs-word{display:block!important;top:39vh!important;font-size:2.2vh!important;letter-spacing:.6em!important;white-space:nowrap}
+#drRes .rs-plate{top:51vh!important;bottom:auto!important;animation-name:rsFade!important}
+#drRes .rs-plate small,#drRes .rs-plate b,#drRes .rs-plate u,#drRes .rs-plate em{display:block;text-align:left;margin-left:0;padding-left:0;text-indent:0}
+#drRes .rs-plate b{font-family:var(--serif,serif),"Noto Serif CJK TC",serif!important;font-size:7vh!important;font-weight:900!important;letter-spacing:.08em!important;line-height:1.3}
+#drRes .rs-plate b .n2{display:block;font-size:.5em;letter-spacing:.3em;margin-top:.4em}
+#drRes .rs-plate b .sep{display:none}
+#drRes .rs-btns{bottom:13vh!important;width:min(400px,34vw)!important;animation-name:rsFade!important;gap:12px}
+#drRes .rs-btns button{height:56px!important}
+#drRes .rs-btns button span{font-size:17px!important}
+/* 右上編號放大；右欄重新分配上下間距 */
+#drRes .rs-code{top:5vh!important;bottom:auto!important;right:6vw!important;left:auto!important;text-align:right!important;font-size:3.1vh!important;line-height:1.7!important;letter-spacing:.24em!important;margin-right:-.24em!important;color:rgba(201,164,92,.85)!important}
+#drRes .rs-rar{top:22vh!important}
+#drRes .rs-rar small{font-size:1.8vh!important;letter-spacing:.6em!important}
+#drRes .rs-rar b{font-size:16vh!important;line-height:1!important;margin-left:-.04em!important}
+#drRes .rs-word,#drRes.art .rs-word{top:42vh!important;font-size:2.4vh!important;color:#d9b76c!important;-webkit-text-fill-color:#d9b76c!important;background:none!important}
+#drRes .rs-plate{top:50vh!important}
+#drRes .rs-plate small{font-size:1.8vh!important;letter-spacing:.6em!important;margin-bottom:.6em}
+#drRes .rs-plate b{margin:0!important;padding:0!important}
+/* LEGENDARY 貼在 SSR 上方；名字放大 */
+#drRes .rs-rar small{display:none!important}
+#drRes .rs-word,#drRes.art .rs-word{top:23vh!important;font-size:1.9vh!important}
+#drRes .rs-rar{top:26.5vh!important}
+#drRes .rs-rar b{font-size:13vh!important}
+#drRes .rs-plate{top:45vh!important}
+#drRes .rs-plate b{font-size:9.6vh!important}
+#drRes .rs-plate b .n2{font-size:.42em}
+/* 拿掉 LEGENDARY；身分標籤改金色、放在 SSR 上方 */
+#drRes .rs-word,#drRes.art .rs-word{display:none!important}
+#drRes .rs-plate{top:44vh!important;overflow:visible!important}
+#drRes .rs-plate small{position:absolute!important;left:0!important;top:-21.5vh!important;margin:0!important;font-family:var(--serif,serif),"Noto Serif CJK TC",serif!important;font-size:2.4vh!important;font-weight:700!important;letter-spacing:.6em!important;color:#d9b76c!important;-webkit-text-fill-color:#d9b76c!important;white-space:nowrap}
+#drRes .rs-plate b{font-size:8vh!important}
+#drRes .rs-plate b .n2{font-size:.48em}
+#drRes #drResLine{font-family:var(--serif,serif),"Noto Serif CJK TC",serif!important;font-size:2.4vh!important;letter-spacing:.14em!important;margin:2vh 0 0!important;padding:2vh 0 0!important;text-align:left!important}
+#drRes .rs-plate b{text-indent:0!important}
 }
 @media (min-width:700px) and (orientation:portrait){
 #drRes .rs-char{height:min(56vh,100vw)!important;bottom:calc(22vh + env(safe-area-inset-bottom))!important}
@@ -7507,7 +7548,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     if(tl&&ti===0)(function pre(list,k){if(k>=list.length)return;var im=new Image();im.onload=im.onerror=function(){pre(list,k+1);};im.src=U(IMG[list[k].i]);})(tl,0);
     $("drResNm").textContent=c.n;
     var ln=$("drResLine");if(!ln){ln=document.createElement("em");ln.id="drResLine";$("drResNm").parentNode.appendChild(ln);}
-    ln.textContent=UR_LINE[c.n]||"";ln.style.display=UR_LINE[c.n]?"block":"none";$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];if(c.art)$("drRes").querySelector(".rs-plate small").textContent="隱藏";
+    ln.textContent=UR_LINE[c.n]||"";ln.style.display=UR_LINE[c.n]?"block":"none";$("drRes").querySelector(".rs-plate small").textContent={R:"實驗體",SR:"醫療清潔部隊",SSR:"資助者",UR:"NPC"}[rar];if(c.art)$("drRes").querySelector(".rs-plate small").textContent="隱藏卡";
     var wd="LABORATORY",we=$("drResWd");we.textContent=wd;we.style.fontSize="min("+Math.min(10.6,94/(wd.length*.95)).toFixed(2)+"vw,76px)";
     shards();
     r.classList.add("on","pen");r.setAttribute("aria-hidden","false");
@@ -10555,5 +10596,27 @@ body:has(#drTenOv.on) #menuToggle{visibility:hidden}
 #drRes .rs-btns #drResAgain .cu .ic .rg{stroke:#ffb3b8}
 #drRes .rs-btns #drResOk{background:var(--bone,#e6ddcf);color:#140d0b}
 </style>
+<style>
+/* 十抽（電腦／橫向平板）：標題靠左上、編號靠右上、按鈕分到左右 */
+@media (min-width:900px) and (orientation:landscape){
+#drTenOv.all .tn-all{transform:none!important;animation:none!important}
+#drTenOv.all .tn-hd{position:fixed!important;left:36px!important;right:36px!important;top:28px!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important;display:flex!important;justify-content:space-between!important;align-items:flex-start!important;z-index:30}
+#drTenOv.all .tn-hd b{font-size:7.4vh!important;line-height:1}
+#drTenOv.all .tn-hd p{margin:0!important;text-align:right!important;font-size:2.4vh!important;line-height:1.8!important}
+#drTenOv.all .tn-btns{position:fixed!important;left:5vw!important;right:5vw!important;bottom:4vh!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important;display:flex!important;justify-content:space-between!important;z-index:30}
+#drTenOv.all .tn-btns button{flex:none!important;width:min(340px,26vw)!important;height:68px!important}
+#drTenOv.all .tn-btns button span{font-size:21px!important}
+#drTenOv.all .tn-stage{scale:1.25;translate:0 19vh}
+#drTenOv.all>.sh-b{left:50%!important;right:auto!important;translate:-50% 0}
+#drTenOv.all .tn-btns button,#drTenOv.all .tn-btns button span{font-size:21px!important}
+}
+</style>
+<script>
+/* 角色名「名字——稱號」拆成兩段，橫式版分行顯示 */
+(function(){var e=document.getElementById("drResNm");if(!e)return;
+function split(){if(e.querySelector(".n2"))return;var a=e.textContent.split("——");if(a.length<2)return;
+e.textContent="";[["n1",a[0]],["sep","——"],["n2",a.slice(1).join("——")]].forEach(function(x){var t=document.createElement("span");t.className=x[0];t.textContent=x[1];e.appendChild(t);});}
+new MutationObserver(split).observe(e,{childList:true});split();})();
+</script>
 </body>
 </html>
