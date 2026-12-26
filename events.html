@@ -6905,10 +6905,11 @@ body.ar-open .menu-panel{z-index:100015}
     <div class="dr-names" id="drNames"></div>
   </div>
   <div class="dr-info">
-    <div class="dr-tools"><button type="button" id="drMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.4"/></svg>卡池詳情<small>DETAIL</small></button><button type="button" id="drSign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>福利<small>BENEFITS</small><i class="sg-dot" id="sgDot"></i></button></div>
+    <div class="dr-tools"><button type="button" id="drMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.4"/></svg>詳情<small>DETAIL</small></button><button type="button" id="drLog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>紀錄</button><button type="button" id="drSign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>福利<small>BENEFITS</small><i class="sg-dot" id="sgDot"></i></button></div>
     <div class="dr-tools sg-row"><button type="button" id="drAlbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 8.5h5"/></svg>卡冊<small>ALBUM</small></button></div>
   </div>
-  <div id="drSignM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="福利"><div class="dr-mh"><div><small>BENEFITS</small><b>福利</b></div><button type="button" id="sgClose" aria-label="關閉">✕</button></div><div id="wfTabs" style="display:flex;border-bottom:1px solid rgba(230,221,207,.15)"><button type="button" aria-current="true" style="flex:1;padding:12px;border:0;border-bottom:2px solid #b00d18;background:none;color:#e6ddcf;font:inherit">累計簽到</button><button type="button" id="wfShop" style="flex:1;padding:12px;border:0;background:none;color:#a89c8e;font:inherit">商店</button></div><div class="dr-mb sg-b" id="sgBody"></div></div></div>
+  <div id="drLogM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="查詢記錄"><div class="dr-mh"><div><small>HISTORY</small><b>查詢記錄</b></div><button type="button" id="lgClose" aria-label="關閉">✕</button></div><div id="lgBody"></div><div class="lg-nav"><button type="button" id="lgPrev" aria-label="較新的 10 抽">‹</button><span id="lgPage"></span><button type="button" id="lgNext" aria-label="較舊的 10 抽">›</button></div></div></div>
+<div id="drSignM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="福利"><div class="dr-mh"><div><small>BENEFITS</small><b>福利</b></div><button type="button" id="sgClose" aria-label="關閉">✕</button></div><div id="wfTabs" style="display:flex;border-bottom:1px solid rgba(230,221,207,.15)"><button type="button" aria-current="true" style="flex:1;padding:12px;border:0;border-bottom:2px solid #b00d18;background:none;color:#e6ddcf;font:inherit">累計簽到</button><button type="button" id="wfShop" style="flex:1;padding:12px;border:0;background:none;color:#a89c8e;font:inherit">商店</button></div><div class="dr-mb sg-b" id="sgBody"></div></div></div>
 
   <div id="drModal" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡池詳情"><div class="dr-mh"><div><small id="drMEn"></small><b class="dt-title">DETAILS</b></div><button type="button" id="drMClose" aria-label="關閉">✕</button></div><div class="dr-mb" id="drDet"></div></div></div>
   <div id="drAlbumM" class="dr-modal" aria-hidden="true"><div class="dr-mbox" role="dialog" aria-label="卡冊"><div class="al-h"><span class="al-en">COLLECTION</span><div class="al-sub"><span class="al-zh">卡冊</span><i class="al-bk"></i><span class="al-cnt" id="alCnt"></span></div><button type="button" id="alClose" aria-label="關閉">✕</button></div><div class="al-bar"><div class="al-trk"><i id="alBar"></i></div><span class="al-pct" id="alPct">0%</span></div><div class="al-mb" id="alGrid"></div></div></div>
@@ -7057,7 +7058,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     if(!ready){toast("雲端資料讀取中，請稍候");return false;}
     return true;
   }
-  function cloudUI(){actAuto();rkSync();permitShow();sgDot();if($("drSignM").classList.contains("on"))sgRender();}
+  function cloudUI(){actAuto();rkSync();permitShow();sgDot();if($("drSignM").classList.contains("on"))sgRender();sgAuto();}
   function cloudInit(tries){
     try{
       if(!firebase.apps.length){if(tries<50)setTimeout(function(){cloudInit(tries+1);},200);return;}
@@ -7731,7 +7732,8 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   /* ----- 檢索許可：單抽 1 個、十抽 10 個；管理員不限；不夠就提示 ----- */
   /* 兩種許可互不相通：1＝檢索許可（只能用在常規檢索）、2＝定向許可（只能用在定向檢索；常規池抽到重複角色時轉化而來） */
   function tk(k,v){var key=k===2?"drTickets2":"drTickets";try{if(v===undefined)return +DS.getItem(key)||0;DS.setItem(key,String(v));}catch(e){}return 0;}
-  function permitShow(){var e=$("drPermit"),sp=e&&e.previousElementSibling;if(sp)sp.textContent=cur===1?"定向許可":"檢索許可";if(e)e.textContent=isAd()?"∞":String(tk(cur===1?2:1));freeShow();sgDot();}
+  function pityBar(){var b=document.querySelector("#drawOv .dr-banner");if(!b)return;var t=$("drPityBar");if(!t){t=document.createElement("div");t.id="drPityBar";t.innerHTML="<i></i><em></em>";t.addEventListener("click",function(e){e.stopPropagation();t.classList.add("tip");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("tip");},2500);});t.setAttribute("role","progressbar");t.setAttribute("aria-label","UR 保底進度");b.appendChild(t);}var th=cur===1?60:40,n=+DS.getItem(cur===1?"drPity2":"drPity")||0,p=Math.min(100,n/th*100);t.firstChild.style.width=p+"%";t.lastChild.textContent="UR保底進度　"+Math.floor(p)+"%";t.setAttribute("aria-valuenow",Math.round(p));t.classList.toggle("full",p>=100);}
+  function permitShow(){pityBar();var e=$("drPermit"),sp=e&&e.previousElementSibling;if(sp)sp.textContent=cur===1?"定向許可":"檢索許可";if(e)e.textContent=isAd()?"∞":String(tk(cur===1?2:1));freeShow();sgDot();}
   function spend(n){
     if(!need())return false;
     if(cur===1&&!locked()){resClose();toast("請先選擇 6 名角色並按 CONFIRM");pkOpen();return false;}
@@ -7790,9 +7792,44 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     var g=sgGift(d);if(g){giftLeft(g,giftLeft(g)+1);sgRender();sgDot();giftOpen(g);return;}
     tk(1,tk(1)+r);permitShow();sgRender();sgDot();toast("簽到成功　檢索許可 +"+r);
   }
+  /* ----- 抽卡紀錄：存在 drawlog/{uid}，每次只下載 10 筆 ----- */
+  var lgPages=[],lgAt=0,lgMore=false,lgBusy=false,lgSeq=0,lgWarn=false;
+  function lgRef(){var u=window.firebase&&firebase.auth().currentUser;return u?firebase.database().ref("drawlog/"+u.uid):null;}
+  function logAdd(c){var r=lgRef();if(!r||!ready)return;r.push({n:String(c.n),r:rar(c),p:cur===1?1:0,t:firebase.database.ServerValue.TIMESTAMP}).catch(function(){if(!lgWarn){lgWarn=true;toast("抽卡紀錄儲存失敗");}});}
+  function lgMsg(a,b){var e=$("lgBody");e.textContent="";var d=document.createElement("div");d.className="lg-empty";d.textContent=a;var m=document.createElement("small");m.textContent=b;d.appendChild(m);e.appendChild(d);}
+  function lgNav(){$("lgPrev").disabled=lgBusy||lgAt<=0;$("lgNext").disabled=lgBusy||(lgAt>=lgPages.length-1&&!lgMore);$("lgPage").textContent=lgPages.length?"第 "+(lgAt+1)+" 頁":"";}
+  function lgShow(){
+    var list=lgPages[lgAt]||[],e=$("lgBody");
+    if(!list.length){lgMsg("暫無記錄","NO DATA");lgNav();return;}
+    e.textContent="";var g=document.createElement("div");g.className="lg-list";
+    list.forEach(function(x){var row=document.createElement("div");row.className="lg-row "+String(x.r).toLowerCase();var d=new Date(x.t||0),p=function(n){return n<10?"0"+n:n;};
+      [["em",x.r],["b",x.n],["span",x.p?"定向":"常規"],["time",p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())]].forEach(function(v){var el=document.createElement(v[0]);el.textContent=v[1];row.appendChild(el);});g.appendChild(row);});
+    e.appendChild(g);lgNav();
+  }
+  function lgLoad(){
+    var r=lgRef();if(!r)return;var seq=lgSeq,last=lgPages.length?lgPages[lgPages.length-1]:null,end=last?last[last.length-1].k:null;
+    lgBusy=true;lgMsg("讀取中","LOADING");lgNav();
+    var q=r.orderByKey();if(end)q=q.endAt(end);
+    q.limitToLast(end?12:11).once("value").then(function(sn){
+      if(seq!==lgSeq)return;var a=[];sn.forEach(function(ch){if(ch.key!==end){var v=ch.val();v.k=ch.key;a.push(v);}});a.reverse();
+      lgMore=a.length>10;lgPages.push(a.slice(0,10));lgAt=lgPages.length-1;lgBusy=false;lgShow();
+    }).catch(function(){if(seq!==lgSeq)return;lgBusy=false;lgMsg("讀取失敗","請稍後再試");lgNav();});
+  }
+  function lgOpen(){if(!need())return;lgSeq++;lgPages=[];lgAt=0;lgMore=false;lgBusy=false;var m=$("drLogM");m.classList.add("on");m.setAttribute("aria-hidden","false");lgLoad();}
+  function lgClose(){var m=$("drLogM");m.classList.remove("on");m.setAttribute("aria-hidden","true");}
+  $("drLog").addEventListener("click",lgOpen);
+  $("lgClose").addEventListener("click",lgClose);
+  $("drLogM").addEventListener("click",function(e){if(e.target===this)lgClose();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("drLogM").classList.contains("on"))lgClose();});
+  $("lgPrev").addEventListener("click",function(){if(lgAt>0&&!lgBusy){lgAt--;lgShow();}});
+  $("lgNext").addEventListener("click",function(){if(lgBusy)return;if(lgAt<lgPages.length-1){lgAt++;lgShow();}else if(lgMore)lgLoad();});
+  var sgAsked=false;
+  function sgAuto(){if(sgAsked||!ready||!$("drawOv").classList.contains("on")||!window.Auth||!Auth.uid||!Auth.uid())return;sgAsked=true;if(sgCnt()<SG_N&&!sgDone())sgOpen();}
   function sgOpen(){sgRender();var m=$("drSignM");m.classList.add("on");m.setAttribute("aria-hidden","false");}
   function sgClose(){var m=$("drSignM");m.classList.remove("on");m.setAttribute("aria-hidden","true");}
   $("drSign").addEventListener("click",sgOpen);
+  /* 進入抽卡頁時，今天還沒簽到就自動跳出；每次進入只跳一次 */
+  new MutationObserver(function(){var on=$("drawOv").classList.contains("on");if(!on){sgAsked=false;return;}sgDot();sgAuto();}).observe($("drawOv"),{attributes:true,attributeFilter:["class"]});
   $("sgClose").addEventListener("click",sgClose);
   $("drSignM").addEventListener("click",function(e){if(e.target===this)sgClose();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("drSignM").classList.contains("on"))sgClose();});
@@ -7804,7 +7841,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   /* 一次性清除測試期間的抽卡紀錄與保底次數（每台裝置只清一次；之後想再清一次，把 "1" 改成 "2" 即可） */
 
 function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){return {};}}
-  function own(c){announce(c);DS.setItem("drDraws",(+DS.getItem("drDraws")||0)+1);if(cur===1)roundAdd(c);var o=owned(),dup=cur===0&&(o[c.n]||0)>0,amt=dup?({UR:5,SSR:3,SR:2,R:1}[rar(c)]||1):0;o[c.n]=(o[c.n]||0)+1;try{DS.setItem("drOwned",JSON.stringify(o));}catch(e){}if(amt){tk(2,tk(2)+amt);permitShow();}return amt;}
+  function own(c){logAdd(c);announce(c);DS.setItem("drDraws",(+DS.getItem("drDraws")||0)+1);if(cur===1)roundAdd(c);var o=owned(),dup=cur===0&&(o[c.n]||0)>0,amt=dup?({UR:5,SSR:3,SR:2,R:1}[rar(c)]||1):0;o[c.n]=(o[c.n]||0)+1;try{DS.setItem("drOwned",JSON.stringify(o));}catch(e){}if(amt){tk(2,tk(2)+amt);permitShow();}return amt;}
   /* ----- 商店（金幣＝drCoin；包每週 1 次、其他每天 1 次）----- */
   (function(){
     var m=document.createElement("div");m.id="drShop";m.className="dr-modal";
@@ -8007,13 +8044,13 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     /* 磚牆式：3 格、2 格交錯。2 格的那排兩側補被切掉的空白框；卡不夠時用空白卡補滿；同排高低交錯 */
     var rows=[],p=0,k=0;
     while(p<N){
-      var cap=k%2?2:3,take=list.slice(p,p+cap).map(function(c){return {c:c};});p+=take.length;
+      var wide=matchMedia("(min-width:560px) and (orientation:landscape)").matches,cap=(k%2?2:3)+(wide?3:0),take=list.slice(p,p+cap).map(function(c){return {c:c};});p+=take.length;
       while(take.length<cap)take.splice((N*7+k*3)%(take.length+1),0,{});
       rows.push(take);k++;
     }
     var idx=0;
     $("alGrid").innerHTML=rows.map(function(r,ri){
-      var f=r.length<3;
+      var f=r.length<(matchMedia("(min-width:560px) and (orientation:landscape)").matches?6:3);
       return '<div class="al-row k'+r.length+'">'+(f?'<div class="al-f l"></div>':'')+r.map(function(x,xi){
         var i=idx++,mt="",dl='--d:'+(i<12?i*.03:0).toFixed(2)+'s;';
         if(!x.c)return '<div class="al-t blank" style="'+dl+mt+'"><div class="al-p"><span>VACANT</span></div><div class="al-n"><b>&nbsp;</b><small>&nbsp;</small></div></div>';
@@ -8176,7 +8213,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
   var pn=0;
   function pity(v){
     try{var key=cur===1?"drPity2":"drPity";if(v===undefined)return +DS.getItem(key)||0;DS.setItem(key,v);}catch(e){}
-    if(v!==undefined)pn=v;return pn;
+    if(v!==undefined){pn=v;pityBar();}return pn;
   }
   function roll(){var a=[],i;for(i=0;i<10;i++)a.push(pick());if(!a.some(function(c){return rank(c)>0;}))a[9]=pick(true);var d=0;a.forEach(function(c){d+=own(c);});pendingDup=d;return a;}
   function card(c,extra){return '<div class="tn-c '+rar(c)+(c.n==="060"?" wide":"")+'"'+(extra||"")+'><u>LABORATORY</u><img alt="" src="'+U(TH(IMG[c.i]))+'" data-full="'+IMG[c.i]+'" data-b="'+B(IMG[c.i])+'"'+(CROP[c.n+"@p1"]?' style="'+p1Css(CROP[c.n+"@p1"])+'"':'')+'><em>'+rar(c)+'</em><b>'+nmH(c)+'</b></div>';}
@@ -10841,6 +10878,53 @@ body:has(#drawOv.on) #menuToggle{scale:1}
 @media (min-width:560px) and (orientation:landscape){
 /* 播報／排行拓寬 */
 #drawOv .dr-in>.dr-pn:nth-of-type(n){max-width:none!important;width:auto!important;margin-left:48px!important;margin-right:48px!important;align-self:stretch;box-sizing:border-box}
+}
+@media (min-width:560px) and (orientation:landscape){
+/* 卡冊電腦版：滿版，6／5 張交錯 */
+#drawOv #drAlbumM .dr-mbox{max-width:none!important;width:100%!important}
+#drawOv #drAlbumM .al-h{padding:56px 48px 10px}
+#drawOv #drAlbumM .al-bar{padding-left:48px!important;padding-right:48px!important;box-sizing:border-box}
+#drawOv #drAlbumM #alGrid{padding-left:48px!important;padding-right:48px!important;box-sizing:border-box}
+#drawOv #drAlbumM .al-t{flex:0 0 calc((100% - 50px)/6)}
+}
+/* UR 保底進度條 */
+#drawOv #drPityBar{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:8;background:rgba(255,60,70,.16);pointer-events:none}
+#drawOv #drPityBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a0a12,#ff3b46 80%,#ffb0b4);box-shadow:0 0 6px #ff2b38,0 0 12px rgba(255,43,56,.55);transition:width .6s ease}
+#drawOv #drPityBar.full i{animation:drPityGlow 1.4s ease-in-out infinite alternate}
+#drawOv #drPityBar{pointer-events:auto;cursor:pointer}
+#drawOv #drPityBar::before{content:"";position:absolute;left:0;right:0;top:-11px;bottom:-11px}
+#drawOv #drPityBar em{position:absolute;left:50%;bottom:12px;translate:-50% 0;padding:6px 12px;font:600 12px/1.2 "Noto Serif TC","Noto Serif CJK TC","Songti TC",serif;font-style:normal;letter-spacing:.08em;color:#f3e7d8;background:rgba(20,6,8,.95);border:1px solid #a3101c;box-shadow:0 0 10px rgba(255,43,56,.45);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+#drawOv #drPityBar.tip em{opacity:1}
+@keyframes drPityGlow{to{box-shadow:0 0 10px #ff5a64,0 0 22px #ff2b38}}
+@media (min-width:560px) and (orientation:landscape){#drawOv #drPityBar{left:calc(var(--u)*48);right:calc(var(--u)*48);bottom:calc(var(--u)*88)}}
+/* 查詢記錄 */
+#drawOv #drLogM .dr-mbox{width:min(94%,860px)!important;max-width:860px!important;max-height:92%;overflow:auto}
+#drawOv #lgBody{padding:8px 18px;min-height:180px}
+#drawOv .lg-row{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.1);color:#e6ddcf;font:600 14px/1.3 var(--serif,serif)}
+#drawOv .lg-row em{font-style:normal;width:38px;flex:none;color:#a89f92}
+#drawOv .lg-row.ur em{color:#ff4550}
+#drawOv .lg-row.ssr em{color:#ffc46b}
+#drawOv .lg-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drawOv .lg-row span,#drawOv .lg-row time{flex:none;font-size:11px;color:#a89f92}
+#drawOv .lg-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:180px;color:#a89f92;font:600 18px var(--serif,serif)}
+#drawOv .lg-empty small{font-size:11px;letter-spacing:.1em}
+#drawOv .lg-nav{display:flex;justify-content:center;align-items:center;gap:22px;padding:6px 0 12px;color:#a89f92;font:600 12px var(--serif,serif)}
+#drawOv .lg-nav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:none;color:#f3e7d8;font-size:22px;cursor:pointer}
+#drawOv .lg-nav button:disabled{opacity:.25;cursor:default}
+@media (min-width:560px) and (orientation:landscape){#drawOv .lg-list{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:28px}}
+/* 左下四顆：卡冊最大，其餘等寬 */
+#drawOv .dr-in>.dr-info>.dr-tools{flex:3 1 0!important;min-width:0}
+#drawOv .dr-in>.dr-info>.dr-tools.sg-row{flex:1.5 1 0!important}
+#drawOv .dr-in>.dr-info>.dr-tools>button#drMore,#drawOv .dr-in>.dr-info>.dr-tools>button#drLog,#drawOv .dr-in>.dr-info>.dr-tools>button#drSign{flex:1 1 0!important;width:auto!important;min-width:0!important;padding-left:2px!important;padding-right:2px!important;white-space:nowrap}
+#drawOv .dr-in>.dr-info>.dr-tools.sg-row{min-width:0!important;width:auto!important;max-width:none!important}
+#drawOv .dr-in>.dr-info>.dr-tools>button#drAlbum{flex:1 1 0!important;width:auto!important;min-width:0!important}
+#drawOv .dr-in>.dr-info>.dr-tools>button#drAlbum small{display:none!important}
+#drawOv .dr-in>.dr-info>.dr-tools{flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0!important}
+#drawOv .dr-in>.dr-info>.dr-tools.sg-row:not(:has(button)){display:none!important}
+#drawOv .dr-in>.dr-info>.dr-tools>button#drAlbum{flex:1.6 1 0!important}
+@media (min-width:560px) and (orientation:landscape){
+#drawOv .dr-in>.dr-info{overflow:visible!important}
+#drawOv .dr-info .dr-tools button{letter-spacing:.08em!important;gap:6px}
 }
 </style>
 
