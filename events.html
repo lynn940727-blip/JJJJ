@@ -2,6 +2,47 @@
 <html lang="zh-Hant">
 <head>
 <script>
+/* ----- 全站對話框：取代瀏覽器內建的 alert／confirm／prompt ----- */
+(function(){
+  var q=[],cur=null;
+  function css(){
+    if(document.getElementById("uiDlgCss"))return;
+    var s=document.createElement("style");s.id="uiDlgCss";s.textContent=
+     "#uiDlg{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,2,2,.9);color:#e6ddcf;text-align:left}"
+    +"#uiDlg *{box-sizing:border-box}"
+    +"#uiDlg .ud-box{width:min(320px,100%);max-height:100%;overflow:auto;background:#0e0908;border:1px solid #2b201d;border-top:2px solid #b5020f}"
+    +"#uiDlg .ud-h{padding:14px 20px 12px;border-bottom:1px solid #2b201d;font:600 10px/1.8 'IBM Plex Mono',monospace;letter-spacing:.4em;color:#b5020f}"
+    +"#uiDlg .ud-t{margin:0;padding:20px;font:500 14px/1.9 'Noto Serif TC',serif;letter-spacing:.05em;white-space:pre-line;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}"
+    +"#uiDlg input{display:block;width:calc(100% - 40px);margin:0 20px 20px;padding:8px 0;border:0;border-bottom:1px solid #b5020f;border-radius:0;background:none;color:#e6ddcf;font:600 16px 'IBM Plex Mono',monospace}"
+    +"#uiDlg .ud-b{display:flex;border-top:1px solid rgba(181,2,15,.6)}"
+    +"#uiDlg button{flex:1;margin:0;padding:15px 0;border:0;border-radius:0;background:none;color:#a89f92;font:600 12px/1.4 'IBM Plex Mono',monospace;letter-spacing:.3em;text-indent:.3em;cursor:pointer}"
+    +"#uiDlg button:focus{outline:0}"
+    +"#uiDlg button.ok{background:linear-gradient(180deg,#1a0a0a,#5c0d11);color:#fff}";
+    document.head.appendChild(s);
+  }
+  function next(){
+    if(cur||!q.length)return;
+    if(!document.body){document.addEventListener("DOMContentLoaded",next,{once:true});return;}
+    cur=q.shift();css();
+    var d=document.createElement("div");d.id="uiDlg";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");
+    d.innerHTML='<div class="ud-box"><div class="ud-h">NOTICE</div><p class="ud-t"></p>'+(cur.kind==="prompt"?'<input type="text" aria-label="輸入">':'')+'<div class="ud-b">'+(cur.kind==="alert"?'':'<button type="button">CANCEL</button>')+'<button type="button" class="ok">CONFIRM</button></div></div>';
+    d.querySelector(".ud-t").textContent=cur.msg;
+    var inp=d.querySelector("input");if(inp)inp.value=cur.val;
+    function end(yes){
+      var c=cur;d.remove();cur=null;
+      c.done(c.kind==="prompt"?(yes?inp.value:null):yes);next();
+    }
+    d.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("button");if(b)end(b.className==="ok");});
+    d.addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="Escape")end(cur.kind==="alert");else if(e.key==="Enter"&&inp&&!e.isComposing){e.preventDefault();end(true);}});
+    document.body.appendChild(d);
+    (inp||d.querySelector("button.ok")).focus();
+  }
+  function open(kind,msg,val){return new Promise(function(done){q.push({kind:kind,msg:String(msg==null?"":msg),val:val==null?"":String(val),done:done});next();});}
+  window.alert=function(m){open("alert",m);};
+  window.ui={confirm:function(m){return open("confirm",m);},prompt:function(m,v){return open("prompt",m,v);}};
+})();
+</script>
+<script>
 /* 登出後重新整理：先蓋一層暗色，頁面載入完再淡出 */
 (function(){try{
   if(sessionStorage.getItem("bp_fadein")){
@@ -4160,7 +4201,7 @@ const SharedStore = (function(){
     list.addEventListener("input", ev => {
       if(ev.target.classList && ev.target.classList.contains("log-edit-text")) editText = ev.target.value;
     });
-    list.addEventListener("click", ev => {
+    list.addEventListener("click", async ev => {
       const btn = ev.target.closest && ev.target.closest("button[data-act]"); if(!btn) return;
       const row = btn.closest(".log-row"); if(!row) return;
       const k = row.getAttribute("data-k"), act = btn.getAttribute("data-act");
@@ -4179,7 +4220,7 @@ const SharedStore = (function(){
         if(!canAct(cur.u)){ alert(NO_PERM); return; }
         if(!cur.ud){ alert("這是舊版留下的紀錄，沒有保存行動前的數值，無法自動撤銷。\n\n請到角色卡用「編輯」手動改回數值；紀錄本身可以按「刪除」移除。"); return; }
         if(typeof window.__undoLogAction !== "function"){ alert("頁面還沒載入完成，請稍後再試。"); return; }
-        if(!confirm("確定要撤銷這筆行動嗎？\n\n這次行動改動的數值與狀態會回到行動之前，這筆紀錄也會一併刪除。")) return;
+        if(!(await ui.confirm("確定要撤銷這筆行動嗎？\n\n這次行動改動的數值與狀態會回到行動之前，這筆紀錄也會一併刪除。"))) return;
         undoBusy = true; draw();
         Promise.resolve(window.__undoLogAction(cur.ud)).then(r => {
           if(r && r.ok){
@@ -4198,7 +4239,7 @@ const SharedStore = (function(){
         if(undoBusy) return;
         const dcur = rows.find(x => x._k === k);
         if(!dcur || !canAct(dcur.u)){ alert(NO_PERM); return; }
-        if(!confirm("確定要刪除這筆紀錄嗎？\n\n只會刪除紀錄本身，不會改變任何數值或狀態。")) return;
+        if(!(await ui.confirm("確定要刪除這筆紀錄嗎？\n\n只會刪除紀錄本身，不會改變任何數值或狀態。"))) return;
         if(d) rmLog(d, k).catch(err => alert("刪除失敗（" + ((err && err.code) || "未知原因") + "），請檢查 Firebase 規則是否允許刪除紀錄。"));
         editKey = null; delArmed = false;
       }
@@ -4718,10 +4759,10 @@ const Auth=(function(){
   function bindCards(c){
     c.querySelectorAll(".au_cta").forEach(a=>a.onclick=()=>{ view="claim"; render(); });
     c.querySelectorAll(".au_goto").forEach(a=>a.onclick=ev=>{ ev.preventDefault(); gotoChar(a.dataset.f,a.dataset.id); });
-    c.querySelectorAll(".au_unbind").forEach(a=>a.onclick=ev=>{
+    c.querySelectorAll(".au_unbind").forEach(a=>a.onclick=async ev=>{
       ev.preventDefault();
       const f=a.dataset.f,id=a.dataset.id,s=roster(f).find(x=>String(x.id)===id);
-      if(!s||!confirm("確定要解除「"+s.name+"」的認領嗎？之後要重新申請並由管理員批准。")) return;
+      if(!s||!(await ui.confirm("確定要解除「"+s.name+"」的認領嗎？之後要重新申請並由管理員批准。"))) return;
       db().ref(ST[f][1]+"/s"+id+"/owner").remove().then(()=>{ s.owner=null; render(); }).catch(e=>alert("解綁失敗："+(e.code||e.message)));
     });
     c.querySelectorAll(".au_unfav").forEach(a=>a.onclick=ev=>{ ev.preventDefault(); favs.delete(a.dataset.id); saveFavs(); render(); });
@@ -4860,11 +4901,11 @@ const Auth=(function(){
         else if(k==="sort") bindSort=!bindSort;
         else bindFilter=k;
         render(); });
-      b.querySelectorAll(".au_bunb").forEach(a=>a.onclick=()=>{
+      b.querySelectorAll(".au_bunb").forEach(a=>a.onclick=async ()=>{
         const f=a.dataset.f,id=a.dataset.id,s=roster(f).find(x=>String(x.id)===id);
         if(!s||!s.owner) return;
         const n=nickCache[s.owner];
-        if(!confirm("確定要解除「"+s.name+"」與"+(n?"「"+n+"」":"對方")+"的綁定嗎？對方需要重新申請並由管理員批准。")) return;
+        if(!(await ui.confirm("確定要解除「"+s.name+"」與"+(n?"「"+n+"」":"對方")+"的綁定嗎？對方需要重新申請並由管理員批准。"))) return;
         db().ref(ST[f][1]+"/s"+id+"/owner").remove().then(()=>{ s.owner=null; render(); }).catch(e=>alert("解綁失敗："+(e.code||e.message)));
       });
       loadNicks(bindItems().list);
@@ -4872,7 +4913,7 @@ const Auth=(function(){
     if(view==="inbox"){
       if(unread()) setTimeout(()=>{ if(isOpen()&&view==="inbox") markAllRead(); },1500);   // 開著信箱一下就當作看過了
       const clr=b.querySelector("#au_clr");
-      if(clr) clr.onclick=()=>{ if(!confirm("確定清空所有通知？")) return; db().ref("notifications/"+user.uid).remove().catch(e=>alert("清空失敗："+(e.code||e.message))); };
+      if(clr) clr.onclick=async ()=>{ if(!(await ui.confirm("確定清空所有通知？"))) return; db().ref("notifications/"+user.uid).remove().catch(e=>alert("清空失敗："+(e.code||e.message))); };
     }
     if(view==="claim"){
       const fs=b.querySelector("#au_f"),cs=b.querySelector("#au_c");
@@ -4920,10 +4961,10 @@ const Auth=(function(){
             ?'<button class="au-btn au-danger" data-u="'+esc(x.u)+'" data-a="del">取消管理員</button>'
             :'<button class="au-btn au-ok" data-u="'+esc(x.u)+'" data-a="add">設為管理員</button>')+'</div>')+'</div>';
       }).join(""):'<div class="au-empty">找不到帳號。對方需要先登入網站。</div>';
-      box.querySelectorAll("button[data-a]").forEach(btn=>btn.onclick=ev=>{
+      box.querySelectorAll("button[data-a]").forEach(btn=>btn.onclick=async ev=>{
         ev.preventDefault();
         const u=btn.dataset.u, n=(users[u]&&(users[u].nick||users[u].email))||"對方", add=btn.dataset.a==="add";
-        if(!confirm(add?"確定要讓「"+n+"」成為管理員嗎？他會擁有跟你一樣的權限。":"確定要取消「"+n+"」的管理員身分嗎？")) return;
+        if(!(await ui.confirm(add?"確定要讓「"+n+"」成為管理員嗎？他會擁有跟你一樣的權限。":"確定要取消「"+n+"」的管理員身分嗎？"))) return;
         btn.disabled=true;
         const r=db().ref("admins/"+u);
         (add?r.set(true):r.remove()).then(()=>{
@@ -4946,14 +4987,14 @@ const Auth=(function(){
     };
     const mail=b.querySelector("#au_adm_mail"), mbtn=b.querySelector("#au_adm_mailbtn"), msg=b.querySelector("#au_adm_mailmsg");
     const say=(t,bad)=>{ if(!msg) return; msg.style.display="block"; msg.style.color=bad?"var(--c-crit)":""; msg.textContent=t; };
-    const byMail=()=>{
+    const byMail=async ()=>{
       const e=(mail&&mail.value||"").trim().toLowerCase();
       if(!/^[^@\s#$\[\]\/]+@[^@\s#$\[\]\/]+\.[^@\s#$\[\]\/]+$/.test(e)){ say("請輸入正確的 Email。",true); return; }
       if(!users){ say("還在讀取帳號，請稍後再試。",true); return; }
       const u=Object.keys(users).find(k=>users[k]&&String(users[k].email||"").toLowerCase()===e);
       if(!u){
         if(invs[ik(e)]){ say("這個 Email 已經在預先名單裡了。"); return; }
-        if(!confirm("這個 Email（"+e+"）還沒登入過網站。要先設定好，等他第一次登入就自動成為管理員嗎？")) return;
+        if(!(await ui.confirm("這個 Email（"+e+"）還沒登入過網站。要先設定好，等他第一次登入就自動成為管理員嗎？"))) return;
         mbtn.disabled=true;
         db().ref("adminInvites/"+ik(e)).set({by:user.uid,t:Date.now()}).then(()=>{
           invs[ik(e)]={}; mbtn.disabled=false; if(mail) mail.value=""; say("已預先設定："+e+" 登入後會自動成為管理員。"); drawInv();
@@ -4962,7 +5003,7 @@ const Auth=(function(){
       }
       if(adms[u]===true){ say("這個帳號已經是管理員了。"); return; }
       const n=users[u].nick||e;
-      if(!confirm("確定要讓「"+n+"」（"+e+"）成為管理員嗎？他會擁有跟你一樣的權限。")) return;
+      if(!(await ui.confirm("確定要讓「"+n+"」（"+e+"）成為管理員嗎？他會擁有跟你一樣的權限。"))) return;
       mbtn.disabled=true;
       db().ref("admins/"+u).set(true).then(()=>{
         adms[u]=true; if(invs[ik(e)]){ delete invs[ik(e)]; db().ref("adminInvites/"+ik(e)).remove().catch(()=>{}); drawInv(); }
@@ -6011,7 +6052,7 @@ body.cs-open .menu-panel{z-index:100015}
   host.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".cs-bet");if(b){if(b.dataset.edit)openEdit(b.dataset.id);else openBet(b.dataset.id);}});
   mcEl.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".cs-mcb");if(!b)return;betChars.forEach(function(ch){if(ch.c===b.dataset.c)betC=ch;});renderMc();applyCap();setVal(editMode?(curRec()||{n:0}).n:rng.value);});
   rng.addEventListener("input",function(){setVal(rng.value);});
-  valEl.addEventListener("click",function(){if(!isAdm())return;var s=prompt("輸入籌碼數量",rng.value);if(s!==null)setVal(s);});
+  valEl.addEventListener("click",async function(){if(!isAdm())return;var s=(await ui.prompt("輸入籌碼數量",rng.value));if(s!==null)setVal(s);});
   document.getElementById("csMinus").addEventListener("click",function(){setVal((parseInt(rng.value,10)||0)-1);});
   document.getElementById("csPlus").addEventListener("click",function(){setVal((parseInt(rng.value,10)||0)+1);});
   document.getElementById("csCancel").addEventListener("click",closeBet);
@@ -6077,31 +6118,31 @@ body.cs-open .menu-panel{z-index:100015}
   admTa.addEventListener("input",admPreview);
   document.getElementById("csAdmCancel").addEventListener("click",admClose);
   admMask.addEventListener("click",function(e){if(e.target===admMask)admClose();});
-  document.getElementById("csAdmSave").addEventListener("click",function(){
+  document.getElementById("csAdmSave").addEventListener("click",async function(){
     if(!isAdm())return;var ids=admIds();
     if(!ids.length){alert("請先填入實驗體編號");return;}
     var bad=ids.filter(function(id){return !curList.some(function(x){return x.id===id;});});
     if(bad.length){alert("找不到編號："+bad.join("、"));return;}
-    if(ids.length!==10&&!confirm("目前是 "+ids.length+" 筆，不是 10 筆，確定要上傳嗎？"))return;
+    if(ids.length!==10&&!(await ui.confirm("目前是 "+ids.length+" 筆，不是 10 筆，確定要上傳嗎？")))return;
     try{dbRef().update({ids:ids,updated:Date.now()}).then(admClose,function(err){alert("上傳失敗："+(err&&err.message||err));});}catch(e){alert("資料庫尚未連線，請稍後再試");}
   });
-  document.getElementById("csAdmPub").addEventListener("click",function(){
+  document.getElementById("csAdmPub").addEventListener("click",async function(){
     if(!isAdm())return;
     if(!published){
       if(!resIds.length){alert("請先上傳前十名");return;}
-      if(!confirm("確定公布結果？所有人會看到結算與每個實驗體被押的籌碼數量。"))return;
-    }else if(!confirm("確定取消公布？"))return;
+      if(!(await ui.confirm("確定公布結果？所有人會看到結算與每個實驗體被押的籌碼數量。")))return;
+    }else if(!(await ui.confirm("確定取消公布？")))return;
     try{dbRef().update({published:!published}).then(admClose,function(err){alert("操作失敗："+(err&&err.message||err));});}catch(e){alert("資料庫尚未連線，請稍後再試");}
   });
-  document.getElementById("csAdmClear").addEventListener("click",function(){
-    if(!isAdm()||!confirm("確定清除已公布的結果？所有人的結算會恢復成未公布。"))return;
+  document.getElementById("csAdmClear").addEventListener("click",async function(){
+    if(!isAdm()||!(await ui.confirm("確定清除已公布的結果？所有人的結算會恢復成未公布。")))return;
     try{dbRef().remove().then(admClose,function(err){alert("清除失敗："+(err&&err.message||err));});}catch(e){alert("資料庫尚未連線，請稍後再試");}
   });
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&admMask.classList.contains("on")){e.stopPropagation();admClose();}},true);
   document.getElementById("csAdmPubBtn").addEventListener("click",function(){document.getElementById("csAdmPub").click();});
-  document.getElementById("csAdmReset").addEventListener("click",function(){
+  document.getElementById("csAdmReset").addEventListener("click",async function(){
     if(!isAdm())return;
-    if(!confirm("確定一鍵重置？\n\n將清除「所有人」的押注，並清除已上傳／已公布的前十名結果與手動截止，恢復到尚未下注前。\n此動作無法復原。"))return;
+    if(!(await ui.confirm("確定一鍵重置？\n\n將清除「所有人」的押注，並清除已上傳／已公布的前十名結果與手動截止，恢復到尚未下注前。\n此動作無法復原。")))return;
     var db=betsDb();if(!db){alert("資料庫尚未連線，請稍後再試");return;}
     var btn=this;btn.disabled=true;
     Promise.all([db.ref("casino/bets").remove(),db.ref("casino/result").remove(),db.ref("casino/closed").remove()]).then(function(){btn.disabled=false;manualClosed=false;bets={};myRecs=[];allBets=null;boardHtml="";histHtml="";topHtml="";resIds=[];published=false;top10=null;lastSig="";render();updateChips();alert("已重置：所有押注與結果已清除");},function(err){btn.disabled=false;alert("重置失敗："+(err&&err.message||err)+"\n（多半是資料庫規則：需允許管理員寫入／刪除 casino/bets 與 casino/result）");});
@@ -6112,11 +6153,11 @@ body.cs-open .menu-panel{z-index:100015}
       db.ref("casino/closed").on("value",function(sn){manualClosed=!!sn.val();lastSig="";if(ov.classList.contains("on")){render();updateChips();}},function(){});
     }catch(e){if((tries||0)<10)setTimeout(function(){subClosed((tries||0)+1);},1500);}
   }
-  document.getElementById("csAdmCloseBtn").addEventListener("click",function(){
+  document.getElementById("csAdmCloseBtn").addEventListener("click",async function(){
     if(!isAdm())return;
     var db=betsDb();if(!db){alert("資料庫尚未連線，請稍後再試");return;}
     var on=!manualClosed;
-    if(!confirm(on?"確定截止押注？\n所有人（管理員除外）會立即無法再押注。":"確定重新開放押注？"))return;
+    if(!(await ui.confirm(on?"確定截止押注？\n所有人（管理員除外）會立即無法再押注。":"確定重新開放押注？")))return;
     (on?db.ref("casino/closed").set(true):db.ref("casino/closed").remove()).then(function(){},function(err){alert("操作失敗："+(err&&err.message||err)+"\n（多半是資料庫規則：需允許管理員寫入 casino/closed）");});
   });
   subClosed(0);
@@ -7866,7 +7907,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     function wk(){return Math.floor((dayKey()+3)/7);}
     function used(k,t){return !isAd()&&DS.getItem("drBuy_"+k)===String(t);}
     function pool(k){var o=owned();return CH.filter(function(c){return k==="pickS"?rar(c)==="SSR":c.art&&rar(c)!=="UR"&&(k!=="newH"||!o[c.n]);});}
-    var G=[["t10","檢索許可 ×10",40,1],["pickS","SSR 自選包（含隱藏卡）",350,1],["newH","未收錄隨機隱藏包",250,1],["rndH","隨機隱藏包",100,1],["bet","黑白符",20,0],["gam","哪有賭徒天天輸 門票",10,0]];
+    var G=[["t10","檢索許可 ×10",40,1],["pickS","SSR 自選包（含隱藏卡）",350,1],["newH","未收錄隨機隱藏包",250,1],["rndH","隨機隱藏包",100,1],["bet","黑白符",20,0],["gam","哪有賭徒天天輸",50,0]];
     var NOTE={pickS:"自己挑一張 SSR 卡，隱藏卡也能選。",newH:"隨機獲得一張你還沒有的隱藏卡（不含 UR）。",rndH:"隨機獲得一張隱藏卡，可能抽到已經有的（不含 UR）。",bet:"賭一把手氣！接下來 10 抽的 SSR 機率，一半機會變高（4%→7%），一半機會變低（4%→0.7%）。可以送給朋友，但需要對方確認才贈送成功。",gam:"拿 1–50 張檢索許可下注。54% 全部沒收，45% 拿回 2 倍，1% 拿回 3 倍。"};
     function btn(a,t,off){return '<button type="button" data-a="'+a+'"'+(off?' disabled style="opacity:.35;':' style="')+'padding:8px 14px;border:1px solid #e6ddcf66;background:none;color:inherit;font:inherit">'+t+'</button>';}
     function draw_(){
@@ -7909,9 +7950,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     function giftList(){
       var o=owned(),shop=function(g){var why=blocked({k:g[0]});return row("gpick",g[0],g[1],g[2]+" 金幣　"+(g[3]?"永久限送 1 次":"每天 1 次"),why);};
       var cards=CH.filter(function(c){return (o[c.n]||0)>0;}).sort(function(a,b){return rank(b)-rank(a);});
-      shell("贈禮",head("包類　直接買來送")+G.filter(function(g){return g[3];}).map(shop).join("")
-        +head("道具　直接買來送")+G.filter(function(g){return !g[3];}).map(shop).join("")
-        +head("持有許可")+[["t1","檢索許可",tk(1)],["t2","定向許可",tk(2)]].map(function(p){return row("gpick",p[0],p[1],"持有 "+p[2],p[2]>0?"":"沒有");}).join("")
+      shell("贈禮",G.map(shop).join("")+head("持有許可")+[["t1","檢索許可",tk(1)],["t2","定向許可",tk(2)]].map(function(p){return row("gpick",p[0],p[1],"持有 "+p[2],p[2]>0?"":"沒有");}).join("")
         +head("持有卡片")+(cards.length?cards.map(function(c){return row("gpick","c"+CH.indexOf(c),c.n,rar(c)+"　持有 "+o[c.n],"");}).join(""):'<p>沒有卡片</p>'),
         foot("","","back"));
     }
@@ -7920,7 +7959,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       if(k==="card")note=(owned()[v.n]||0)>1?"送出後你會少 1 張。":"<b style=\"display:inline;color:#ff6b73;font-size:inherit\">這是你最後一張，送出後圖鑑會失去它。</b>";
       else if(k==="t1"||k==="t2")note="持有 "+tk(k==="t1"?1:2)+"。要送幾個？<br><input id=\"gfQ\" type=\"number\" inputmode=\"numeric\" min=\"1\" value=\"1\" style=\"width:120px;margin-top:8px;padding:6px 0;border:0;border-bottom:1px solid var(--c-crit,#b5020f);border-radius:0;background:none;color:#e6ddcf;text-align:center;font:700 26px var(--serif,serif)\">";
       else note="花 "+g[2]+" 金幣買給朋友。"+(g[3]?"這項商品永久只能送一次。":"會用掉你今天的購買次數。");
-      shell("確認贈送",'<div style="padding:24px 0;text-align:center"><b style="font:700 18px/1.6 var(--serif,serif)">'+(k==="t1"?"檢索許可":k==="t2"?"定向許可":gname(v))+'</b><p>'+note+'</p><small>朋友 24 小時內未領取會退回給你。</small></div>',foot("gsend","產生贈禮碼","gift"));
+      shell("確認贈送",'<div style="padding:24px 0;text-align:center"><b style="display:block;color:#ff6b73">● 確定後無法更改</b><b style="font:700 18px/1.6 var(--serif,serif)">'+(k==="t1"?"檢索許可":k==="t2"?"定向許可":gname(v))+'</b><p>'+note+'</p><small>朋友 24 小時內未領取會退回給你。</small></div>',foot("gsend","產生贈禮碼","gift"));
     }
     function codeView(code){
       shell("贈禮碼",'<div style="padding:24px 0;text-align:center"><p>把贈禮碼傳給朋友</p><b id="gfCode" style="display:block;font:700 30px/1.8 var(--mono,monospace);letter-spacing:.18em;user-select:all;-webkit-user-select:all">'+code+'</b><small>24 小時內有效</small></div>',foot("gcopy","複製贈禮碼","gift"));
@@ -7944,13 +7983,13 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     function claimView(){
       shell("輸入贈禮碼",'<div style="padding:24px 0;text-align:center"><input id="gfIn" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="贈禮碼" style="width:100%;padding:8px 0;border:0;border-bottom:1px solid var(--c-crit,#b5020f);border-radius:0;background:none;color:#e6ddcf;text-align:center;font:700 26px var(--mono,monospace);letter-spacing:.18em"></div>',foot("gcheck","查詢","back"));
     }
-    function valid(v){return !!v&&v.from!==Auth.uid()&&nowMs()-v.ts<DAY&&!!gname(v);}
+    function valid(v){return !!v&&(v.from!==Auth.uid()||isAd())&&nowMs()-v.ts<DAY&&!!gname(v);}
     function check(){
       var code=$("gfIn").value.trim();if(!/^[\w-]{8}$/.test(code)){toast("贈禮碼是 8 個字元");return;}
       gref(code).once("value").then(function(sn){
         var v=sn.val();if(!valid(v)){toast("贈禮碼無效、已使用或已過期");return;}
         gv={code:code,v:v};
-        shell("收到贈禮",'<div style="padding:24px 0;text-align:center"><b style="font:700 18px/1.6 var(--serif,serif)">'+gname(v)+'</b>'+(NOTE[v.k||"bet"]?'<p>'+NOTE[v.k||"bet"]+'</p>':'')+'</div>',foot("gtake","領取","gclaim"));
+        shell("收到贈禮",'<div style="padding:24px 0;text-align:center"><b style="display:block;color:#ff6b73">● 確定後無法更改</b><b style="font:700 18px/1.6 var(--serif,serif)">'+gname(v)+'</b>'+(NOTE[v.k||"bet"]?'<p>'+NOTE[v.k||"bet"]+'</p>':'')+'</div>',foot("gtake","領取","gclaim"));
       }).catch(function(){toast("讀取失敗");});
     }
     function result(t){shell("已領取",'<div style="padding:32px 0;text-align:center"><b style="font:700 18px/1.6 var(--serif,serif)">'+t+'</b></div>',foot("","","back"));}
@@ -7965,11 +8004,11 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
           after(got);
         });
       };
-      if(k==="pickS"){buyOpen(pool("pickS"),function(c){claim(function(){give(c,true);result("SSR｜"+c.n);});},"<li><b>確定後無法更改</b></li><li>贈禮：選 1 張 SSR（含隱藏卡）</li>");return;}
+      if(k==="pickS"){buyOpen(pool("pickS"),function(c){claim(function(){give(c,true);draw_();m.classList.remove("on");tl=null;draw(c);});},"<li><b>確定後無法更改</b></li><li>贈禮：選 1 張 SSR（含隱藏卡）</li>");return;}
       claim(function(got){
         if(k==="bet"){var win=Math.random()<.5;DS.setItem("drBetR",win?7:.7);DS.setItem("drBetN",10);draw_();fu(win);return;}
         if(k==="newH"||k==="rndH"){var list=pool(k),c=list[Math.floor(Math.random()*list.length)];give(c,true);draw_();m.classList.remove("on");tl=null;draw(c);return;}
-        if(k==="gam"){DS.setItem("drGamFree",(+DS.getItem("drGamFree")||0)+1);toast("收到門票，可在商店使用");draw_();return;}
+        if(k==="gam"){DS.setItem("drGamFree",(+DS.getItem("drGamFree")||0)+1);toast("收到哪有賭徒天天輸，可在商店使用");draw_();return;}
         if(k==="card"){var cd=card(got.n);give(cd,true);result(gname(got));return;}
         var t=k==="t2"?2:1,q=k==="t10"?10:gnum(got.q);tk(t,tk(t)+q);permitShow();result((t===2?"定向許可":"檢索許可")+" +"+q);
       });
@@ -8101,7 +8140,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         +'<div class="gm-odds" hidden><div data-m="0"><b>×0</b><small>54%</small></div><div data-m="2"><b>×2</b><small>45%</small></div><div data-m="3"><b>×3</b><small>1%</small></div></div>'
         +'<div class="gm-mid" aria-live="polite"><small>下注檢索許可　持有 '+tk(1)+'</small><div class="gm-step"><button type="button" data-g="-1" aria-label="減少">－</button><input type="number" inputmode="numeric" min="1" max="'+max+'" value="1" aria-label="下注數量"><button type="button" data-g="1" aria-label="增加">＋</button></div>'
         +'<div class="gm-q"><button type="button" data-v="1">1</button><button type="button" data-v="10">10</button><button type="button" data-v="25">25</button><button type="button" data-v="50">MAX</button></div></div>'
-        +'<button type="button" class="gm-ok" data-g="bet">BET</button></div>';
+        +'<p class="gm-warn" style="margin:0;padding:10px;font:600 12px/1.6 var(--serif,serif);color:#ff6b73;border-top:1px solid var(--line,#2b201d)">● 按下 BET 後無法更改</p><button type="button" class="gm-ok" data-g="bet">BET</button></div>';
       ov.appendChild(f);
       var inp=f.querySelector("input"),mid=f.querySelector(".gm-mid"),ok=f.querySelector(".gm-ok"),x=f.querySelector(".gm-x"),cells=f.querySelectorAll(".gm-odds div"),busy=false,over=false;
       function set(v){inp.value=Math.max(1,Math.min(max,Math.floor(v)||1));}
@@ -8113,7 +8152,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         if(free)DS.setItem("drGamFree",+DS.getItem("drGamFree")-1);else{coin(coin()-price);DS.setItem("drBuy_gam",day);}
         /* 先結算入帳，再播動畫 */
         var r=Math.random()*100,mul=r<1?3:r<46?2:0;tk(1,tk(1)+stake*(mul-1));permitShow();draw_();
-        busy=true;ok.disabled=x.disabled=true;f.querySelector(".gm-odds").hidden=false;mid.innerHTML='<small>開獎中……</small><strong>'+stake+'</strong>';
+        busy=true;ok.disabled=x.disabled=true;f.querySelector(".gm-odds").hidden=false;f.querySelector(".gm-warn").remove();mid.innerHTML='<small>開獎中……</small><strong>'+stake+'</strong>';
         var still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,N=still?0:15+(mul===0?0:mul===2?1:2),i=0;
         function light(k){for(var j=0;j<3;j++)cells[j].classList.toggle("on",j===k);}
         (function spin(){
@@ -8146,7 +8185,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
        +"#drAsk button.ok{background:linear-gradient(180deg,#1a0a0a,#5c0d11);color:#fff}";
         document.head.appendChild(cs);}
       var f=document.createElement("div");f.id="drAsk";f.setAttribute("role","dialog");f.setAttribute("aria-label",title);
-      f.innerHTML='<div class="ak-box"><div class="ak-h"><small>SHOP</small><b>'+title+'</b></div><p>'+text+'</p><div class="ak-b">'+(done?'<button type="button">CANCEL</button>':'')+'<button type="button" class="ok">CONFIRM</button></div></div>';
+      f.innerHTML='<div class="ak-box"><div class="ak-h"><small>SHOP</small><b>'+title+'</b></div><p>'+(done?'<b style="display:block;color:#ff6b73">● 確定後無法更改</b>':'')+text+'</p><div class="ak-b">'+(done?'<button type="button">CANCEL</button>':'')+'<button type="button" class="ok">CONFIRM</button></div></div>';
       ov.appendChild(f);
       f.addEventListener("click",function(e){
         e.stopPropagation();var b=e.target.closest("button");
@@ -8177,7 +8216,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       if(a==="pickS"){if(!list.length)return;buyOpen(list,function(x){
         /* 選完才扣款；扣款前再確認一次次數與金幣 */
         if(used(a,t)||coin()<g[2]){toast(used(a,t)?"已購買過":"金幣不足");draw_();return;}
-        coin(coin()-g[2]);DS.setItem("drBuy_"+a,t);give(x);draw_();});return;}
+        coin(coin()-g[2]);DS.setItem("drBuy_"+a,t);give(x,true);draw_();m.classList.remove("on");tl=null;draw(x);});return;}
       if(isPk&&!list.length)return;
       if(a==="bet"&&+DS.getItem("drBetN")>0){toast("上一個黑白符還沒用完");return;}
       if(a==="gam"){gam(g[2],t);return;}
@@ -9410,9 +9449,9 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       .catch(e=>alert((editKey?"儲存失敗：":"投遞失敗：")+(e.code||e.message)))
       .then(()=>{ send.disabled=false; });
   });
-  function deletePost(k){
+  async function deletePost(k){
     if(!k||!canManage(k)) return;
-    if(!confirm("確定刪除這則投遞？")) return;
+    if(!(await ui.confirm("確定刪除這則投遞？"))) return;
     const d=getDb(); if(!d) return;
     const fail=er=>alert("刪除失敗："+(er.code||er.message));
     const done=()=>{ closeForm(); cascadeDelete(k); };
@@ -9582,8 +9621,8 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       bSave.disabled=true;
       d.ref().update(up).then(()=>{ avMap[k]=url; close(); if(curPost) renderPost(); }).catch(fail).then(()=>{ bSave.disabled=false; });
     });
-    bDel.addEventListener("click",()=>{
-      if(!confirm("確定移除實名頭像？")) return;
+    bDel.addEventListener("click",async ()=>{
+      if(!(await ui.confirm("確定移除實名頭像？"))) return;
       const d=getDb(); if(!d) return;
       const k=avKey(nick);
       d.ref(AV+"/"+k).remove().then(()=>{ avMap[k]=null; close(); if(curPost) renderPost(); }).catch(fail);
@@ -9779,10 +9818,10 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
       else if(e.target.classList&&e.target.classList.contains("emo-c-edit-ta")){ e.preventDefault(); saveCommentEdit(curPost,editingC); }
     }
   });
-  function deleteComment(pk,ck){
+  async function deleteComment(pk,ck){
     if(!pk||!ck||!canManageC(ck)) return;
     const nr=cmtList(pk).filter(c=>c.p===ck).length;
-    if(!confirm(nr?"確定刪除這則留言？它底下的 "+nr+" 則回覆會保留。":"確定刪除這則留言？")) return;
+    if(!(await ui.confirm(nr?"確定刪除這則留言？它底下的 "+nr+" 則回覆會保留。":"確定刪除這則留言？"))) return;
     const d=getDb(); if(!d) return;
     const fail=er=>alert("刪除失敗："+(er.code||er.message));
     const base={}; base[CMT+"/"+pk+"/"+ck]=null; base[COWN+"/"+ck]=null;
@@ -9973,7 +10012,7 @@ document.getElementById("eventBtn").addEventListener("click",function(){ jumpToI
   $("wlShare").onclick=function(){
     var url=location.href.split("#")[0]+"#welcome",text="來玩血池參企偏好表 "+url,b=$("wlShare");
     var done=function(){b.textContent="已複製連結 ✓";setTimeout(function(){b.textContent="分享測驗";},2200);};
-    var legacy=function(){var ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;left:-9999px;opacity:0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}ta.remove();if(ok)done();else prompt("複製這段文字去分享：",text);};
+    var legacy=async function(){var ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;left:-9999px;opacity:0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}ta.remove();if(ok)done();else (await ui.prompt("複製這段文字去分享：",text));};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,legacy);else legacy();
   };
   /* 分享連結帶 #welcome：打開網站後自動前往這個活動頁 */
