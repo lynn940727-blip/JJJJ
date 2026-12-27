@@ -7480,8 +7480,9 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     }).catch(function(e){box.textContent="讀取失敗："+(e.code||e.message)+"（請確認規則已更新）";});
   });
   var sel=[];
-  function picked(){var a=[];try{a=JSON.parse(DS.getItem("drPick"))||[];}catch(e){a=sel;}return a.map(function(n){return CH.filter(function(c){return c.n===n;})[0];}).filter(function(c){return c&&c.art&&rank(c)>=2;}).slice(0,6);}
+  function picked(){var a=[];try{a=JSON.parse(DS.getItem("drPick"))||[];}catch(e){a=sel;}return a.map(function(n){return CH.filter(function(c){return c.n===n;})[0];}).filter(function(c){return c&&canUp(c);}).slice(0,6);}
   function lim(){return 6;}
+  function canUp(c){return rar(c)==="SSR"||(c.art&&rar(c)==="UR");}
   function locked(){return picked().length>=lim();}
   function got(){try{return JSON.parse(DS.getItem("drGot"))||[];}catch(e){return [];}}
   /* 本輪自選角色全部抽到後，解鎖重新選擇 */
@@ -7514,7 +7515,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     if(gift){$("pkT").textContent="SELECT "+gift;$("pkOk").textContent="CONFIRM";
       $("pkList").innerHTML=CH.filter(function(c){return rar(c)===gift&&!c.art;}).map(function(c){return '<button type="button" data-n="'+c.n+'" aria-pressed="'+(sel[0]===c.n)+'"><small>'+rar(c)+(owned()[c.n]?" · GET":"")+'</small>'+c.n+'</button>';}).join("");return;}$("pkT").textContent="SELECT UP "+sel.length+"/"+lim();var y=$("pkList").scrollTop;
     
-    $("pkOk").textContent=locked()?"LOCKED":"CONFIRM";$("pkList").innerHTML=CH.filter(function(c){return c.art&&rank(c)>=2;}).map(function(c){return '<button type="button" data-n="'+c.n+'" aria-pressed="'+(sel.indexOf(c.n)>=0)+'"><small>'+rar(c)+(locked()&&got().indexOf(c.n)>=0?" · GET":"")+'</small>'+c.n+'</button>';}).join("");$("pkList").scrollTop=y;
+    $("pkOk").textContent=locked()?"LOCKED":"CONFIRM";$("pkList").innerHTML=CH.filter(canUp).sort(function(a,b){return (b.art?1:0)-(a.art?1:0);}).map(function(c){return '<button type="button" data-n="'+c.n+'" aria-pressed="'+(sel.indexOf(c.n)>=0)+'"><small>'+rar(c)+(locked()&&got().indexOf(c.n)>=0?" · GET":"")+'</small>'+c.n+'</button>';}).join("");$("pkList").scrollTop=y;
   }
   function pkOpen(){buy=null;gift="";sel=picked().map(function(c){return c.n;});pkDraw();pm.classList.add("on");}
   function pkClose(){delete pm.dataset.ask;pm.classList.remove("on");pm.style.zIndex="";delete pm.dataset.buy;buy=null;}
