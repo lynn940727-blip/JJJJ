@@ -6971,7 +6971,7 @@ body.ar-open .menu-panel{z-index:100015}
   ["赫斯提亞_Who are u.jpg","安布菈_辦公室.jpg","060_醫療站.jpg","乜藍_手術途中.jpg"].forEach(function(f){IMG.push("npccards/"+f);ALT[B("npccards/"+f)]="\u200bnpccards/"+B(f);CH.push({n:f.replace(/\.jpg$/,"").replace("_","——"),r:"UR",i:IMG.length-1,g:9,art:1});});
   /* 隱藏插圖卡：card4/角色_卡片名，只在定向檢索出現 */
   ["Eryvos_換裝.png","Rotten Apple_未完成的遊戲.png","Z_一次性治療.png","勒米_狐狸女僕.jpg","夏娃_巴別塔之夢.png","奈狄茲_幻境.png","彼列_一體兩面.png","得道者_成神日.png","托林_演出.png","施奈德_在注視之下.png","杜春_諸事無礙.png","梓荊_星夜魔女.png","白蘭地_乘風破浪.png","祤_交叉點.png","糜糜斯_冬眠小蛇.jpg","結花_夢中.png","蕾諾爾_見死不救.png","薨_融合獸.jpg","螳螂先生_兩腳羊的誕生.jpg","魅_荒誕茶會.jpg"].forEach(function(f){IMG.push("card4/"+f);CH.push({n:f.replace(/\.\w+$/,"").replace("_","——"),r:"SSR",i:IMG.length-1,g:9,art:1});});
-  var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"【常規檢索規則】\n\n▍檢索許可\n\n・檢索許可為抽卡道具，每完成一次網站行動即可獲得 10 枚（包含攻擊、醫療等行動）。\n・亦可透過累計簽到獲取。\n\n▍獲得機率\n\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n・連續 40 次未獲得 UR，下一次檢索的 UR 獲得機率提升至 2%。\n・若仍未獲得 UR，此後每次檢索再提升 1%，直至達到 100%，必定獲得 UR。\n・獲得 UR 後，UR 機率恢復至 1%，保底累計次數歸零。\n・十連檢索至少獲得一張 SR（含）以上角色。\n\n▍每日免費檢索\n\n・每日提供 1 次免費常規檢索，進入檢索畫面即可使用。\n・免費次數不累積，當日未使用不會保留至隔日。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"【定向檢索規則】\n\n▍定向許可\n\n・定向檢索僅能消耗定向許可，不得使用一般檢索許可。\n・常規檢索抽取到重複角色時，將自動轉換為定向許可，轉換數量如下：\n\nUR　5 個\nSSR　3 個\nSR　2 個\nR　1 個\n\n▍檢索內容\n\n・收錄全部常規檢索角色，另於 SSR／UR 稀有度加入隱藏卡，獲得機率不變。\n・玩家可自行選擇六名 SSR／UR 角色。抽取 SSR／UR 時，有 75% 機率獲得自選角色。\n・抽取仍有可能獲得重複角色。\n・未完成角色選擇前，將無法進行本池檢索。選擇完成後即鎖定，不可隨意更換。\n・當本輪選定的所有角色皆已獲得後，可重新選擇角色。\n\n▍獲得機率\n\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n・十連檢索至少獲得一張 SR（含）以上角色。\n・連續 60 次未獲得 UR，下一次檢索的 UR 獲得機率提升至 2%。\n・若仍未獲得 UR，此後每次檢索再提升 1%，直至達到 100%，必定獲得 UR。\n・獲得 UR 後，UR 機率恢復至 1%，保底累計次數歸零。"}],cur=0,tt=0,grp=0,ap=0;
+  var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"【常規檢索規則】\n\n▍檢索許可\n\n・檢索許可為抽卡道具，每完成一次網站行動即可獲得 10 枚（包含攻擊、醫療等行動）。\n・亦可透過累計簽到獲取。\n\n▍獲得機率\n\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n・連續 40 次未獲得 UR，下一次檢索的 UR 獲得機率提升至 2%。\n・若仍未獲得 UR，此後每次檢索再提升 1%，直至達到 100%，必定獲得 UR。\n・獲得 UR 後，UR 機率恢復至 1%，保底累計次數歸零。\n・十連檢索至少獲得一張 SR（含）以上角色。\n\n▍每日免費檢索\n\n・每日提供 1 次免費常規檢索，進入檢索畫面即可使用。\n・免費次數不累積，當日未使用不會保留至隔日。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"【定向檢索規則】\n\n▍定向許可\n\n・定向檢索僅能消耗定向許可，不得使用檢索許可。\n・常規檢索抽取到重複角色時，將自動轉換為定向許可，轉換數量如下：\n\nUR　5 個\nSSR　3 個\nSR　2 個\nR　1 個\n\n▍檢索內容\n\n・收錄全部常規檢索角色，另於 SSR／UR 稀有度加入隱藏卡，獲得機率不變。\n・玩家可自行選擇六名 SSR／UR 角色。抽取 SSR／UR 時，有 75% 機率獲得自選角色。\n・抽取仍有可能獲得重複角色。\n・未完成角色選擇前，將無法進行本池檢索。選擇完成後即鎖定，不可隨意更換。\n・當本輪選定的所有角色皆已獲得後，可重新選擇角色。\n\n▍獲得機率\n\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n・十連檢索至少獲得一張 SR（含）以上角色。\n・連續 60 次未獲得 UR，下一次檢索的 UR 獲得機率提升至 2%。\n・若仍未獲得 UR，此後每次檢索再提升 1%，直至達到 100%，必定獲得 UR。\n・獲得 UR 後，UR 機率恢復至 1%，保底累計次數歸零。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
   function U(p){return encodeURI(p);}
@@ -6981,7 +6981,7 @@ body.ar-open .menu-panel{z-index:100015}
   /* 隱藏卡名稱分兩行：角色／卡片名 */
   /* 規則排版：紅字＝關鍵限制，粗體＝重點，淡色＝補充 */
   function detFmt(t){
-    var RED=["每完成一次網站行動即可獲得 10 枚","僅能消耗定向許可，不得使用一般檢索許可","75% 機率","連續 40 次","連續 60 次","必定獲得 UR","無法進行本池檢索","選擇完成後即鎖定，不可隨意更換"],
+    var RED=["每完成一次網站行動即可獲得 10 枚","僅能消耗定向許可，不得使用檢索許可","75% 機率","連續 40 次","連續 60 次","必定獲得 UR","無法進行本池檢索","選擇完成後即鎖定，不可隨意更換"],
         BOLD=["1 次免費常規檢索","至少獲得一張 SR（含）以上角色","六名 SSR／UR 角色","隱藏卡","提升至 2%","再提升 1%"],
         DIM=["・亦可透過","・獲得 UR 後","・免費次數不累積","・抽取仍有可能","・當本輪"];
     return t.split("\n").map(function(l){
@@ -7935,21 +7935,105 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       }
       return false;
     }
-    /* ----- 黑白符動畫：黑白交替、漸慢，停在結果；點一下關閉 ----- */
+    /* ----- 黑白符動畫：黑白交替、漸慢，停在結果；點一下關閉（檔案風格，與商店彈窗一致） ----- */
     function fu(win){
-      var f=document.createElement("div");f.setAttribute("role","dialog");f.setAttribute("aria-label","黑白符");
-      f.style.cssText="position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(8,5,5,.96);color:#e6ddcf;text-align:center";
-      f.innerHTML='<div style="width:120px;height:290px;border:1px solid #b5020f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:900 56px var(--serif,serif);box-shadow:0 0 36px rgba(181,2,15,.35)"><span>敕</span><span>令</span><span>符</span></div><div aria-live="polite" style="min-height:92px;font:700 30px/1.7 var(--serif,serif);letter-spacing:.2em"></div>';
+      if(!document.getElementById("drFuCss")){var cs=document.createElement("style");cs.id="drFuCss";cs.textContent=
+        "#drFu{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,2,2,.97);color:#e6ddcf;text-align:center}"
+       +"#drFu .fu-box{width:min(320px,100%);max-height:100%;overflow:auto;background:#0e0908;border:1px solid var(--line,#2b201d);border-top:2px solid var(--c-crit,#b5020f)}"
+       +"#drFu .fu-h{padding:14px 20px 12px;border-bottom:1px solid var(--line,#2b201d);text-align:left}"
+       +"#drFu .fu-h small{display:block;font:600 9px/1.8 var(--mono,monospace);letter-spacing:.4em;color:var(--c-crit,#b5020f)}"
+       +"#drFu .fu-h b{display:block;font:700 22px/1.4 var(--serif,serif);letter-spacing:.24em}"
+       +"#drFu .fu-stage{padding:22px 0 18px;background:radial-gradient(ellipse at 50% 50%,rgba(181,2,15,.2),transparent 70%)}"
+       +"#drFu .fu-card{--ink:#d9cfc0;--seal:#b5020f;position:relative;width:104px;height:min(264px,38vh);margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:#060303;color:var(--ink);border:1px solid rgba(181,2,15,.8)}"
+       +"#drFu .fu-card::before{content:'';position:absolute;inset:5px;border:1px solid currentColor;opacity:.28;pointer-events:none}"
+       +"#drFu .fu-card.w{--ink:#4a0a0e;background:#e6ddcf}"
+       +"#drFu .fu-card span{font:900 38px/1 var(--serif,serif)}"
+       +"#drFu .fu-card i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:1px solid var(--seal);outline:1px solid var(--seal);outline-offset:2px;color:var(--seal);font:900 30px/1 var(--serif,serif);font-style:normal}"
+       +"#drFu .fu-out{min-height:108px;padding:12px 20px;border-top:1px solid var(--line,#2b201d);display:flex;flex-direction:column;justify-content:center;gap:4px}"
+       +"#drFu .fu-out b{font:700 24px/1.5 var(--serif,serif);letter-spacing:.4em;text-indent:.4em}"
+       +"#drFu .fu-out p{margin:0;font:600 13px/1.7 var(--serif,serif);letter-spacing:.14em}"
+       +"#drFu .fu-out em{font-style:normal;color:#ff6b73}"
+       +"#drFu .fu-out small{font:600 10px/1.8 var(--mono,monospace);letter-spacing:.2em;color:var(--bone-dim,#a89f92)}"
+       +"#drFu button{display:block;width:100%;padding:14px;border:0;border-top:1px solid rgba(181,2,15,.6);border-radius:0;background:linear-gradient(180deg,#1a0a0a,#3a090c);color:#fff;font:600 12px/1.4 var(--mono,monospace);letter-spacing:.4em;text-indent:.4em;cursor:pointer}"
+       +"#drFu button:disabled{background:none;color:#776d63;cursor:default}";
+        document.head.appendChild(cs);}
+      var f=document.createElement("div");f.id="drFu";f.setAttribute("role","dialog");f.setAttribute("aria-label","黑白符");
+      f.innerHTML='<div class="fu-box"><div class="fu-h"><small>TALISMAN</small><b>黑白符</b></div><div class="fu-stage"><div class="fu-card"><span>敕</span><span>令</span><i>符</i></div></div><div class="fu-out" aria-live="polite"><small>判定中……</small></div><button type="button" disabled>CONFIRM</button></div>';
       ov.appendChild(f);
-      var card=f.firstChild,out=f.lastChild,i=0,done=false;
+      var card=f.querySelector(".fu-card"),out=f.querySelector(".fu-out"),ok=f.querySelector("button"),i=0,done=false;
       var N=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches?0:(win?18:19);
-      function paint(white){card.style.background=white?"#ece5d6":"#050303";card.style.color=white?"#8b0a12":"#d9cfc0";}
+      function paint(white){card.classList.toggle("w",white);}
       (function flip(){
         if(i<N){paint(i%2===0);i++;setTimeout(flip,70+i*i*.9);return;}
-        paint(win);done=true;
-        out.innerHTML=(win?"白符":"黑符")+'<br><span style="font-size:17px">SSR 機率'+(win?"上升":"下降")+'（'+(win?"7%":"0.7%")+'）</span><br><span style="font-size:12px;opacity:.6">點一下關閉</span>';
+        paint(win);done=true;ok.disabled=false;
+        out.innerHTML='<b>'+(win?"白符":"黑符")+'</b><p>SSR 機率'+(win?"上升":"下降")+'　4% → <em>'+(win?"7%":"0.7%")+'</em></p><small>接下來 10 抽生效</small>';
       })();
       f.addEventListener("click",function(e){e.stopPropagation();if(done)f.remove();});
+    }
+    /* ----- 哪有賭徒天天輸：專屬下注畫面（取代瀏覽器 prompt／alert）。按下 BET 才扣次數，關閉不扣 ----- */
+    function gam(price,day){
+      if(document.getElementById("drGam"))return;
+      if(!document.getElementById("drGamCss")){var cs=document.createElement("style");cs.id="drGamCss";cs.textContent=
+        "#drGam{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,2,2,.97);color:#e6ddcf;text-align:center}"
+       +"#drGam .gm-box{width:min(340px,100%);max-height:100%;overflow:auto;background:#0e0908;border:1px solid var(--line,#2b201d);border-top:2px solid var(--c-crit,#b5020f)}"
+       +"#drGam button{border:0;border-radius:0;background:none;color:inherit;font-family:inherit;cursor:pointer}"
+       +"#drGam button:disabled{opacity:.35;cursor:default}"
+       +"#drGam .gm-h{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 20px 12px;border-bottom:1px solid var(--line,#2b201d);text-align:left}"
+       +"#drGam .gm-h small{display:block;font:600 9px/1.8 var(--mono,monospace);letter-spacing:.4em;color:var(--c-crit,#b5020f)}"
+       +"#drGam .gm-h b{display:block;font:700 19px/1.5 var(--serif,serif);letter-spacing:.12em}"
+       +"#drGam .gm-x{font-size:18px;padding:0 0 8px 12px;color:var(--bone-dim,#a89f92)}"
+       +"#drGam .gm-odds{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line,#2b201d);border-bottom:1px solid var(--line,#2b201d)}"
+       +"#drGam .gm-odds div{background:#0e0908;padding:10px 0;transition:background .1s}"
+       +"#drGam .gm-odds b{display:block;font:700 20px/1.4 var(--serif,serif)}"
+       +"#drGam .gm-odds small{display:block;font:600 10px/1.6 var(--mono,monospace);letter-spacing:.16em;color:var(--bone-dim,#a89f92)}"
+       +"#drGam .gm-odds div.on{background:linear-gradient(180deg,#1a0a0a,#5c0d11);box-shadow:inset 0 -2px 0 #d6101e}"
+       +"#drGam .gm-mid{min-height:184px;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px;background:radial-gradient(ellipse at 50% 50%,rgba(181,2,15,.18),transparent 70%)}"
+       +"#drGam .gm-mid>small{font:600 10px/1.6 var(--mono,monospace);letter-spacing:.24em;color:var(--bone-dim,#a89f92)}"
+       +"#drGam .gm-step{display:flex;align-items:center;justify-content:center;gap:14px}"
+       +"#drGam .gm-step button{width:42px;height:42px;border:1px solid var(--line,#2b201d);font-size:20px}"
+       +"#drGam .gm-step input{width:110px;padding:2px 0;border:0;border-bottom:1px solid var(--c-crit,#b5020f);border-radius:0;background:none;color:#e6ddcf;text-align:center;font:700 40px/1.3 var(--serif,serif)}"
+       +"#drGam .gm-q{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}"
+       +"#drGam .gm-q button{padding:7px 0;border:1px solid var(--line,#2b201d);font:600 11px var(--mono,monospace);letter-spacing:.1em}"
+       +"#drGam .gm-mid strong{font:700 28px/1.5 var(--serif,serif);letter-spacing:.3em;text-indent:.3em}"
+       +"#drGam .gm-mid p{margin:0;font:600 14px/1.8 var(--serif,serif);letter-spacing:.1em}"
+       +"#drGam .gm-mid em{font-style:normal;color:#ff6b73}"
+       +"#drGam .gm-ok{display:block;width:100%;padding:15px;border-top:1px solid rgba(181,2,15,.6);background:linear-gradient(180deg,#1a0a0a,#3a090c);color:#fff;font:600 12px/1.4 var(--mono,monospace);letter-spacing:.4em;text-indent:.4em}";
+        document.head.appendChild(cs);}
+      var max=Math.min(50,tk(1));if(max<1){toast("沒有可下注的檢索許可");return;}
+      var f=document.createElement("div");f.id="drGam";f.setAttribute("role","dialog");f.setAttribute("aria-label","哪有賭徒天天輸");
+      f.innerHTML='<div class="gm-box"><div class="gm-h"><div><small>GAMBLING TICKET</small><b>哪有賭徒天天輸</b></div><button type="button" class="gm-x" data-g="x" aria-label="關閉">✕</button></div>'
+        +'<div class="gm-odds"><div data-m="0"><b>×0</b><small>54%</small></div><div data-m="2"><b>×2</b><small>45%</small></div><div data-m="3"><b>×3</b><small>1%</small></div></div>'
+        +'<div class="gm-mid" aria-live="polite"><small>下注檢索許可　持有 '+tk(1)+'</small><div class="gm-step"><button type="button" data-g="-1" aria-label="減少">－</button><input type="number" inputmode="numeric" min="1" max="'+max+'" value="1" aria-label="下注數量"><button type="button" data-g="1" aria-label="增加">＋</button></div>'
+        +'<div class="gm-q"><button type="button" data-v="1">1</button><button type="button" data-v="10">10</button><button type="button" data-v="25">25</button><button type="button" data-v="50">MAX</button></div></div>'
+        +'<button type="button" class="gm-ok" data-g="bet">BET</button></div>';
+      ov.appendChild(f);
+      var inp=f.querySelector("input"),mid=f.querySelector(".gm-mid"),ok=f.querySelector(".gm-ok"),x=f.querySelector(".gm-x"),cells=f.querySelectorAll(".gm-odds div"),busy=false,over=false;
+      function set(v){inp.value=Math.max(1,Math.min(max,Math.floor(v)||1));}
+      inp.addEventListener("change",function(){set(+inp.value);});
+      function bet(){
+        var stake=+inp.value;
+        if(!(stake>=1&&stake<=max&&stake===Math.floor(stake)&&stake<=tk(1))){toast("押注數量不正確");set(stake);return;}
+        if(used("gam",day)||coin()<price){toast(used("gam",day)?"已購買過":"金幣不足");f.remove();draw_();return;}
+        coin(coin()-price);DS.setItem("drBuy_gam",day);
+        /* 先結算入帳，再播動畫 */
+        var r=Math.random()*100,mul=r<1?3:r<46?2:0;tk(1,tk(1)+stake*(mul-1));permitShow();draw_();
+        busy=true;ok.disabled=x.disabled=true;mid.innerHTML='<small>開獎中……</small><strong>'+stake+'</strong>';
+        var still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,N=still?0:15+(mul===0?0:mul===2?1:2),i=0;
+        function light(k){for(var j=0;j<3;j++)cells[j].classList.toggle("on",j===k);}
+        (function spin(){
+          if(i<N){light(i%3);i++;setTimeout(spin,60+i*i*.9);return;}
+          light(mul===0?0:mul===2?1:2);busy=false;over=true;ok.disabled=x.disabled=false;ok.textContent="CONFIRM";
+          mid.innerHTML='<strong>'+(mul?"贏了":"全虧")+'</strong><p>'+(mul?mul+' 倍，拿回 <em>'+stake*mul+'</em> 張':'失去 <em>'+stake+'</em> 張')+'</p><small>目前持有檢索許可 '+tk(1)+'</small>';
+        })();
+      }
+      f.addEventListener("click",function(e){
+        e.stopPropagation();if(busy)return;var b=e.target.closest("button");if(!b)return;
+        if(b.dataset.v){set(+b.dataset.v);return;}
+        var g=b.dataset.g;
+        if(g==="x"||(g==="bet"&&over)){f.remove();return;}
+        if(g==="bet"){bet();return;}
+        set((+inp.value||0)+(+g));
+      });
     }
     function give(c,quiet){var o=owned();o[c.n]=(o[c.n]||0)+1;DS.setItem("drOwned",JSON.stringify(o));announce(c);if(!quiet)alert("獲得 "+rar(c)+"｜"+c.n);}
     function wip(){op.textContent=isAd()?"商店":"商店（施工中）";}
@@ -7969,7 +8053,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       }
       var g=G.filter(function(x){return x[0]===a;})[0],t=g[3]?wk():dayKey();
       if(used(a,t)||coin()<g[2]){toast(used(a,t)?"已購買過":"金幣不足");draw_();return;}
-      var isPk=g[3]&&a!=="t10",list=isPk?pool(a):[],c=null,stake=0;
+      var isPk=g[3]&&a!=="t10",list=isPk?pool(a):[],c=null;
       if(a==="pickS"){if(!list.length)return;buyOpen(list,function(x){
         /* 選完才扣款；扣款前再確認一次次數與金幣 */
         if(used(a,t)||coin()<g[2]){toast(used(a,t)?"已購買過":"金幣不足");draw_();return;}
@@ -7979,12 +8063,11 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         {if(a==="rndH"&&list.every(function(x){return owned()[x.n];})&&!confirm("隱藏卡已全收齊，只會出已擁有的卡。仍要購買？"))return;c=list[Math.floor(Math.random()*list.length)];}
       }
       if(a==="bet"){if(+DS.getItem("drBetN")>0){toast("上一個黑白符還沒用完");return;}if(!confirm(NOTE.bet+"\n現在啟動？"))return;}
-      if(a==="gam"){stake=Math.floor(+prompt("押幾張常規許可？（1–50，持有 "+tk(1)+"）"));if(!(stake>=1&&stake<=50&&stake<=tk(1))){toast("押注數量不正確");return;}}
+      if(a==="gam"){gam(g[2],t);return;}
       coin(coin()-g[2]);DS.setItem("drBuy_"+a,t);
       if(c&&(a==="newH"||a==="rndH")){give(c,true);m.classList.remove("on");tl=null;draw(c);}else if(c)give(c);
       if(a==="t10"){tk(1,tk(1)+10);permitShow();toast("檢索許可 +10");}
       if(a==="bet"){var win=Math.random()<.5;DS.setItem("drBetR",win?7:.7);DS.setItem("drBetN",10);fu(win);}
-      if(a==="gam"){var x=Math.random()*100,mul=x<1?3:x<46?2:0;tk(1,tk(1)+stake*(mul-1));permitShow();alert(mul?"贏了！"+mul+" 倍，拿回 "+stake*mul+" 張":"全虧，失去 "+stake+" 張");}
       draw_();
     });
   })();
