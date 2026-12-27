@@ -7505,10 +7505,10 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
   ov.appendChild(pm);
   var gift="",buy=null;
   /* SSR 自選包：沿用選角視窗，單選一張 */
-  function buyOpen(list,done){gift="";buy={list:list,done:done};sel=[];delete pm.dataset.ask;pm.style.zIndex=60;pm.dataset.buy=1;pkDraw();$("pkList").scrollTop=0;pm.classList.add("on");}
+  function buyOpen(list,done,note){gift="";buy={list:list,done:done,note:note};sel=[];delete pm.dataset.ask;pm.style.zIndex=60;pm.dataset.buy=1;pkDraw();$("pkList").scrollTop=0;pm.classList.add("on");}
   function giftOpen(r){buy=null;gift=r;sel=[];pkDraw();pm.classList.add("on");}
   function pkDraw(){
-    if(buy){pm.querySelector(".dr-mh small").textContent="SHOP";$("pkNote").innerHTML="<li><b>確定後無法更改</b></li><li>選 1 張 SSR（含隱藏卡），350 金幣</li>";$("pkT").textContent="SELECT SSR "+sel.length+"/1";$("pkOk").textContent="CONFIRM";var sy=$("pkList").scrollTop,have=owned();
+    if(buy){pm.querySelector(".dr-mh small").textContent="SHOP";$("pkNote").innerHTML=buy.note||"<li><b>確定後無法更改</b></li><li>選 1 張 SSR（含隱藏卡），350 金幣</li>";$("pkT").textContent="SELECT SSR "+sel.length+"/1";$("pkOk").textContent="CONFIRM";var sy=$("pkList").scrollTop,have=owned();
       $("pkList").innerHTML=buy.list.map(function(c){return '<button type="button" data-n="'+c.n+'" aria-pressed="'+(sel[0]===c.n)+'"><small>SSR'+(have[c.n]?" · GET":"")+'</small>'+c.n+'</button>';}).join("");$("pkList").scrollTop=sy;return;}
     pm.querySelector(".dr-mh small").textContent=gift?"CHECK-IN REWARD":"TARGETED SEARCH";
     $("pkNote").innerHTML=gift?"<li><b>確定後無法更改</b></li>":"<li><b>確定後無法更改</b></li><li>自選角色全部抽到後，才能重新選擇</li>";
@@ -7873,33 +7873,116 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       var old=m.querySelector(".dr-mb"),y=old?old.scrollTop:0;
       m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="商店"><div class="dr-mh"><div><small>SHOP</small><b>商店</b></div><span class="sp-c">金幣 '+(isAd()?"∞":coin())+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb">'+G.map(function(g){
         var u=used(g[0],g[3]?wk():dayKey()),none=g[0]==="newH"&&!pool("newH").length,poor=coin()<g[2];
+        if(g[0]==="gam"&&+DS.getItem("drGamFree")>0){u=false;poor=false;}
         return '<div class="sp-r"><div><b>'+g[1]+'</b><small>'+(g[3]?"每週 1 次":"每天 1 次")+'　'+g[2]+' 金幣</small>'+(NOTE[g[0]]?'<small>'+NOTE[g[0]]+'</small>':'')+'</div><button type="button" data-a="'+g[0]+'"'+(u||none||poor?' disabled':'')+'>'+(none?"已全收錄":u?"已購買":poor?"金幣不足":"購買")+'</button></div>';
-      }).join("")+'</div><button type="button" class="sp-f" data-a="sell">一鍵賣出重複（每張保留 1 張）</button><button type="button" class="sp-f" style="margin-top:0" data-a="pick">選擇賣出</button><div style="display:flex;gap:8px;margin:0 18px 14px"><button type="button" class="sp-f" style="flex:1;margin:0" data-a="send">送黑白符給朋友（20）</button><button type="button" class="sp-f" style="flex:1;margin:0" data-a="claim">輸入贈禮碼</button></div></div>';
+      }).join("")+'</div><button type="button" class="sp-f" data-a="sell">一鍵賣出重複（每張保留 1 張）</button><button type="button" class="sp-f" style="margin-top:0" data-a="pick">選擇賣出</button><div style="display:flex;gap:8px;margin:0 18px 14px"><button type="button" class="sp-f" style="flex:1;margin:0" data-a="gift">贈禮</button><button type="button" class="sp-f" style="flex:1;margin:0" data-a="gclaim">輸入贈禮碼</button></div></div>';
       m.querySelector(".dr-mb").scrollTop=y;
     }
-    /* ----- 贈禮：drawGifts/{碼}；領取即刪除，24 小時沒領由送禮者領回 ----- */
-    var DAY=86400000;
+    /* ----- 贈禮：drawGifts/{碼}={from,ts,k,n,q}；領取即刪除，24 小時沒領由送禮者領回 -----
+       k：商品代號（直接花金幣買來送）、"card"（n＝卡名）、"t1"／"t2"（檢索／定向許可，q＝數量）。
+       包類（G 裡 g[3]＝1）每個帳號永久只能送一次（drGiftPk_代號），和自己購買分開算；黑白符、門票沿用每天 1 次。 */
+    var DAY=86400000,gv=null,gbusy=false;
     function gref(c){return firebase.database().ref("drawGifts/"+c);}
     function sent(v){if(v===undefined){try{return JSON.parse(DS.getItem("drSent"))||[];}catch(e){return [];}}DS.setItem("drSent",JSON.stringify(v));}
     /* 原子性取走贈禮：同一份只有一個人拿得到 */
     function take(code,ok,done){var got=null;gref(code).transaction(function(v){got=null;if(v===null)return v;if(!ok(v))return;got=v;return null;},function(err,com){done(err,com?got:null);},false);}
-    function send(){
-      if(used("bet",dayKey())){toast("今天的黑白符已購買過");return;}
-      if(coin()<20){toast("金幣不足");return;}
-      if(!confirm("花 20 金幣送出黑白符？朋友 24 小時內未使用會退回。"))return;
-      var code=gref("").push().key.slice(-8).replace(/[^A-Za-z0-9]/g,"x");
-      gref(code).set({from:Auth.uid(),ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){
-        coin(coin()-20);DS.setItem("drBuy_bet",dayKey());sent(sent().concat(code));draw_();prompt("把贈禮碼傳給朋友：",code);
-      }).catch(function(){toast("送出失敗");});
+    function goods(k){return G.filter(function(x){return x[0]===k;})[0];}
+    function card(n){return CH.filter(function(c){return c.n===n;})[0];}
+    function gnum(q){return Math.max(1,Math.min(999,Math.floor(+q)||1));}
+    function gname(v){var k=v.k||"bet";if(k==="card"){var c=card(v.n);return c?rar(c)+"｜"+c.n:"";}if(k==="t1"||k==="t2")return (k==="t1"?"檢索許可":"定向許可")+" ×"+gnum(v.q);var g=goods(k);return g?g[1]:"";}
+    /* 不能送的原因；可以送回傳空字串 */
+    function blocked(v){
+      var k=v.k;
+      if(k==="card")return (owned()[v.n]||0)>0?"":"未持有";
+      if(k==="t1"||k==="t2")return tk(k==="t1"?1:2)>=v.q&&v.q>=1?"":"數量不足";
+      var g=goods(k);
+      if(g[3]){if(!isAd()&&DS.getItem("drGiftPk_"+k))return "已送過";}
+      else if(used(k,dayKey()))return "今天已購買";
+      return coin()<g[2]?"金幣不足":"";
     }
-    function claim(){
-      if(+DS.getItem("drBetN")>0){toast("上一個黑白符還沒用完");return;}
-      var code=(prompt("輸入贈禮碼：")||"").trim();if(!/^[\w-]{8}$/.test(code))return;
-      if(!confirm(NOTE.bet+"\n現在使用？"))return;
-      take(code,function(v){return v.from!==Auth.uid()&&nowMs()-v.ts<DAY;},function(err,g){
-        if(err||!g){toast("贈禮碼無效、已使用或已過期");return;}
-        var win=Math.random()<.5;DS.setItem("drBetR",win?7:.7);DS.setItem("drBetN",10);fu(win);
+    function shell(title,body,foot){
+      m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="'+title+'"><div class="dr-mh"><div><small>GIFT</small><b>'+title+'</b></div><span class="sp-c">金幣 '+(isAd()?"∞":coin())+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb">'+body+'</div>'+foot+'</div>';
+    }
+    function foot(a,t,back){return (a?'<button type="button" class="sp-f" style="border-color:var(--c-crit,#b5020f);background:rgba(181,2,15,.18)" data-a="'+a+'">'+t+'</button>':'')+'<button type="button" class="sp-f" style="margin-top:0" data-a="'+back+'">'+(back==="back"?"返回商店":"返回")+'</button>';}
+    function row(a,key,title,sub,why,label){return '<div class="sp-r"><div><b>'+title+'</b><small>'+sub+'</small></div><button type="button" data-a="'+a+'" data-k="'+key+'"'+(why?' disabled':'')+'>'+(why||label||"贈送")+'</button></div>';}
+    function head(t){return '<p style="margin:16px 0 0;font:600 10px/1.8 var(--mono,monospace);letter-spacing:.3em;color:var(--c-crit,#b5020f)">'+t+'</p>';}
+    function giftList(){
+      var o=owned(),shop=function(g){var why=blocked({k:g[0]});return row("gpick",g[0],g[1],g[2]+" 金幣　"+(g[3]?"永久限送 1 次":"每天 1 次"),why);};
+      var cards=CH.filter(function(c){return (o[c.n]||0)>0;}).sort(function(a,b){return rank(b)-rank(a);});
+      shell("贈禮",head("包類　直接買來送")+G.filter(function(g){return g[3];}).map(shop).join("")
+        +head("道具　直接買來送")+G.filter(function(g){return !g[3];}).map(shop).join("")
+        +head("持有許可")+[["t1","檢索許可",tk(1)],["t2","定向許可",tk(2)]].map(function(p){return row("gpick",p[0],p[1],"持有 "+p[2],p[2]>0?"":"沒有");}).join("")
+        +head("持有卡片")+(cards.length?cards.map(function(c){return row("gpick","c"+CH.indexOf(c),c.n,rar(c)+"　持有 "+o[c.n],"");}).join(""):'<p>沒有卡片</p>'),
+        foot("","","back"));
+    }
+    function confirmView(){
+      var v=gv,k=v.k,g=goods(k),note;
+      if(k==="card")note=(owned()[v.n]||0)>1?"送出後你會少 1 張。":"<b style=\"display:inline;color:#ff6b73;font-size:inherit\">這是你最後一張，送出後圖鑑會失去它。</b>";
+      else if(k==="t1"||k==="t2")note="持有 "+tk(k==="t1"?1:2)+"。要送幾個？<br><input id=\"gfQ\" type=\"number\" inputmode=\"numeric\" min=\"1\" value=\"1\" style=\"width:120px;margin-top:8px;padding:6px 0;border:0;border-bottom:1px solid var(--c-crit,#b5020f);border-radius:0;background:none;color:#e6ddcf;text-align:center;font:700 26px var(--serif,serif)\">";
+      else note="花 "+g[2]+" 金幣買給朋友。"+(g[3]?"這項商品永久只能送一次。":"會用掉你今天的購買次數。");
+      shell("確認贈送",'<div style="padding:24px 0;text-align:center"><b style="font:700 18px/1.6 var(--serif,serif)">'+(k==="t1"?"檢索許可":k==="t2"?"定向許可":gname(v))+'</b><p>'+note+'</p><small>朋友 24 小時內未領取會退回給你。</small></div>',foot("gsend","產生贈禮碼","gift"));
+    }
+    function codeView(code){
+      shell("贈禮碼",'<div style="padding:24px 0;text-align:center"><p>把贈禮碼傳給朋友</p><b id="gfCode" style="display:block;font:700 30px/1.8 var(--mono,monospace);letter-spacing:.18em;user-select:all;-webkit-user-select:all">'+code+'</b><small>24 小時內有效</small></div>',foot("gcopy","複製贈禮碼","gift"));
+    }
+    function doSend(){
+      if(gbusy)return;var v={k:gv.k},k=gv.k,g=goods(k);
+      if(k==="card")v.n=gv.n;
+      if(k==="t1"||k==="t2"){v.q=Math.floor(+$("gfQ").value);if(!(v.q>=1&&v.q<=999)){toast("數量不正確");return;}}
+      var why=blocked(v);if(why){toast(why);return;}
+      gbusy=true;
+      var code=gref("").push().key.slice(-8).replace(/[^A-Za-z0-9]/g,"x");
+      var data={from:Auth.uid(),ts:firebase.database.ServerValue.TIMESTAMP,k:k};if(v.n)data.n=v.n;if(v.q)data.q=v.q;
+      gref(code).set(data).then(function(){
+        gbusy=false;
+        if(k==="card"){var o=owned();o[v.n]=Math.max(0,(o[v.n]||0)-1);if(!o[v.n])delete o[v.n];DS.setItem("drOwned",JSON.stringify(o));}
+        else if(v.q){var t=k==="t1"?1:2;tk(t,tk(t)-v.q);permitShow();}
+        else{coin(coin()-g[2]);if(g[3])DS.setItem("drGiftPk_"+k,"1");else DS.setItem("drBuy_"+k,dayKey());}
+        sent(sent().concat(code));codeView(code);
+      }).catch(function(){gbusy=false;toast("送出失敗");});
+    }
+    function claimView(){
+      shell("輸入贈禮碼",'<div style="padding:24px 0;text-align:center"><input id="gfIn" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="贈禮碼" style="width:100%;padding:8px 0;border:0;border-bottom:1px solid var(--c-crit,#b5020f);border-radius:0;background:none;color:#e6ddcf;text-align:center;font:700 26px var(--mono,monospace);letter-spacing:.18em"></div>',foot("gcheck","查詢","back"));
+    }
+    function valid(v){return !!v&&v.from!==Auth.uid()&&nowMs()-v.ts<DAY&&!!gname(v);}
+    function check(){
+      var code=$("gfIn").value.trim();if(!/^[\w-]{8}$/.test(code)){toast("贈禮碼是 8 個字元");return;}
+      gref(code).once("value").then(function(sn){
+        var v=sn.val();if(!valid(v)){toast("贈禮碼無效、已使用或已過期");return;}
+        gv={code:code,v:v};
+        shell("收到贈禮",'<div style="padding:24px 0;text-align:center"><b style="font:700 18px/1.6 var(--serif,serif)">'+gname(v)+'</b>'+(NOTE[v.k||"bet"]?'<p>'+NOTE[v.k||"bet"]+'</p>':'')+'</div>',foot("gtake","領取","gclaim"));
+      }).catch(function(){toast("讀取失敗");});
+    }
+    function result(t){shell("已領取",'<div style="padding:32px 0;text-align:center"><b style="font:700 18px/1.6 var(--serif,serif)">'+t+'</b></div>',foot("","","back"));}
+    function accept(){
+      if(gbusy)return;var code=gv.code,v=gv.v,k=v.k||"bet";
+      if(k==="bet"&&+DS.getItem("drBetN")>0){toast("上一個黑白符還沒用完");return;}
+      if(k==="newH"&&!pool("newH").length){toast("你的隱藏卡已全收錄，無法領取");return;}
+      var claim=function(after){
+        gbusy=true;
+        take(code,function(x){return valid(x)&&(x.k||"bet")===k;},function(err,got){
+          gbusy=false;if(err||!got){toast("贈禮碼無效、已使用或已過期");return;}
+          after(got);
+        });
+      };
+      if(k==="pickS"){buyOpen(pool("pickS"),function(c){claim(function(){give(c,true);result("SSR｜"+c.n);});},"<li><b>確定後無法更改</b></li><li>贈禮：選 1 張 SSR（含隱藏卡）</li>");return;}
+      claim(function(got){
+        if(k==="bet"){var win=Math.random()<.5;DS.setItem("drBetR",win?7:.7);DS.setItem("drBetN",10);draw_();fu(win);return;}
+        if(k==="newH"||k==="rndH"){var list=pool(k),c=list[Math.floor(Math.random()*list.length)];give(c,true);draw_();m.classList.remove("on");tl=null;draw(c);return;}
+        if(k==="gam"){DS.setItem("drGamFree",(+DS.getItem("drGamFree")||0)+1);toast("收到門票，可在商店使用");draw_();return;}
+        if(k==="card"){var cd=card(got.n);give(cd,true);result(gname(got));return;}
+        var t=k==="t2"?2:1,q=k==="t10"?10:gnum(got.q);tk(t,tk(t)+q);permitShow();result((t===2?"定向許可":"檢索許可")+" +"+q);
       });
+    }
+    function giftAct(a,b){
+      if(a==="gift"){giftList();return true;}
+      if(a==="gpick"){var k=b.dataset.k;gv=k.charAt(0)==="c"?{k:"card",n:CH[+k.slice(1)].n}:{k:k};confirmView();return true;}
+      if(a==="gsend"){doSend();return true;}
+      if(a==="gcopy"){var s=$("gfCode").textContent;if(navigator.clipboard)navigator.clipboard.writeText(s).then(function(){toast("已複製");},function(){toast("請長按贈禮碼複製");});else toast("請長按贈禮碼複製");return true;}
+      if(a==="gclaim"){claimView();return true;}
+      if(a==="gcheck"){check();return true;}
+      if(a==="gtake"){accept();return true;}
+      return false;
     }
     function refund(){
       sent().forEach(function(code){
@@ -7907,7 +7990,14 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
           var v=sn.val(),drop=function(){sent(sent().filter(function(x){return x!==code;}));};
           if(!v){drop();return;}
           if(nowMs()-v.ts<DAY)return;
-          take(code,function(){return true;},function(err,g){if(!err&&g){drop();coin(coin()+20);toast("贈禮未使用，退回 20 金幣");draw_();}});
+          take(code,function(){return true;},function(err,got){
+            if(err||!got)return;drop();
+            var k=got.k||"bet",g=goods(k);
+            if(k==="card"){var o=owned();o[got.n]=(o[got.n]||0)+1;DS.setItem("drOwned",JSON.stringify(o));}
+            else if(k==="t1"||k==="t2"){var t=k==="t1"?1:2;tk(t,tk(t)+gnum(got.q));permitShow();}
+            else if(g){coin(coin()+g[2]);if(g[3])DS.removeItem("drGiftPk_"+k);}
+            toast("贈禮未領取，已退回");draw_();
+          });
         }).catch(function(){});
       });
     }
@@ -7929,9 +8019,11 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       if(a==="inc"||a==="dec"){var c=CH[+b.dataset.i],max=(owned()[c.n]||1)-1;pk[c.n]=Math.max(0,Math.min(max,(pk[c.n]||0)+(a==="inc"?1:-1)));pickView();return true;}
       if(a==="ok"){
         var T=total(),o=owned();if(!T.n){toast("請先選擇要賣的卡");return true;}
-        if(!confirm("賣出 "+T.n+" 張，獲得 "+T.t+" 金幣？"))return true;
-        dups().forEach(function(c){o[c.n]-=Math.min(pk[c.n]||0,o[c.n]-1);});
-        DS.setItem("drOwned",JSON.stringify(o));coin(coin()+T.t);toast("金幣 +"+T.t);pk={};pickView();return true;
+        ask("賣出卡片","賣出 "+T.n+" 張，獲得 "+T.t+" 金幣？",function(){
+          var o=owned(),T=total();if(!T.n)return;
+          dups().forEach(function(c){o[c.n]-=Math.min(pk[c.n]||0,o[c.n]-1);});
+          DS.setItem("drOwned",JSON.stringify(o));coin(coin()+T.t);toast("金幣 +"+T.t);pk={};pickView();
+        });return true;
       }
       return false;
     }
@@ -7944,11 +8036,14 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
        +"#drFu .fu-h small{display:block;font:600 9px/1.8 var(--mono,monospace);letter-spacing:.4em;color:var(--c-crit,#b5020f)}"
        +"#drFu .fu-h b{display:block;font:700 22px/1.4 var(--serif,serif);letter-spacing:.24em}"
        +"#drFu .fu-stage{padding:22px 0 18px;background:radial-gradient(ellipse at 50% 50%,rgba(181,2,15,.2),transparent 70%)}"
-       +"#drFu .fu-card{--ink:#d9cfc0;--seal:#b5020f;position:relative;width:104px;height:min(264px,38vh);margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:#060303;color:var(--ink);border:1px solid rgba(181,2,15,.8)}"
-       +"#drFu .fu-card::before{content:'';position:absolute;inset:5px;border:1px solid currentColor;opacity:.28;pointer-events:none}"
-       +"#drFu .fu-card.w{--ink:#4a0a0e;background:#e6ddcf}"
-       +"#drFu .fu-card span{font:900 38px/1 var(--serif,serif)}"
-       +"#drFu .fu-card i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:1px solid var(--seal);outline:1px solid var(--seal);outline-offset:2px;color:var(--seal);font:900 30px/1 var(--serif,serif);font-style:normal}"
+       +"#drFu .fu-card{--paper:#0a0606;--ink:#d8c9ae;--seal:#b5101c;width:min(132px,17vh);margin:0 auto;filter:drop-shadow(0 0 14px rgba(181,2,15,.45))}"
+       +"#drFu .fu-card.w{--paper:#d9c7a0;--ink:#8e0d12;--seal:#a80c14}"
+       +"#drFu .fu-card svg{display:block;width:100%;height:auto}"
+       +"#drFu .fu-card .pp{fill:var(--paper);stroke:var(--seal);stroke-width:.8}"
+       +"#drFu .fu-card .ink{stroke:var(--ink)}"
+       +"#drFu .fu-card .ink text{fill:var(--ink);stroke:none;text-anchor:middle;font:900 30px var(--serif,serif)}"
+       +"#drFu .fu-card .seal rect{fill:var(--seal)}"
+       +"#drFu .fu-card .seal text{fill:#f0e4cc;text-anchor:middle;font:900 19px var(--serif,serif)}"
        +"#drFu .fu-out{min-height:108px;padding:12px 20px;border-top:1px solid var(--line,#2b201d);display:flex;flex-direction:column;justify-content:center;gap:4px}"
        +"#drFu .fu-out b{font:700 24px/1.5 var(--serif,serif);letter-spacing:.4em;text-indent:.4em}"
        +"#drFu .fu-out p{margin:0;font:600 13px/1.7 var(--serif,serif);letter-spacing:.14em}"
@@ -7958,7 +8053,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
        +"#drFu button:disabled{background:none;color:#776d63;cursor:default}";
         document.head.appendChild(cs);}
       var f=document.createElement("div");f.id="drFu";f.setAttribute("role","dialog");f.setAttribute("aria-label","黑白符");
-      f.innerHTML='<div class="fu-box"><div class="fu-h"><small>TALISMAN</small><b>黑白符</b></div><div class="fu-stage"><div class="fu-card"><span>敕</span><span>令</span><i>符</i></div></div><div class="fu-out" aria-live="polite"><small>判定中……</small></div><button type="button" disabled>CONFIRM</button></div>';
+      f.innerHTML='<div class="fu-box"><div class="fu-h"><small>TALISMAN</small><b>黑白符</b></div><div class="fu-stage"><div class="fu-card"><svg viewBox="0 0 120 300" aria-hidden="true"><defs><filter id="fuInk" x="-10%" y="-5%" width="120%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter><filter id="fuGr"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .08  0 0 0 .5 0"/></filter></defs><path class="pp" d="M3 4L40 2L82 4L117 2L116 74L118 160L115 232L117 297L84 295L60 298L31 295L4 298L5 214L2 140L5 70Z"/><rect x="3" y="3" width="114" height="294" filter="url(#fuGr)" opacity=".55"/><g class="ink" filter="url(#fuInk)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4.5" d="M30 20Q37 27 41 33Q44 23 52 15M50 14Q57 21 61 28Q64 18 72 10M71 20Q77 27 81 33Q84 23 92 15"/><text x="60" y="62">敕</text><text x="60" y="93">令</text><path stroke-width="3.6" d="M32 106Q60 98 90 105Q96 112 86 114M40 118H80M60 106V236"/><path stroke-width="3" d="M42 128H78V150H42ZM42 139H78M60 156C28 158 30 182 50 180C66 178 60 164 50 170M60 156C92 158 90 182 70 180C54 178 60 164 70 170"/><path stroke-width="3" d="M34 188L86 192L40 204L82 209L46 220Q60 228 78 219"/><path stroke-width="4.8" d="M60 236C60 256 30 252 34 238C38 228 52 236 46 243M60 236C62 262 80 270 98 250"/><path stroke-width="1.6" d="M17 112L22 134L15 158L21 182M103 112L98 134L105 158L99 182"/><path stroke-width="6.5" d="M17 112h.1M22 134h.1M15 158h.1M21 182h.1M103 112h.1M98 134h.1M105 158h.1M99 182h.1"/></g><g class="seal" filter="url(#fuInk)"><rect x="17" y="260" width="28" height="28"/><text x="31" y="281">符</text></g></svg></div></div><div class="fu-out" aria-live="polite"><small>判定中……</small></div><button type="button" disabled>CONFIRM</button></div>';
       ov.appendChild(f);
       var card=f.querySelector(".fu-card"),out=f.querySelector(".fu-out"),ok=f.querySelector("button"),i=0,done=false;
       var N=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches?0:(win?18:19);
@@ -7971,7 +8066,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       f.addEventListener("click",function(e){e.stopPropagation();if(done)f.remove();});
     }
     /* ----- 哪有賭徒天天輸：專屬下注畫面（取代瀏覽器 prompt／alert）。按下 BET 才扣次數，關閉不扣 ----- */
-    function gam(price,day){
+    function gam(price,day,free){
       if(document.getElementById("drGam"))return;
       if(!document.getElementById("drGamCss")){var cs=document.createElement("style");cs.id="drGamCss";cs.textContent=
         "#drGam{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,2,2,.97);color:#e6ddcf;text-align:center}"
@@ -7982,6 +8077,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
        +"#drGam .gm-h small{display:block;font:600 9px/1.8 var(--mono,monospace);letter-spacing:.4em;color:var(--c-crit,#b5020f)}"
        +"#drGam .gm-h b{display:block;font:700 19px/1.5 var(--serif,serif);letter-spacing:.12em}"
        +"#drGam .gm-x{font-size:18px;padding:0 0 8px 12px;color:var(--bone-dim,#a89f92)}"
+       +"#drGam .gm-odds[hidden]{display:none!important}"
        +"#drGam .gm-odds{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line,#2b201d);border-bottom:1px solid var(--line,#2b201d)}"
        +"#drGam .gm-odds div{background:#0e0908;padding:10px 0;transition:background .1s}"
        +"#drGam .gm-odds b{display:block;font:700 20px/1.4 var(--serif,serif)}"
@@ -8002,7 +8098,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       var max=Math.min(50,tk(1));if(max<1){toast("沒有可下注的檢索許可");return;}
       var f=document.createElement("div");f.id="drGam";f.setAttribute("role","dialog");f.setAttribute("aria-label","哪有賭徒天天輸");
       f.innerHTML='<div class="gm-box"><div class="gm-h"><div><small>GAMBLING TICKET</small><b>哪有賭徒天天輸</b></div><button type="button" class="gm-x" data-g="x" aria-label="關閉">✕</button></div>'
-        +'<div class="gm-odds"><div data-m="0"><b>×0</b><small>54%</small></div><div data-m="2"><b>×2</b><small>45%</small></div><div data-m="3"><b>×3</b><small>1%</small></div></div>'
+        +'<div class="gm-odds" hidden><div data-m="0"><b>×0</b><small>54%</small></div><div data-m="2"><b>×2</b><small>45%</small></div><div data-m="3"><b>×3</b><small>1%</small></div></div>'
         +'<div class="gm-mid" aria-live="polite"><small>下注檢索許可　持有 '+tk(1)+'</small><div class="gm-step"><button type="button" data-g="-1" aria-label="減少">－</button><input type="number" inputmode="numeric" min="1" max="'+max+'" value="1" aria-label="下注數量"><button type="button" data-g="1" aria-label="增加">＋</button></div>'
         +'<div class="gm-q"><button type="button" data-v="1">1</button><button type="button" data-v="10">10</button><button type="button" data-v="25">25</button><button type="button" data-v="50">MAX</button></div></div>'
         +'<button type="button" class="gm-ok" data-g="bet">BET</button></div>';
@@ -8013,11 +8109,11 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       function bet(){
         var stake=+inp.value;
         if(!(stake>=1&&stake<=max&&stake===Math.floor(stake)&&stake<=tk(1))){toast("押注數量不正確");set(stake);return;}
-        if(used("gam",day)||coin()<price){toast(used("gam",day)?"已購買過":"金幣不足");f.remove();draw_();return;}
-        coin(coin()-price);DS.setItem("drBuy_gam",day);
+        if(free?!(+DS.getItem("drGamFree")>0):used("gam",day)||coin()<price){toast(used("gam",day)?"已購買過":"金幣不足");f.remove();draw_();return;}
+        if(free)DS.setItem("drGamFree",+DS.getItem("drGamFree")-1);else{coin(coin()-price);DS.setItem("drBuy_gam",day);}
         /* 先結算入帳，再播動畫 */
         var r=Math.random()*100,mul=r<1?3:r<46?2:0;tk(1,tk(1)+stake*(mul-1));permitShow();draw_();
-        busy=true;ok.disabled=x.disabled=true;mid.innerHTML='<small>開獎中……</small><strong>'+stake+'</strong>';
+        busy=true;ok.disabled=x.disabled=true;f.querySelector(".gm-odds").hidden=false;mid.innerHTML='<small>開獎中……</small><strong>'+stake+'</strong>';
         var still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,N=still?0:15+(mul===0?0:mul===2?1:2),i=0;
         function light(k){for(var j=0;j<3;j++)cells[j].classList.toggle("on",j===k);}
         (function spin(){
@@ -8035,40 +8131,68 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         set((+inp.value||0)+(+g));
       });
     }
-    function give(c,quiet){var o=owned();o[c.n]=(o[c.n]||0)+1;DS.setItem("drOwned",JSON.stringify(o));announce(c);if(!quiet)alert("獲得 "+rar(c)+"｜"+c.n);}
+    /* ----- 商店確認框（取代瀏覽器 confirm／alert）。沒傳 done 就只有一個按鈕 ----- */
+    function ask(title,text,done){
+      if(document.getElementById("drAsk"))return;
+      if(!document.getElementById("drAskCss")){var cs=document.createElement("style");cs.id="drAskCss";cs.textContent=
+        "#drAsk{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,2,2,.92);color:#e6ddcf}"
+       +"#drAsk .ak-box{width:min(320px,100%);max-height:100%;overflow:auto;background:#0e0908;border:1px solid var(--line,#2b201d);border-top:2px solid var(--c-crit,#b5020f)}"
+       +"#drAsk .ak-h{padding:14px 20px 12px;border-bottom:1px solid var(--line,#2b201d)}"
+       +"#drAsk .ak-h small{display:block;font:600 9px/1.8 var(--mono,monospace);letter-spacing:.4em;color:var(--c-crit,#b5020f)}"
+       +"#drAsk .ak-h b{display:block;font:700 19px/1.5 var(--serif,serif);letter-spacing:.1em}"
+       +"#drAsk p{margin:0;padding:20px;font:500 13px/2 var(--serif,serif);letter-spacing:.06em;color:var(--bone-dim,#a89f92)}"
+       +"#drAsk .ak-b{display:flex;border-top:1px solid rgba(181,2,15,.6)}"
+       +"#drAsk button{flex:1;padding:15px 0;border:0;border-radius:0;background:none;color:var(--bone-dim,#a89f92);font:600 12px/1.4 var(--mono,monospace);letter-spacing:.3em;text-indent:.3em;cursor:pointer}"
+       +"#drAsk button.ok{background:linear-gradient(180deg,#1a0a0a,#5c0d11);color:#fff}";
+        document.head.appendChild(cs);}
+      var f=document.createElement("div");f.id="drAsk";f.setAttribute("role","dialog");f.setAttribute("aria-label",title);
+      f.innerHTML='<div class="ak-box"><div class="ak-h"><small>SHOP</small><b>'+title+'</b></div><p>'+text+'</p><div class="ak-b">'+(done?'<button type="button">CANCEL</button>':'')+'<button type="button" class="ok">CONFIRM</button></div></div>';
+      ov.appendChild(f);
+      f.addEventListener("click",function(e){
+        e.stopPropagation();var b=e.target.closest("button");
+        if(!b){if(e.target===f)f.remove();return;}
+        f.remove();if(done&&b.className==="ok"&&need())done();
+      });
+    }
+    function give(c,quiet){var o=owned();o[c.n]=(o[c.n]||0)+1;DS.setItem("drOwned",JSON.stringify(o));announce(c);if(!quiet)ask("已獲得",rar(c)+"｜"+c.n);}
     function wip(){op.textContent=isAd()?"商店":"商店（施工中）";}
     wip();$("drSign").addEventListener("click",wip);
     op.addEventListener("click",function(){if(!isAd()){toast("商店施工中");return;}if(!need())return;sgClose();draw_();m.classList.add("on");refund();});
     m.addEventListener("click",function(e){
       if(e.target===m){m.classList.remove("on");return;}var b=e.target.closest("button");if(!b||!need())return;var a=b.dataset.a;
       if(a==="x"){m.classList.remove("on");return;}
+      if(a==="back"){draw_();return;}
       if(pickAct(a,b))return;
-      if(a==="send"){send();return;}
-      if(a==="claim"){claim();return;}
+      if(giftAct(a,b))return;
       if(a==="sell"){
-        var o=owned(),sum=0,n=0;CH.forEach(function(c){var d=(o[c.n]||0)-1;if(d>0){sum+=d*{UR:5,SSR:3,SR:2,R:1}[rar(c)];n+=d;o[c.n]=1;}});
-        if(!n){toast("沒有重複卡");return;}
-        if(!confirm("賣出 "+n+" 張重複卡，獲得 "+sum+" 金幣？"))return;
-        DS.setItem("drOwned",JSON.stringify(o));coin(coin()+sum);draw_();return;
+        var sale=function(){var o=owned(),sum=0,n=0;CH.forEach(function(c){var d=(o[c.n]||0)-1;if(d>0){sum+=d*{UR:5,SSR:3,SR:2,R:1}[rar(c)];n+=d;o[c.n]=1;}});return {o:o,sum:sum,n:n};},q=sale();
+        if(!q.n){toast("沒有重複卡");return;}
+        ask("一鍵賣出重複","賣出 "+q.n+" 張重複卡，獲得 "+q.sum+" 金幣？",function(){var r=sale();if(!r.n)return;DS.setItem("drOwned",JSON.stringify(r.o));coin(coin()+r.sum);draw_();});
+        return;
       }
       var g=G.filter(function(x){return x[0]===a;})[0],t=g[3]?wk():dayKey();
+      if(a==="gam"&&+DS.getItem("drGamFree")>0){gam(0,t,true);return;}
       if(used(a,t)||coin()<g[2]){toast(used(a,t)?"已購買過":"金幣不足");draw_();return;}
       var isPk=g[3]&&a!=="t10",list=isPk?pool(a):[],c=null;
       if(a==="pickS"){if(!list.length)return;buyOpen(list,function(x){
         /* 選完才扣款；扣款前再確認一次次數與金幣 */
         if(used(a,t)||coin()<g[2]){toast(used(a,t)?"已購買過":"金幣不足");draw_();return;}
         coin(coin()-g[2]);DS.setItem("drBuy_"+a,t);give(x);draw_();});return;}
-      if(isPk){
-        if(!list.length)return;
-        {if(a==="rndH"&&list.every(function(x){return owned()[x.n];})&&!confirm("隱藏卡已全收齊，只會出已擁有的卡。仍要購買？"))return;c=list[Math.floor(Math.random()*list.length)];}
-      }
-      if(a==="bet"){if(+DS.getItem("drBetN")>0){toast("上一個黑白符還沒用完");return;}if(!confirm(NOTE.bet+"\n現在啟動？"))return;}
+      if(isPk&&!list.length)return;
+      if(a==="bet"&&+DS.getItem("drBetN")>0){toast("上一個黑白符還沒用完");return;}
       if(a==="gam"){gam(g[2],t);return;}
-      coin(coin()-g[2]);DS.setItem("drBuy_"+a,t);
-      if(c&&(a==="newH"||a==="rndH")){give(c,true);m.classList.remove("on");tl=null;draw(c);}else if(c)give(c);
-      if(a==="t10"){tk(1,tk(1)+10);permitShow();toast("檢索許可 +10");}
-      if(a==="bet"){var win=Math.random()<.5;DS.setItem("drBetR",win?7:.7);DS.setItem("drBetN",10);fu(win);}
-      draw_();
+      var full=a==="rndH"&&list.every(function(x){return owned()[x.n];});
+      ask(g[1],(NOTE[a]||"獲得 10 個檢索許可。")+(full?'<br><em style="font-style:normal;color:#ff6b73">隱藏卡已全收齊，只會出已擁有的卡。</em>':'')+'<br>花費 '+g[2]+' 金幣，確定購買？',function(){
+        /* 按下確認才扣款；扣款前再檢查一次 */
+        if(used(a,t)||coin()<g[2]){toast(used(a,t)?"已購買過":"金幣不足");draw_();return;}
+        if(a==="bet"&&+DS.getItem("drBetN")>0){toast("上一個黑白符還沒用完");return;}
+        if(isPk){list=pool(a);if(!list.length)return;c=list[Math.floor(Math.random()*list.length)];}
+        coin(coin()-g[2]);DS.setItem("drBuy_"+a,t);
+        if(c){give(c,true);m.classList.remove("on");tl=null;draw(c);}
+        if(a==="t10"){tk(1,tk(1)+10);permitShow();toast("檢索許可 +10");}
+        if(a==="bet"){var win=Math.random()<.5;DS.setItem("drBetR",win?7:.7);DS.setItem("drBetN",10);fu(win);}
+        draw_();
+      });
     });
   })();
   /* ----- 立繪裁切設定（管理員可編輯，存在 Firebase drawCrops，沒連上時存本機）----- */
@@ -11012,6 +11136,8 @@ body:has(#drawOv.on) #menuToggle{scale:1}
 @media (min-width:560px) and (orientation:landscape){#drawOv .lg-list{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:28px}}
 /* 商店隱藏包的揭曉畫面沒有「再抽一次」 */
 #drRes.pack #drResAgain{display:none!important}
+#drRes.pack .rs-btns{grid-template-columns:1fr!important}
+#drRes.pack .rs-btns #drResOk{justify-self:center;width:60%}
 /* 自選包選中標記用勾，不是 UP */
 #drawOv #drPickM[data-buy] #pkList button[aria-pressed=true]::after{content:"✓"}
 /* 左下四顆：卡冊最大，其餘等寬 */
