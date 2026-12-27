@@ -7359,9 +7359,13 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
       if(armed!==key){armed=key;clearTimeout(t);go.textContent="再按一次：發給 "+who.length+" 人（檢索 "+v[0]+"／定向 "+v[1]+"）";t=setTimeout(function(){armed="";go.textContent="發放";},5000);return;}
       clearTimeout(t);armed="";go.disabled=true;go.textContent="發放中…";
       var fails=0,jobs=[];
-      who.forEach(function(id){["drTickets","drTickets2"].forEach(function(k,i){if(!v[i])return;
-        jobs.push(firebase.database().ref("draw/"+id+"/"+k).transaction(function(c){return String((+c||0)+v[i]);}).catch(function(){fails++;}));});});
-      Promise.all(jobs).then(function(){toast(fails?"有 "+fails+" 筆發放失敗":"已發放給 "+who.length+" 人");$("drAdm").click();});
+      var noteFails=0;
+      who.forEach(function(id){var got=[],one=[];["drTickets","drTickets2"].forEach(function(k,i){if(!v[i])return;
+        one.push(firebase.database().ref("draw/"+id+"/"+k).transaction(function(c){return String((+c||0)+v[i]);}).then(function(){got[i]=(i?"定向許可+":"檢索許可+")+v[i];}).catch(function(){fails++;}));});
+        /* 只通知實際發放成功的項目 */
+        jobs.push(Promise.all(one).then(function(){var t=got.filter(Boolean);if(!t.length)return;
+          return firebase.database().ref("notifications/"+id).push({ts:firebase.database.ServerValue.TIMESTAMP,k:"evt",msg:"【行動獎勵發放】"+t.join("、"),f:Auth.uid(),r:false}).catch(function(){noteFails++;});}));});
+      Promise.all(jobs).then(function(){toast(fails?"有 "+fails+" 筆發放失敗":noteFails?"已發放，但 "+noteFails+" 則通知寄送失敗":"已發放給 "+who.length+" 人");$("drAdm").click();});
     });
     box.appendChild(w);
   }
