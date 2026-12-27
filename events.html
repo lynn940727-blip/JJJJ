@@ -6971,7 +6971,7 @@ body.ar-open .menu-panel{z-index:100015}
   ["赫斯提亞_Who are u.jpg","安布菈_辦公室.jpg","060_醫療站.jpg","乜藍_手術途中.jpg"].forEach(function(f){IMG.push("npccards/"+f);ALT[B("npccards/"+f)]="\u200bnpccards/"+B(f);CH.push({n:f.replace(/\.jpg$/,"").replace("_","——"),r:"UR",i:IMG.length-1,g:9,art:1});});
   /* 隱藏插圖卡：card4/角色_卡片名，只在定向檢索出現 */
   ["Eryvos_換裝.png","Rotten Apple_未完成的遊戲.png","Z_一次性治療.png","勒米_狐狸女僕.jpg","夏娃_巴別塔之夢.png","奈狄茲_幻境.png","彼列_一體兩面.png","得道者_成神日.png","托林_演出.png","施奈德_在注視之下.png","杜春_諸事無礙.png","梓荊_星夜魔女.png","白蘭地_乘風破浪.png","祤_交叉點.png","糜糜斯_冬眠小蛇.jpg","結花_夢中.png","蕾諾爾_見死不救.png","薨_融合獸.jpg","螳螂先生_兩腳羊的誕生.jpg","魅_荒誕茶會.jpg"].forEach(function(f){IMG.push("card4/"+f);CH.push({n:f.replace(/\.\w+$/,"").replace("_","——"),r:"SSR",i:IMG.length-1,g:9,art:1});});
-  var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"【常規檢索規則】\n\n▍檢索許可\n\n・檢索許可為抽卡道具，每完成一次網站行動即可獲得 1 枚（包含攻擊、醫療等行動）。\n・亦可透過累計簽到獲取。\n\n▍獲得機率\n\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n・連續 40 次未獲得 UR，下一次檢索的 UR 獲得機率提升至 2%。\n・若仍未獲得 UR，此後每次檢索再提升 1%，直至達到 100%，必定獲得 UR。\n・獲得 UR 後，UR 機率恢復至 1%，保底累計次數歸零。\n・十連檢索至少獲得一張 SR（含）以上角色。\n\n▍每日免費檢索\n\n・每日提供 1 次免費常規檢索，進入檢索畫面即可使用。\n・免費次數不累積，當日未使用不會保留至隔日。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"【定向檢索規則】\n\n▍定向許可\n\n・定向檢索僅能消耗定向許可，不得使用一般檢索許可。\n・常規檢索抽取到重複角色時，將自動轉換為定向許可，轉換數量如下：\n\nUR　5 個\nSSR　3 個\nSR　2 個\nR　1 個\n\n▍檢索內容\n\n・收錄全部常規檢索角色，另於 SSR／UR 稀有度加入隱藏卡，獲得機率不變。\n・玩家可自行選擇六名 SSR／UR 角色。抽取 SSR／UR 時，有 75% 機率獲得自選角色。\n・抽取仍有可能獲得重複角色。\n・未完成角色選擇前，將無法進行本池檢索。選擇完成後即鎖定，不可隨意更換。\n・當本輪選定的所有角色皆已獲得後，可重新選擇角色。\n\n▍獲得機率\n\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n・十連檢索至少獲得一張 SR（含）以上角色。\n・連續 60 次未獲得 UR，下一次檢索的 UR 獲得機率提升至 2%。\n・若仍未獲得 UR，此後每次檢索再提升 1%，直至達到 100%，必定獲得 UR。\n・獲得 UR 後，UR 機率恢復至 1%，保底累計次數歸零。"}],cur=0,tt=0,grp=0,ap=0;
+  var P=[{en:"REGULAR SEARCH",name:"常規檢索",wm:"REGULAR",mode:0,up:0,det:"【常規檢索規則】\n\n▍檢索許可\n\n・檢索許可為抽卡道具，每完成一次網站行動即可獲得 10 枚（包含攻擊、醫療等行動）。\n・亦可透過累計簽到獲取。\n\n▍獲得機率\n\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n・連續 40 次未獲得 UR，下一次檢索的 UR 獲得機率提升至 2%。\n・若仍未獲得 UR，此後每次檢索再提升 1%，直至達到 100%，必定獲得 UR。\n・獲得 UR 後，UR 機率恢復至 1%，保底累計次數歸零。\n・十連檢索至少獲得一張 SR（含）以上角色。\n\n▍每日免費檢索\n\n・每日提供 1 次免費常規檢索，進入檢索畫面即可使用。\n・免費次數不累積，當日未使用不會保留至隔日。"},{en:"TARGETED SEARCH",name:"定向檢索",wm:"TARGET",mode:1,up:1,det:"【定向檢索規則】\n\n▍定向許可\n\n・定向檢索僅能消耗定向許可，不得使用一般檢索許可。\n・常規檢索抽取到重複角色時，將自動轉換為定向許可，轉換數量如下：\n\nUR　5 個\nSSR　3 個\nSR　2 個\nR　1 個\n\n▍檢索內容\n\n・收錄全部常規檢索角色，另於 SSR／UR 稀有度加入隱藏卡，獲得機率不變。\n・玩家可自行選擇六名 SSR／UR 角色。抽取 SSR／UR 時，有 75% 機率獲得自選角色。\n・抽取仍有可能獲得重複角色。\n・未完成角色選擇前，將無法進行本池檢索。選擇完成後即鎖定，不可隨意更換。\n・當本輪選定的所有角色皆已獲得後，可重新選擇角色。\n\n▍獲得機率\n\nUR　1%\nSSR　4%\nSR　25%\nR　70%\n\n・十連檢索至少獲得一張 SR（含）以上角色。\n・連續 60 次未獲得 UR，下一次檢索的 UR 獲得機率提升至 2%。\n・若仍未獲得 UR，此後每次檢索再提升 1%，直至達到 100%，必定獲得 UR。\n・獲得 UR 後，UR 機率恢復至 1%，保底累計次數歸零。"}],cur=0,tt=0,grp=0,ap=0;
   function $(i){return document.getElementById(i);}
   var EXT=[".png",".PNG",".webp",".jpg",".jpeg"];
   function U(p){return encodeURI(p);}
@@ -6981,7 +6981,7 @@ body.ar-open .menu-panel{z-index:100015}
   /* 隱藏卡名稱分兩行：角色／卡片名 */
   /* 規則排版：紅字＝關鍵限制，粗體＝重點，淡色＝補充 */
   function detFmt(t){
-    var RED=["每完成一次網站行動即可獲得 1 枚","僅能消耗定向許可，不得使用一般檢索許可","75% 機率","連續 40 次","連續 60 次","必定獲得 UR","無法進行本池檢索","選擇完成後即鎖定，不可隨意更換"],
+    var RED=["每完成一次網站行動即可獲得 10 枚","僅能消耗定向許可，不得使用一般檢索許可","75% 機率","連續 40 次","連續 60 次","必定獲得 UR","無法進行本池檢索","選擇完成後即鎖定，不可隨意更換"],
         BOLD=["1 次免費常規檢索","至少獲得一張 SR（含）以上角色","六名 SSR／UR 角色","隱藏卡","提升至 2%","再提升 1%"],
         DIM=["・亦可透過","・獲得 UR 後","・免費次數不累積","・抽取仍有可能","・當本輪"];
     return t.split("\n").map(function(l){
@@ -7267,6 +7267,8 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
     Object.keys(a.chars).forEach(function(k){var n=a.chars[k],p=+next[k]||0;if(seen)gain+=n-p;next[k]=n;});
     if(!seen)gain=d.drActN===undefined||d.drActN===null?firstGain(a):Math.max(0,a.max-+d.drActN);
     var sact=a.sact||{};Object.keys(sact).forEach(function(k){var n=sact[k];gain+=n-(+next[k]||0);next[k]=n;});
+    /* 領過起始獎勵後，每次行動 10 枚；首次起始獎勵維持原算法（後台預覽也用這裡的數字） */
+    if(d.drActS)gain*=10;
     var str=JSON.stringify(next);
     return {gain:gain,str:str,changed:str!==d.drActS};
   }
@@ -7294,7 +7296,7 @@ $("drBnd").className="dr-bnd"+(p.mode?"":" n");
       q.on("value",function(sn){actData[i]=sn.val()||{};actAuto();},function(){actOn[i]=false;});});
   }
   /* 起始獎勵公告：發放成功後寄進每個帳號的信箱；draw/{uid}/drNews 記下已寄過，不重複寄 */
-  var START_NEWS="【起始獎勵發放】\n檢索許可已發放。若有多個陣營，則從三種陣營中取最高的一份，每個帳號限領一次。\n\n實驗體（依 S2 總排行）\n第 1～10 名：300\n第 11～25 名：250\n第 26～50 名：200\n第 51～77 名：150\n第 78 名以後：100\n\n醫療／資助（依行動次數總數）\n0 次：100\n1～5 次：150\n6～10 次：200\n11～15 次：250\n16 次以上：300\n\n行動獎勵\n領取起始獎勵後，每完成一次以下行動，可獲得 1 枚檢索許可：\n・實驗體：攻擊、重生（12/23 23:00 起計算）\n・醫療清潔部隊：治療、事故、060的血肉\n・資助者：資助、折磨";
+  var START_NEWS="【起始獎勵發放】\n檢索許可已發放。若有多個陣營，則從三種陣營中取最高的一份，每個帳號限領一次。\n\n實驗體（依 S2 總排行）\n第 1～10 名：300\n第 11～25 名：250\n第 26～50 名：200\n第 51～77 名：150\n第 78 名以後：100\n\n醫療／資助（依行動次數總數）\n0 次：100\n1～5 次：150\n6～10 次：200\n11～15 次：250\n16 次以上：300\n\n行動獎勵\n領取起始獎勵後，每完成一次以下行動，可獲得 10 枚檢索許可：\n・實驗體：攻擊、重生（12/23 23:00 起計算）\n・醫療清潔部隊：治療、事故、060的血肉\n・資助者：資助、折磨";
   function sendNews(us){
     var db=firebase.database(),fails=0;
     return Promise.all(Object.keys(us||{}).map(function(id){var flag=db.ref("draw/"+id+"/drNews");
