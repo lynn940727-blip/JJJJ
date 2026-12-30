@@ -8021,6 +8021,12 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
             if(!res.committed)return;
             return db.ref("draw/"+w.uid+"/drTickets").transaction(function(c){return String((+c||0)+666);}).catch(function(e){return root.child("paid").remove().then(function(){throw e;});});
           });});
+        /* 重置：清掉頭獎與發放紀錄、保留號碼，可以重新開獎 */
+        btn("重置開獎",!w,"清除目前頭獎，保留大家的號碼，之後可以重新開獎。"+(d.paid?"已發出的 666 抽不會收回。":"")+"確定？",function(){
+          return root.update({winner:null,paid:null,state:"end"});});
+        /* 全部重置：連號碼一起清掉，大家重新領 */
+        btn("全部重置",!st||(st==="off"&&!w&&!d.count),"清除所有號碼與頭獎，大家要重新領號碼。已發出的抽數不會收回。此動作無法復原，確定？",function(){
+          return root.update({state:null,count:null,nums:null,winner:null,paid:null});});
       }).catch(function(e){wrap.textContent="新年禮包讀取失敗："+(e.code||e.message);});
     }
     show();
