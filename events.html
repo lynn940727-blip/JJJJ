@@ -7911,14 +7911,41 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     var G=[["t10","檢索許可 ×10",40,1],["pickS","SSR 自選包（含隱藏卡）",350,1],["newH","未收錄隨機隱藏包",250,1],["rndH","隨機隱藏包",100,1],["bet","黑白符",20,0],["gam","哪有賭徒天天輸",50,0]];
     var NOTE={pickS:"自己挑一張 SSR 卡，隱藏卡也能選。",newH:"隨機獲得一張你還沒有的隱藏卡（不含 UR）。",rndH:"隨機獲得一張隱藏卡，可能抽到已經有的（不含 UR）。",bet:'賭一把手氣！接下來 <strong style="font-weight:900;color:#e6ddcf">10 抽</strong>的 SSR 機率，一半機會變高（<strong style="font-weight:900;color:#e6ddcf">4%→7%</strong>），一半機會變低（<strong style="font-weight:900;color:#e6ddcf">4%→0.7%</strong>）。',gam:'拿 <strong style="font-weight:900;color:#e6ddcf">1–50 張</strong>檢索許可下注。<strong style="font-weight:900;color:#e6ddcf">54% 全（主）部（辦）沒收</strong>，<strong style="font-weight:900;color:#e6ddcf">45% 拿回 2 倍</strong>，<strong style="font-weight:900;color:#e6ddcf">1% 拿回 3 倍</strong>。'};
     function btn(a,t,off){return '<button type="button" data-a="'+a+'"'+(off?' disabled style="opacity:.35;':' style="')+'padding:8px 14px;border:1px solid #e6ddcf66;background:none;color:inherit;font:inherit">'+t+'</button>';}
-    function draw_(){
+    /* ----- 商店購買紀錄：draw/{uid}/shopLog ----- */
+  function shopLog(k,price,note){
+    var u=window.firebase&&firebase.auth().currentUser;if(!u)return;
+    var v={k:k,p:price,t:firebase.database.ServerValue.TIMESTAMP};if(note)v.n=String(note);if(isAd())v.a=1;
+    firebase.database().ref("draw/"+u.uid+"/shopLog").push(v).catch(function(e){console.warn("[商店] 紀錄寫入失敗",e);});
+  }
+  function shopAdm(){
+    if(!isAd())return;
+    m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="商店後台"><div class="dr-mh"><div><small>ADMIN</small><b>商店後台</b></div><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb" style="padding:12px 18px 18px;text-align:left">讀取中…</div></div>';
+    var box=m.querySelector(".dr-mb"),db=firebase.database();
+    function add(tag,text,css){var d=document.createElement(tag);d.textContent=text;d.style.cssText=css||"";box.appendChild(d);}
+    var H="margin:14px 0 6px;color:#fff;font-weight:700;letter-spacing:.2em",R="padding:7px 0;border-bottom:1px solid #ffffff1a;font-size:12px;color:#e6ddcf";
+    Promise.all([db.ref("draw").once("value"),db.ref("users").once("value")]).then(function(r){
+      var all=r[0].val()||{},us=r[1].val()||{},logs=[],sum={};
+      Object.keys(all).forEach(function(id){var l=all[id].shopLog||{};Object.keys(l).forEach(function(key){var v=l[key];v.who=(us[id]&&us[id].nick)||"（未設暱稱）";logs.push(v);});});
+      logs.sort(function(a,b){return b.t-a.t;});
+      function name(k){var g=G.filter(function(x){return x[0]===k;})[0];return g?g[1]:k;}
+      logs.forEach(function(v){if(v.a)return;var o=sum[v.k]=sum[v.k]||{n:0,c:0};o.n++;o.c+=+v.p||0;});
+      box.textContent="";
+      add("div","銷量排行（不含管理員）",H);
+      G.map(function(g){return [g[1],sum[g[0]]||{n:0,c:0}];}).sort(function(a,b){return b[1].n-a[1].n||b[1].c-a[1].c;}).forEach(function(x,i){add("div",(i+1)+". "+x[0]+"　"+x[1].n+" 次／"+x[1].c+" 金幣",R);});
+      add("div","購買紀錄（最新 200 筆，台灣時間）",H);
+      if(!logs.length)add("div","目前沒有紀錄",R);
+      logs.slice(0,200).forEach(function(v){add("div",new Date(v.t).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false})+"　"+v.who+(v.a?"（管理員）":"")+"　購買「"+name(v.k)+"」"+(v.n?"（"+v.n+"）":"")+"　"+v.p+" 金幣",R);});
+    }).catch(function(e){box.textContent="讀取失敗："+(e.code||e.message);});
+  }
+  function draw_(){
       var old=m.querySelector(".dr-mb"),y=old?old.scrollTop:0;
       m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="商店"><div class="dr-mh"><div><small>SHOP</small><b>商店</b></div><span class="sp-c">金幣 '+(isAd()?"∞":coin())+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb">'+G.map(function(g){
         var u=used(g[0],g[3]?wk():dayKey()),none=g[0]==="newH"&&!pool("newH").length,poor=coin()<g[2];
         if(g[0]==="gam"&&+DS.getItem("drGamFree")>0){u=false;poor=false;}
         return '<div class="sp-r sp-g"><div><b>'+g[1]+'</b><small class="sp-m">'+(g[3]?"每週 1 次":"每天 1 次")+'　<em>'+g[2]+' 金幣</em></small>'+(NOTE[g[0]]?'<small>'+NOTE[g[0]]+'</small>':'')+'</div><button type="button" data-a="'+g[0]+'"'+(u||none||poor?' disabled':'')+'>'+(none?"已全收錄":u?"已購買":poor?"金幣不足":"購買")+'</button></div>';
       }).join("")+'</div><div style="display:flex;gap:8px;margin:12px 18px 14px"><button type="button" class="sp-f" style="flex:1;margin:0" data-a="sellm">賣卡</button><button type="button" class="sp-f" style="flex:1;margin:0" data-a="gift">贈禮</button><button type="button" class="sp-f" style="flex:1;margin:0" data-a="gclaim">兌換碼</button></div></div>';
-      m.querySelector(".dr-mb").scrollTop=y;
+      if(isAd())m.querySelector(".dr-mb").insertAdjacentHTML("beforeend",'<button type="button" class="sp-f" style="width:100%;margin:18px 0" data-a="shopadm">管理員後台</button>');
+    m.querySelector(".dr-mb").scrollTop=y;
     }
     /* ----- 贈禮：drawGifts/{碼}={from,ts,k,n,q}；領取即刪除，24 小時沒領由送禮者領回 -----
        k：商品代號（直接花金幣買來送）、"card"（n＝卡名）、"t1"／"t2"（檢索／定向許可，q＝數量）。
@@ -7976,7 +8003,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         gbusy=false;
         if(k==="card"){var o=owned();o[v.n]=Math.max(0,(o[v.n]||0)-1);if(!o[v.n])delete o[v.n];DS.setItem("drOwned",JSON.stringify(o));}
         else if(v.q){var t=k==="t1"?1:2;tk(t,tk(t)-v.q);permitShow();}
-        else{coin(coin()-g[2]);if(g[3])DS.setItem("drGiftPk_"+k,"1");else DS.setItem("drBuy_"+k,dayKey());}
+        else{coin(coin()-g[2]);shopLog(k,g[2],"贈禮");if(g[3])DS.setItem("drGiftPk_"+k,"1");else DS.setItem("drBuy_"+k,dayKey());}
         sent(sent().concat(code));codeView(code);
       }).catch(function(){gbusy=false;toast("送出失敗");});
     }
@@ -8150,7 +8177,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         var stake=+inp.value;
         if(!(stake>=1&&stake<=max&&stake===Math.floor(stake)&&stake<=tk(1))){toast("押注數量不正確");set(stake);return;}
         if(free?!(+DS.getItem("drGamFree")>0):used("gam",day)||coin()<price){toast(used("gam",day)?"已購買過":"金幣不足");f.remove();draw_();return;}
-        if(free)DS.setItem("drGamFree",+DS.getItem("drGamFree")-1);else{coin(coin()-price);DS.setItem("drBuy_gam",day);}
+        if(free)DS.setItem("drGamFree",+DS.getItem("drGamFree")-1);else{coin(coin()-price);DS.setItem("drBuy_gam",day);shopLog("gam",price);}
         /* 先結算入帳，再播動畫 */
         var r=Math.random()*100,mul=r<1?3:r<46?2:0;tk(1,tk(1)+stake*(mul-1));permitShow();draw_();
         busy=true;ok.disabled=x.disabled=true;f.querySelector(".gm-odds").hidden=false;mid.innerHTML='<small>開獎中……</small><strong>'+stake+'</strong>';
@@ -8204,7 +8231,8 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       if(e.target===m){if(sub)draw_();else m.classList.remove("on");return;}var b=e.target.closest("button");if(!b||!need())return;var a=b.dataset.a;
       if(a==="x"){if(sub)draw_();else m.classList.remove("on");return;}
       if(a==="back"){draw_();return;}
-      if(a==="sellm"){m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="賣卡"><div class="dr-mh"><div><small>SELL</small><b>賣卡</b></div><span class="sp-c">金幣 '+(isAd()?"∞":coin())+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb">'+[["sell","一鍵賣出重複","每張卡保留 1 張，其餘全部賣出"],["pick","選擇賣出","自己挑要賣哪張、賣幾張"]].map(function(p){return '<div class="sp-r"><div><b>'+p[1]+'</b><small>'+p[2]+'</small></div><button type="button" data-a="'+p[0]+'">前往</button></div>';}).join("")+'</div><button type="button" class="sp-f" data-a="back">返回商店</button></div>';return;}
+      if(a==="shopadm"){shopAdm();return;}
+    if(a==="sellm"){m.innerHTML='<div class="dr-mbox" role="dialog" aria-label="賣卡"><div class="dr-mh"><div><small>SELL</small><b>賣卡</b></div><span class="sp-c">金幣 '+(isAd()?"∞":coin())+'</span><button type="button" data-a="x" aria-label="關閉">✕</button></div><div class="dr-mb">'+[["sell","一鍵賣出重複","每張卡保留 1 張，其餘全部賣出"],["pick","選擇賣出","自己挑要賣哪張、賣幾張"]].map(function(p){return '<div class="sp-r"><div><b>'+p[1]+'</b><small>'+p[2]+'</small></div><button type="button" data-a="'+p[0]+'">前往</button></div>';}).join("")+'</div><button type="button" class="sp-f" data-a="back">返回商店</button></div>';return;}
       if(pickAct(a,b))return;
       if(giftAct(a,b))return;
       if(a==="sell"){
@@ -8220,7 +8248,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       if(a==="pickS"){if(!list.length)return;buyOpen(list,function(x){
         /* 選完才扣款；扣款前再確認一次次數與金幣 */
         if(used(a,t)||coin()<g[2]){toast(used(a,t)?"已購買過":"金幣不足");draw_();return;}
-        coin(coin()-g[2]);DS.setItem("drBuy_"+a,t);give(x,true);draw_();m.classList.remove("on");tl=null;draw(x);});return;}
+        coin(coin()-g[2]);DS.setItem("drBuy_"+a,t);shopLog(a,g[2],x.n);give(x,true);draw_();m.classList.remove("on");tl=null;draw(x);});return;}
       if(isPk&&!list.length)return;
       if(a==="bet"&&+DS.getItem("drBetN")>0){toast("上一個黑白符還沒用完");return;}
       if(a==="gam"){gam(g[2],t);return;}
@@ -8231,6 +8259,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         if(a==="bet"&&+DS.getItem("drBetN")>0){toast("上一個黑白符還沒用完");return;}
         if(isPk){list=pool(a);if(!list.length)return;c=list[Math.floor(Math.random()*list.length)];}
         coin(coin()-g[2]);DS.setItem("drBuy_"+a,t);
+        shopLog(a,g[2],c&&c.n);
         if(c){give(c,true);m.classList.remove("on");tl=null;draw(c);}
         if(a==="t10"){tk(1,tk(1)+10);permitShow();toast("檢索許可 +10");}
         if(a==="bet"){var win=Math.random()<.5;DS.setItem("drBetR",win?7:.7);DS.setItem("drBetN",10);fu(win);}
