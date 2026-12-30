@@ -7935,6 +7935,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     /* 不能送的原因；可以送回傳空字串 */
     function blocked(v){
       var k=v.k;
+      if(k==="card"||k==="t1"||k==="t2"||k==="t10")return "不可贈送";
       if(k==="card")return (owned()[v.n]||0)>0?"":"未持有";
       if(k==="t1"||k==="t2")return tk(k==="t1"?1:2)>=v.q&&v.q>=1?"":"數量不足";
       var g=goods(k);
@@ -7949,10 +7950,8 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
     function row(a,key,title,sub,why,label){return '<div class="sp-r"><div><b>'+title+'</b><small>'+sub+'</small></div><button type="button" data-a="'+a+'" data-k="'+key+'"'+(why?' disabled':'')+'>'+(why||label||"贈送")+'</button></div>';}
     function head(t){return '<p style="margin:16px 0 0;font:600 10px/1.8 var(--mono,monospace);letter-spacing:.3em;color:var(--c-crit,#b5020f)">'+t+'</p>';}
     function giftList(){
-      var o=owned(),shop=function(g){var why=blocked({k:g[0]});return row("gpick",g[0],g[1],g[2]+" 金幣　"+(g[3]?"永久限送 1 次":"每天 1 次"),why);};
-      var cards=CH.filter(function(c){return (o[c.n]||0)>0;}).sort(function(a,b){return rank(b)-rank(a);});
-      shell("贈禮",G.map(shop).join("")+head("持有許可")+[["t1","檢索許可",tk(1)],["t2","定向許可",tk(2)]].map(function(p){return row("gpick",p[0],p[1],"持有 "+p[2],p[2]>0?"":"沒有");}).join("")
-        +head("持有卡片")+(cards.length?cards.map(function(c){return row("gpick","c"+CH.indexOf(c),c.n,rar(c)+"　持有 "+o[c.n],"");}).join(""):'<p>沒有卡片</p>'),
+      var shop=function(g){var why=blocked({k:g[0]});return row("gpick",g[0],g[1],g[2]+" 金幣　"+(g[3]?"永久限送 1 次":"每天 1 次"),why);};
+      shell("贈禮",G.filter(function(g){return g[0]!=="t10";}).map(shop).join(""),
         foot("","","back"));
     }
     function confirmView(){
