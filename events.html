@@ -8196,9 +8196,9 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
       });
     }
     function give(c,quiet){var o=owned();o[c.n]=(o[c.n]||0)+1;DS.setItem("drOwned",JSON.stringify(o));announce(c);if(!quiet)ask("已獲得",rar(c)+"｜"+c.n);}
-    function wip(){op.textContent=isAd()?"商店":"商店（施工中）";}
+    function wip(){op.textContent="商店";}
     wip();$("drSign").addEventListener("click",wip);
-    op.addEventListener("click",function(){if(!isAd()){toast("商店施工中");return;}if(!need())return;sgClose();draw_();m.classList.add("on");refund();});
+    op.addEventListener("click",function(){if(!need())return;sgClose();draw_();m.classList.add("on");refund();});
     m.addEventListener("click",function(e){
       var sub=m.querySelector(".dr-mbox").getAttribute("aria-label")!=="商店";
       if(e.target===m){if(sub)draw_();else m.classList.remove("on");return;}var b=e.target.closest("button");if(!b||!need())return;var a=b.dataset.a;
