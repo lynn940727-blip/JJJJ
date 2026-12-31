@@ -8000,7 +8000,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         if(d===null)return d;if(d.drNyPrize!==v)return;
         if(num)d.drTickets=String((+d.drTickets||0)+(+v));
         else{var own={};try{own=JSON.parse(d.drOwned)||{};}catch(e){}own[v]=(own[v]||0)+1;d.drOwned=JSON.stringify(own);}
-        delete d.drNyPrize;return d;
+        d.drNyGot=v;delete d.drNyPrize;return d;
       }).then(function(r){
         o.remove();if(!r.committed||!r.snapshot.val())return;
         draw_();
@@ -8036,7 +8036,7 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
   function nyAdm(box){
     var wrap=document.createElement("div");wrap.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1px solid #2b201d;border-top:2px solid #b5020f;padding:12px;margin-bottom:8px";box.insertBefore(wrap,box.firstChild);
     var db=firebase.database(),root=nyRef();
-    function nyClear(w){return Promise.all(Object.keys((w&&w.p)||{}).map(function(id){return db.ref("draw/"+id+"/drNyPrize").remove();}));}
+    function nyClear(w){return Promise.all(Object.keys((w&&w.p)||{}).map(function(id){return Promise.all([db.ref("draw/"+id+"/drNyPrize").remove(),db.ref("draw/"+id+"/drNyGot").remove()]);}));}
     function fail(e){toast("操作失敗："+(e.code||e.message));}
     function show(){
       Promise.all([root.once("value"),db.ref("users").once("value"),db.ref("admins").once("value")]).then(function(r){
@@ -8074,6 +8074,16 @@ function owned(){try{return JSON.parse(DS.getItem("drOwned"))||{};}catch(e){retu
         /* 全部重置：連號碼一起清掉，大家重新領 */
         btn("全部重置",!st||(st==="off"&&!w&&!d.count),"清除所有號碼與頭獎，大家要重新領號碼。尚未領取的獎勵會收回，已領取的不會。此動作無法復原，確定？",function(){
           return nyClear(w).then(function(){return root.update({state:null,count:null,nums:null,winner:null,paid:null,got:null});});});
+        /* 領取紀錄：依號碼排序 */
+        var list=document.createElement("div");list.style.cssText="grid-column:1/-1;max-height:240px;overflow:auto;border-top:1px solid #2b201d;font:500 12px/2 var(--mono,monospace);color:#cfc5b6";wrap.appendChild(list);
+        db.ref("draw").once("value").then(function(sn){
+          var dr=sn.val()||{},all=Object.keys(nums).sort(function(a,b){return nums[a]-nums[b];});
+          var done=all.filter(function(id){return (dr[id]||{}).drNyGot;}).length;
+          function line(t,c){var x=document.createElement("div");x.textContent=t;if(c)x.style.color=c;list.appendChild(x);}
+          line("領號碼 "+all.length+" 人｜獎勵已領 "+done+" 人");
+          all.forEach(function(id){var v=(w&&w.p||{})[id],g=(dr[id]||{}).drNyGot,st2=!v?"已領號碼":g?"已領取":(dr[id]||{}).drNyPrize?"未領取":"未發放";
+            line(nyPad(nums[id])+"　"+nick(id)+(v?"　"+nyPrize(v):"")+(g&&g!=="666"&&g!=="66"?"（"+g+"）":"")+"　"+st2,st2==="未領取"?"#ff6b73":"");});
+        }).catch(function(e){list.textContent="紀錄讀取失敗："+(e.code||e.message);});
       }).catch(function(e){wrap.textContent="新年禮包讀取失敗："+(e.code||e.message);});
     }
     show();
